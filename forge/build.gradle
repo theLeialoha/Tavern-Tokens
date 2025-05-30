@@ -26,7 +26,13 @@ repositories {
 }
 
 dependencies {
+    compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:${mixinextras_version}"))
+    testCompileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:${mixinextras_version}"))
+    implementation("io.github.llamalad7:mixinextras-forge:${mixinextras_version}")
+
     implementation fg.deobf("me.shedaniel.cloth:cloth-config-forge:${cloth_config_version}")
+
+    // annotationProcessor "org.spongepowered:mixin:${mixin_version}:processor"
 }
 
 shadowJar.dependsOn('reobfJar')

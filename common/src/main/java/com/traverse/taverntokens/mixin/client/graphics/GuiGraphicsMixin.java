@@ -1,4 +1,4 @@
-package com.traverse.taverntokens.mixin;
+package com.traverse.taverntokens.mixin.client.graphics;
 
 import java.util.List;
 import java.util.Optional;

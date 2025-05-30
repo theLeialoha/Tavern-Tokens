@@ -1,4 +1,4 @@
-package com.traverse.taverntokens.mixin;
+package com.traverse.taverntokens.mixin.common;
 
 import com.traverse.taverntokens.interfaces.PlayerWithBagInventory;
 import com.traverse.taverntokens.networking.PacketHandler;

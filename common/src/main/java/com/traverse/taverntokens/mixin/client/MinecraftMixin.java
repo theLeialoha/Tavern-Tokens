@@ -1,4 +1,4 @@
-package com.traverse.taverntokens.mixin;
+package com.traverse.taverntokens.mixin.client;
 
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;

@@ -5,19 +5,25 @@
     "compatibilityLevel": "JAVA_17",
     "refmap": "taverntokens.refmap.json",
     "mixins": [
-        "PlayerMixin",
-        "ServerPlayerMixin",
-        "ServerLoginPacketMixin",
-        "ServerGamePacketMixin"
+        "common.PlayerMixin",
+        "common.ServerGamePacketMixin",
+        "common.ServerLoginPacketMixin",
+        "common.ServerPlayerMixin"
     ],
     "client": [
-        "InventoryScreenMixin",
-        "GuiGraphicsMixin",
-        "ClientPacketListenerMixin",
-        "MinecraftMixin",
-        "ItemPropertiesMixin"
+        "client.ClientPacketListenerMixin",
+        "client.MinecraftMixin",
+        "client.graphics.GuiGraphicsMixin",
+        "client.graphics.InventoryScreenMixin",
+        "client.graphics.ItemPropertiesMixin",
+        "client.models.ModelLayersMixin",
+        "client.models.LayerDefinitionsMixin",
+        "client.models.PlayerRendererMixin"
     ],
     "injectors": {
         "defaultRequire": 1
+    },
+    "mixinextras": {
+        "minVersion": "0.4.1"
     }
 }

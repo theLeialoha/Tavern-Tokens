@@ -1,4 +1,4 @@
-package com.traverse.taverntokens.mixin;
+package com.traverse.taverntokens.mixin.client.graphics;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
