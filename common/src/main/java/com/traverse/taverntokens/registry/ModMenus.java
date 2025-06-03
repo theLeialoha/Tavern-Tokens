@@ -11,7 +11,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 
 public final class ModMenus {
-    public static final ModRegistrationProvider<MenuType<?>> MENUS = ModRegistrationProvider.of(BuiltInRegistries.MENU, TavernTokens.MODID);
+    public static final ModRegistrationProvider<MenuType<?>> MENUS = ModRegistrationProvider.of(BuiltInRegistries.MENU, TavernTokens.MOD_ID);
 
     public static final ModRegistryObject<MenuType<WalletContainerMenu>> WALLET_SCREEN_HANDLER = MENUS.register("wallet_screen_handler", create(WalletContainerMenu::new));
 

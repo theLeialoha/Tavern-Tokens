@@ -22,10 +22,10 @@ import net.minecraft.resources.ResourceLocation;
 
 public class WalletScreen extends AbstractContainerScreen<WalletContainerMenu> {
 
-    private final ResourceLocation WALLET_GUI = new ResourceLocation(TavernTokens.MODID,
+    private final ResourceLocation WALLET_GUI = new ResourceLocation(TavernTokens.MOD_ID,
             "textures/gui/wallet_inventory.png");
 
-    private final ResourceLocation WALLET_GUI_LOCATION = new ResourceLocation(TavernTokens.MODID,
+    private final ResourceLocation WALLET_GUI_LOCATION = new ResourceLocation(TavernTokens.MOD_ID,
             "textures/gui/wallet.png");
 
     public WalletScreen(WalletContainerMenu menu, Inventory inventory, Component title) {

@@ -7,13 +7,9 @@ import com.traverse.taverntokens.registry.ForgeModKeybinds;
 import com.traverse.taverntokens.registry.ModCreativeTabs;
 import com.traverse.taverntokens.registry.ModItems;
 import com.traverse.taverntokens.registry.ModMenus;
-import com.traverse.taverntokens.screens.WalletScreen;
 import com.traverse.taverntokens.utils.registry.ModRegistrationProvider;
 import com.traverse.taverntokens.utils.registry.ModRegistryEntry;
-import com.traverse.taverntokens.wallet.WalletContainerMenu;
 
-import net.minecraft.client.gui.screens.MenuScreens;
-import net.minecraft.world.inventory.MenuType;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -26,8 +22,8 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLLoader;
 import net.minecraftforge.registries.RegisterEvent;
 
-@Mod(TavernTokens.MODID)
-@EventBusSubscriber(modid = TavernTokens.MODID, bus = EventBusSubscriber.Bus.MOD)
+@Mod(TavernTokens.MOD_ID)
+@EventBusSubscriber(modid = TavernTokens.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
 public class ForgeTavernTokens extends TavernTokens {
 
     protected IEventBus eventBus;

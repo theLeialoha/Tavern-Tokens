@@ -3,12 +3,17 @@ package com.traverse.taverntokens.utils;
 import net.minecraft.world.item.CreativeModeTab;
 
 public interface PlatformHook {
-    
-    String getLoader();
 
     static PlatformHook get() {
         return PlatformHandler.HOOK;
     }
+
+    default ModLoader getLoader() {
+        return ModLoader.get();
+    }
+
+    String getVersion();
+    String getMinecraftVersion();
 
     CreativeModeTab.Builder newCreativeTab();
 

@@ -10,7 +10,7 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.resources.ResourceLocation;
 
 public class ClientBagItemTooltip implements ClientTooltipComponent {
-    public static final ResourceLocation TEXTURE_LOCATION = new ResourceLocation(TavernTokens.MODID,
+    public static final ResourceLocation TEXTURE_LOCATION = new ResourceLocation(TavernTokens.MOD_ID,
             "textures/gui/money_bag.png");
     private final NonNullList<WalletItemStack> items;
     private final int COLUMNS = 6;

@@ -15,6 +15,8 @@ public class TavernTokensConfig {
     public final ConfigEntry<Boolean> allowStripItemsWithNBT;
     public final ConfigEntry<Boolean> allowBypassWithNBT;
 
+    public final ConfigEntry<String> backendServer;
+
     public TavernTokensConfig(ConfigBuilder builder) {
 
         allowRollover = builder.booleanEntry("allow_rollover", true)
@@ -53,5 +55,11 @@ public class TavernTokensConfig {
                         "When enabled, items with the '#bypass_checks' tag will skip allow_nbt checks",
                         "When disabled, all items will be checked using allow_nbt validations",
                         "This option only takes effect if allow_nbt is disabled");
+
+
+        backendServer = builder.stringEntry("backend_server", "leialoha.dev")
+                .comment("Specifies the base URL of the backend server to connect to",
+                        "Used by internal systems to fetch and sync cosmetics",
+                        "Must include the protocol & domain, port is optional");
     }
 }

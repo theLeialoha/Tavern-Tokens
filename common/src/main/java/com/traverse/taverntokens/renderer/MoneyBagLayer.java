@@ -19,8 +19,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 
 public class MoneyBagLayer<T extends LivingEntity, M extends EntityModel<T>> extends RenderLayer<T, M> {
-    private static final ResourceLocation BAG_LOCATION = new ResourceLocation(TavernTokens.MODID, "textures/entity/money_bag.png");
-    private static final ResourceLocation KNOTS_LOCATION = new ResourceLocation(TavernTokens.MODID, "textures/entity/draw_strings/");
+    private static final ResourceLocation BAG_LOCATION = new ResourceLocation(TavernTokens.MOD_ID, "textures/entity/money_bag.png");
+    private static final ResourceLocation KNOTS_LOCATION = new ResourceLocation(TavernTokens.MOD_ID, "textures/entity/draw_strings/");
     private final MoneyBagModel<T> moneyBagModel;
 
     public MoneyBagLayer(RenderLayerParent<T, M> renderLayerParent, EntityModelSet entityModelSet) {

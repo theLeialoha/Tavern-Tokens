@@ -24,11 +24,11 @@ public abstract class ItemPropertiesMixin {
 
     @Inject(method = "<clinit>", at = @At("TAIL"))
     private static void clinit(CallbackInfo ci) {
-        registerGeneric(new ResourceLocation(TavernTokens.MODID, "shadowed"),
+        registerGeneric(new ResourceLocation(TavernTokens.MOD_ID, "shadowed"),
                 (itemStack, clientLevel, livingEntity, i) -> {
                     return itemStack.getItem() instanceof BagItem ? BagItem.isShadowed(itemStack) : 0.0F;
                 });
-        registerGeneric(new ResourceLocation(TavernTokens.MODID, "filled"),
+        registerGeneric(new ResourceLocation(TavernTokens.MOD_ID, "filled"),
                 (itemStack, clientLevel, livingEntity, i) -> {
                     if (itemStack.getItem() instanceof BagItem) {
                         if (BagItem.hasContents(itemStack)) {

@@ -64,7 +64,7 @@ public abstract class PacketHandler {
     public static final void injectServer(ServerPlayer serverPlayer, Connection connection) {
         ChannelPipeline pipeline = connection.channel.pipeline();
 
-        pipeline.addBefore("packet_handler", TavernTokens.MODID, new SimpleChannelInboundHandler<Packet<?>>() {
+        pipeline.addBefore("packet_handler", TavernTokens.MOD_ID, new SimpleChannelInboundHandler<Packet<?>>() {
             protected void channelRead0(ChannelHandlerContext ctx, Packet<?> packet) throws Exception {
                 ServerPlayer player = serverPlayer.getServer().getPlayerList().getPlayer(serverPlayer.getUUID());
 
@@ -81,12 +81,12 @@ public abstract class PacketHandler {
 
     public static final void uninjectServer(Connection connection) {
         ChannelPipeline pipeline = connection.channel.pipeline();
-        if (pipeline.get(TavernTokens.MODID) != null)
-            pipeline.remove(TavernTokens.MODID);
+        if (pipeline.get(TavernTokens.MOD_ID) != null)
+            pipeline.remove(TavernTokens.MOD_ID);
     }
 
     public static final void injectClient(LocalPlayer player, Connection connection) {
-        connection.channel.pipeline().addBefore("packet_handler", TavernTokens.MODID,
+        connection.channel.pipeline().addBefore("packet_handler", TavernTokens.MOD_ID,
                 new SimpleChannelInboundHandler<Packet<?>>() {
                     protected void channelRead0(ChannelHandlerContext ctx, Packet<?> packet) throws Exception {
                         if (packet instanceof ClientboundCustomPayloadPacket customPayloadPacket) {
@@ -109,8 +109,8 @@ public abstract class PacketHandler {
     }
 
     public static final void uninjectClient(Connection connection) {
-        if (connection.channel.pipeline().get(TavernTokens.MODID) != null)
-            connection.channel.pipeline().remove(TavernTokens.MODID);
+        if (connection.channel.pipeline().get(TavernTokens.MOD_ID) != null)
+            connection.channel.pipeline().remove(TavernTokens.MOD_ID);
     }
 
 }

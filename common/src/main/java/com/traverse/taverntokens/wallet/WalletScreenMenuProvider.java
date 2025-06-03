@@ -16,6 +16,6 @@ public class WalletScreenMenuProvider implements MenuProvider {
 
     @Override
     public Component getDisplayName() {
-        return Component.translatable("screen." + TavernTokens.MODID + ".wallet");
+        return Component.translatable("screen." + TavernTokens.MOD_ID + ".wallet");
     }
 }

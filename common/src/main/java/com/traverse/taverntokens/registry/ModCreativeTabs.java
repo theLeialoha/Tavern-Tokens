@@ -12,11 +12,11 @@ import net.minecraft.network.chat.Component;
 
 public final class ModCreativeTabs {
     public static final ModRegistrationProvider<CreativeModeTab> CREATIVE = ModRegistrationProvider
-            .of(BuiltInRegistries.CREATIVE_MODE_TAB, TavernTokens.MODID);
+            .of(BuiltInRegistries.CREATIVE_MODE_TAB, TavernTokens.MOD_ID);
 
     public static final ModRegistryObject<CreativeModeTab> MONEY_BAG = CREATIVE.register("taverntokens_item_group",
             PlatformHook.get().newCreativeTab()
-                    .title(Component.translatable("itemGroup." + TavernTokens.MODID))
+                    .title(Component.translatable("itemGroup." + TavernTokens.MOD_ID))
                     .icon(() -> new ItemStack(ModItems.MONEY_BAG.get()))
                     .displayItems((itemDisplayParameters, output) -> {
                         output.accept(ModItems.MONEY_BAG.get());

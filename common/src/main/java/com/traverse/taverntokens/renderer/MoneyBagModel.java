@@ -21,8 +21,8 @@ import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 
 public class MoneyBagModel<T extends LivingEntity> extends AgeableListModel<T> {
-    public static final ModelLayerLocation BAG_LOCATION = new ModelLayerLocation(new ResourceLocation(TavernTokens.MODID, "money_bag"), "main");
-    public static final ModelLayerLocation KNOTS_LOCATION = new ModelLayerLocation(new ResourceLocation(TavernTokens.MODID, "money_bag"), "knots");
+    public static final ModelLayerLocation BAG_LOCATION = new ModelLayerLocation(new ResourceLocation(TavernTokens.MOD_ID, "money_bag"), "main");
+    public static final ModelLayerLocation KNOTS_LOCATION = new ModelLayerLocation(new ResourceLocation(TavernTokens.MOD_ID, "money_bag"), "knots");
 
     private final ModelPart money_bag;
     private final ModelPart base;

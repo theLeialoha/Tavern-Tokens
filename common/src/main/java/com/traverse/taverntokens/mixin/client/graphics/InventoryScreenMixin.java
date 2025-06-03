@@ -25,7 +25,7 @@ public abstract class InventoryScreenMixin extends EffectRenderingInventoryScree
     }
 
     @Unique
-    private final ResourceLocation WALLET_GUI_LOCATION = new ResourceLocation(TavernTokens.MODID,
+    private final ResourceLocation WALLET_GUI_LOCATION = new ResourceLocation(TavernTokens.MOD_ID,
             "textures/gui/wallet.png");
 
     @Inject(at = @At("TAIL"), method = "init", cancellable = true)

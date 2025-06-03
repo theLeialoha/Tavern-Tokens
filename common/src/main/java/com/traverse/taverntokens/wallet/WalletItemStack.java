@@ -287,7 +287,7 @@ public class WalletItemStack extends ItemStack implements WalletItemStackInterfa
     public List<Component> getTooltipLines(Player player, TooltipFlag tooltipFlag) {
         List<Component> tooltip = super.getTooltipLines(player, tooltipFlag);
 
-        tooltip.add(Component.translatable("tooltip." + TavernTokens.MODID + ".count", getLongCount())
+        tooltip.add(Component.translatable("tooltip." + TavernTokens.MOD_ID + ".count", getLongCount())
                 .setStyle(Style.EMPTY.withColor(TextColor.fromRgb(0xf5d69d)).withItalic(true)));
 
         return tooltip;

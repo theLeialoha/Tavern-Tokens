@@ -12,7 +12,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 
 public final class ModItems {
-    public static final ModRegistrationProvider<Item> ITEMS = ModRegistrationProvider.of(BuiltInRegistries.ITEM, TavernTokens.MODID);
+    public static final ModRegistrationProvider<Item> ITEMS = ModRegistrationProvider.of(BuiltInRegistries.ITEM, TavernTokens.MOD_ID);
 
     public static final ModRegistryObject<Item> MONEY_BAG = ITEMS.register("money_bag", new BagItem(new Item.Properties().stacksTo(1)));
     public static final ModRegistryObject<Item> COPPER_COIN = ITEMS.register("copper_coin", new Item(new Item.Properties()));
@@ -25,7 +25,7 @@ public final class ModItems {
     }
 
     public static CreativeModeTab CREATIVE_TAB = CreativeModeTab.builder(CreativeModeTab.Row.TOP, 1)
-            .title(Component.translatable("itemGroup." + TavernTokens.MODID))
+            .title(Component.translatable("itemGroup." + TavernTokens.MOD_ID))
             .icon(() -> new ItemStack(MONEY_BAG.get()))
             .displayItems((itemDisplayParameters, output) -> {
                 output.accept(MONEY_BAG.get());
