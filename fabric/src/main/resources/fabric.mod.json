@@ -28,13 +28,13 @@
     "environment": "*",
     "entrypoints": {
         "main": [
-            "com.traverse.taverntokens.FabricTavernTokens"
+            "dev.leialoha.mods.taverntokens.FabricTavernTokens"
         ],
         "client": [
-            "com.traverse.taverntokens.FabricTavernTokens"
+            "dev.leialoha.mods.taverntokens.FabricTavernTokens"
         ],
         "modmenu": [
-            "com.traverse.taverntokens.integration.ModMenuIntegration"
+            "dev.leialoha.mods.taverntokens.integration.ModMenuIntegration"
         ]
     },
     "mixins": [

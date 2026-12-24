@@ -22,6 +22,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+      - name: Checkout LAPI
+        run: git submodule update --init lapi
       - name: Validate Gradle Wrapper
         uses: gradle/wrapper-validation-action@v2
       - name: Setup JDK ${{ matrix.java }}
@@ -39,6 +41,6 @@ jobs:
         with:
           name: Artifact
           path: |
-            */build/libs/
-            !*/build/libs/*-dev.jar
-            !common/build/libs/
+            */versions/*/build/libs/
+            !*/versions/*/build/libs/*-dev.jar
+            !common/versions/*/build/libs/

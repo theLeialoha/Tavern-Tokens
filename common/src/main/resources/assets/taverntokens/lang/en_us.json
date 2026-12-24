@@ -12,6 +12,8 @@
     "key.category.taverntokens": "Tavern Tokens",
     "itemGroup.taverntokens": "Tavern Tokens",
 
+    "commands.tavern.walletOpened": "Opened your wallet",
+
     "cloth_config.taverntokens.settings": "Tavern Tokens Settings",
 
     "cloth_config.taverntokens.category.general": "General",

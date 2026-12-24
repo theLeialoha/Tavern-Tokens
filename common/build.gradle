@@ -1,19 +1,26 @@
-apply plugin: 'com.github.johnrengelman.shadow'
-apply plugin: 'fabric-loom'
+plugins {
+    id 'net.fabricmc.fabric-loom-remap'
+    id 'dev.leialoha.backend'
+}
 
-apply from: "https://raw.githubusercontent.com/theLeialoha/mod-gradle-scripts/${mod_gradle_script_version}/mod.gradle"
+apply from: rootProject.file('gradle/mod.gradle')
 
-repositories {
-    maven { url = 'https://maven.shedaniel.me/' }
+leialohaBackend {
+    minecraft = minecraft_version
+    bundle = false
+}
+
+loom {
+    accessWidenerPath = rootProject.file("common/src/main/resources/${mod_id}.accesswidener")
 }
 
 dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    implementation "de.maxhenkel.configbuilder:configbuilder:${configbuilder_version}"
     modImplementation("me.shedaniel.cloth:cloth-config-fabric:${cloth_config_version}") {
-        exclude(group: 'net.fabricmc:fabric-loader')
+        exclude(group: 'net.fabricmc', module: 'fabric-loader')
         exclude(group: 'net.fabricmc.fabric-api')
     }
-}
-
-tasks.register('prepareWorkspace') {
-
 }
