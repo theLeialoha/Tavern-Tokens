@@ -5,8 +5,6 @@ plugins {
     id 'net.neoforged.moddev' version "${moddev_version}" apply false
     id 'net.neoforged.moddev.legacyforge' version "${moddev_version}" apply false
     id 'com.gradleup.shadow' version "${shadow_version}" apply false
-    id 'de.maxhenkel.cursegradle' version "${cursegradle_version}" apply false
-    id 'com.modrinth.minotaur' version "${minotaur_version}" apply false
     id 'dev.leialoha.backend' version "${leialoha_backend_version}" apply false
     id 'dev.leialoha.publish' version "${leialoha_backend_version}" apply false
 }
@@ -41,5 +39,5 @@ stonecutter.parameters {
 }
 
 ext {
-    raw_version = new Date().format('yyyy.MM.dd')
+    raw_version = (System.getenv('RELEASE_TAG') ?: release_version) - ~/^v/
 }

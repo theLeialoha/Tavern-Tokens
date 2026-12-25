@@ -33,41 +33,21 @@ jobs:
           distribution: microsoft
       - name: Make Gradle Wrapper Executable
         run: chmod +x ./gradlew
+      - name: Use Changelog as Release Notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: gh release edit "$RELEASE_TAG" --notes-file changelog.md
       - name: Publish
         env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
           GITHUB_TOKEN: ${{ github.token }}
           MOD_UPDATE_API_KEY: ${{ secrets.MOD_UPDATE_KEY }}
         run: ./gradlew publishMod
 
   stores:
     needs: publish
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-      - name: Find LAPI Version
-        id: lapi
-        run: echo "ref=$(git rev-parse HEAD:lapi)" >> "$GITHUB_OUTPUT"
-      - name: Checkout LAPI
-        uses: actions/checkout@v4
-        with:
-          repository: theLeialoha/lapi
-          ref: ${{ steps.lapi.outputs.ref }}
-          path: lapi
-          ssh-key: ${{ secrets.LAPI_DEPLOY_KEY }}
-          persist-credentials: false
-      - name: Setup JDK 21
-        uses: actions/setup-java@v4
-        with:
-          java-version: 21
-          distribution: microsoft
-      - name: Make Gradle Wrapper Executable
-        run: chmod +x ./gradlew
-      - name: Upload to CurseForge
-        env:
-          CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_UPDATE_KEY }}
-        run: ./gradlew curseforge
-      - name: Upload to Modrinth
-        env:
-          MODRINTH_TOKEN: ${{ secrets.MODRINTH_UPDATE_KEY }}
-        run: ./gradlew modrinth
+    uses: ./.github/workflows/stores.yml
+    with:
+      tag: ${{ github.event.release.tag_name }}
+    secrets: inherit

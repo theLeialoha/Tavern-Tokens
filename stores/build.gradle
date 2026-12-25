@@ -1,0 +1,69 @@
+plugins {
+    id 'de.maxhenkel.cursegradle' apply false
+    id 'com.modrinth.minotaur' apply false
+}
+
+def repo = projectDir.parentFile
+def jars = new File(repo, 'build/release')
+def changelogSource = new File(repo, 'changelog.md')
+def toList = { value -> value.toString().split(',').collect { it.trim() }.findAll { it } }
+
+subprojects {
+    def (loader, minecraft) = name.split('-', 2)
+
+    def settings = new Properties()
+    ['', "$loader/", "$loader/versions/$minecraft/"].each { folder ->
+        new File(repo, "${folder}gradle.properties").withInputStream { settings.load(it) }
+    }
+
+    def rawVersion = (System.getenv('RELEASE_TAG') ?: settings.release_version) - ~/^v/
+    def modVersion = "$rawVersion-mc$minecraft"
+    def jar = new File(jars, "${settings.mod_id}-$loader-${modVersion}.jar")
+    if (!jar.file) throw new GradleException("The release has no ${jar.name}")
+
+    version = modVersion
+    apply plugin: 'base'
+    apply plugin: 'de.maxhenkel.cursegradle'
+    apply plugin: 'com.modrinth.minotaur'
+
+    curseforge {
+        apiKey = System.getenv('CURSEFORGE_API_KEY') ?: ''
+        project {
+            id = settings.curseforge_upload_id
+            changelogType = 'markdown'
+            changelog = changelogSource
+            releaseType = settings.upload_release_type
+            toList(settings.upload_game_versions).each { addGameVersion it }
+            addGameVersion loader == 'neoforge' ? 'NeoForge' : loader.capitalize()
+            if (loader == 'fabric') addGameVersion 'Quilt'
+            addGameVersion "Java ${settings.java_version}"
+            mainArtifact(jar) {
+                displayName = "${settings.mod_display_name} ${modVersion}"
+                relations {
+                    toList(settings.curseforge_upload_optional_dependencies).each { optionalDependency it }
+                    toList(settings.curseforge_upload_required_dependencies).each { requiredDependency it }
+                }
+            }
+        }
+        options {
+            javaIntegration = false
+            forgeGradleIntegration = false
+        }
+    }
+
+    modrinth {
+        token = System.getenv('MODRINTH_TOKEN') ?: ''
+        projectId = settings.modrinth_upload_id
+        versionNumber = "${loader}-${modVersion}"
+        versionName = "${settings.mod_display_name} ${modVersion}"
+        versionType = settings.upload_release_type
+        changelog = changelogSource.text
+        gameVersions = toList(settings.upload_game_versions)
+        loaders = loader == 'fabric' ? ['fabric', 'quilt'] : [loader]
+        uploadFile = jar
+        dependencies {
+            toList(settings.modrinth_upload_optional_dependencies).each { optional.project it }
+            toList(settings.modrinth_upload_required_dependencies).each { required.project it }
+        }
+    }
+}

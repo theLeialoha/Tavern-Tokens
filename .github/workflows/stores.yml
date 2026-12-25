@@ -1,0 +1,53 @@
+name: Upload to Stores
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release whose files to upload, such as v1.1.0
+        type: string
+        required: true
+      store:
+        description: Where to upload them
+        type: choice
+        options: [both, curseforge, modrinth]
+        default: both
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    strategy:
+      fail-fast: false
+      matrix:
+        store: ${{ fromJSON((inputs.store || 'both') == 'both' && '["curseforge","modrinth"]' || format('["{0}"]', inputs.store)) }}
+    name: ${{ matrix.store }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+      - name: Download Release Files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: gh release download "$RELEASE_TAG" --dir build/release --pattern '*.jar'
+      - name: Validate Gradle Wrapper
+        uses: gradle/actions/wrapper-validation@v4
+      - name: Setup JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: 21
+          distribution: microsoft
+      - name: Upload
+        env:
+          CURSEFORGE_API_KEY: ${{ matrix.store == 'curseforge' && secrets.CURSEFORGE_UPDATE_KEY || '' }}
+          MODRINTH_TOKEN: ${{ matrix.store == 'modrinth' && secrets.MODRINTH_UPDATE_KEY || '' }}
+          RELEASE_TAG: ${{ inputs.tag }}
+          STORE: ${{ matrix.store }}
+        run: sh ./gradlew -p stores "$STORE"
