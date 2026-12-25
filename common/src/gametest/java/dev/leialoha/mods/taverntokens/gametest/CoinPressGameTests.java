@@ -11,6 +11,7 @@ import dev.leialoha.mods.taverntokens.registry.ModItems;
 
 import dev.silentsean.mod.testkit.GameTestCase;
 import dev.silentsean.mod.testkit.GameTests;
+import dev.silentsean.mod.testkit.TestCleanup;
 import dev.silentsean.mod.testkit.TestPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -104,14 +105,29 @@ public final class CoinPressGameTests {
         List<ItemStack> drops = Block.getDrops(helper.getBlockState(PRESS), helper.getLevel(), helper.absolutePos(PRESS), null, null, new ItemStack(Items.IRON_PICKAXE));
         helper.assertTrue(drops.size() == 1 && drops.get(0).is(ModItems.COIN_PRESS.get()), "Unexpected drops " + drops);
         helper.assertTrue(new ItemStack(Items.WOODEN_PICKAXE).isCorrectToolForDrops(helper.getBlockState(PRESS)), "A pickaxe should mine it");
-        helper.assertTrue(helper.getLevel().getServer().getRecipeManager().getRecipes().stream()
-            //? if >=26.1 {
-            /*.anyMatch(recipe -> recipe.id().identifier().equals(TavernTokens.id("coin_press"))), "The press has no crafting recipe");
-            *///?} elif >=1.21 {
-            /*.anyMatch(recipe -> recipe.id().equals(TavernTokens.id("coin_press"))), "The press has no crafting recipe");
-            *///?} else {
-            .anyMatch(recipe -> recipe.getId().equals(TavernTokens.id("coin_press"))), "The press has no crafting recipe");
-            //?}
+        for (String name : List.of("coin_press")) {
+            helper.assertTrue(helper.getLevel().getServer().getRecipeManager().getRecipes().stream()
+                //? if >=26.1 {
+                /*.anyMatch(recipe -> recipe.id().identifier().equals(TavernTokens.id(name))), "There is no crafting recipe for " + name);
+                *///?} elif >=1.21 {
+                /*.anyMatch(recipe -> recipe.id().equals(TavernTokens.id(name))), "There is no crafting recipe for " + name);
+                *///?} else {
+                .anyMatch(recipe -> recipe.getId().equals(TavernTokens.id(name))), "There is no crafting recipe for " + name);
+                //?}
+        }
+        helper.succeed();
+    }
+
+    @GameTestCase(template = TEMPLATE, batch = "taverntokens.admins_only")
+    public static void canBeLimitedToAdmins(GameTestHelper helper) {
+        TestCleanup.after(helper, () -> TavernTokens.CONFIG.coinPressAdminsOnly.set(false));
+        TestPlayer player = new TestPlayer(helper);
+        CoinPressMenu menu = open(helper, player);
+        BlockPos pos = helper.absolutePos(PRESS);
+        player.setPos(pos.getX(), pos.getY(), pos.getZ());
+        helper.assertTrue(CoinPressBlock.isAllowed(player) && menu.stillValid(player), "Everyone can use the press by default");
+        TavernTokens.CONFIG.coinPressAdminsOnly.set(true);
+        helper.assertFalse(CoinPressBlock.isAllowed(player) || menu.stillValid(player), "The press should be for admins only");
         helper.succeed();
     }
 

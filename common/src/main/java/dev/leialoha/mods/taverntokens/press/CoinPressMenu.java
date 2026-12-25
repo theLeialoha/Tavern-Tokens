@@ -139,7 +139,7 @@ public class CoinPressMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return stillValid(access, player, ModBlocks.COIN_PRESS.get());
+        return CoinPressBlock.isAllowed(player) && stillValid(access, player, ModBlocks.COIN_PRESS.get());
     }
 
     @Override

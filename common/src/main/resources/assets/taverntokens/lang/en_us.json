@@ -7,6 +7,7 @@
     "item.taverntokens.netherite_coin": "Netherite Coin",
 
     "block.taverntokens.coin_press": "Coin Press",
+    "block.taverntokens.coin_press.admins_only": "Only admins can use the coin press",
 
     "tooltip.taverntokens.count": "Total: %s",
     "screen.taverntokens.wallet": "Wallet",
@@ -37,5 +38,7 @@
     "cloth_config.taverntokens.allow_strip_with_nbt": "Strip NBT from Items",
     "cloth_config.taverntokens.allow_strip_with_nbt.description": "When enabled, Items with NBT will have their NBT stripped before placed into the wallet.",
     "cloth_config.taverntokens.allow_bypass_with_nbt": "Allow NBT Bypass",
-    "cloth_config.taverntokens.allow_bypass_with_nbt.description": "When enabled, Items in the '#bypass_checks' tag will bypass NBT checks."
+    "cloth_config.taverntokens.allow_bypass_with_nbt.description": "When enabled, Items in the '#bypass_checks' tag will bypass NBT checks.",
+    "cloth_config.taverntokens.coin_press_admins_only": "Admins Only Coin Press",
+    "cloth_config.taverntokens.coin_press_admins_only.description": "When enabled, only admins (operators) can use the coin press."
 }

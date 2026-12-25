@@ -21,8 +21,8 @@ import net.minecraft.network.chat.Component;
 
 public class ConfigScreen extends Screen {
 
-    private static final int TOP = 26;
-    private static final int ROW = 22;
+    private static final int TOP = 22;
+    private static final int ROW = 21;
     private static final int CONTROL_WIDTH = 120;
     private static final int MAX_WIDTH = 360;
     private static final int WHITE = 0xFFFFFFFF;
@@ -46,6 +46,7 @@ public class ConfigScreen extends Screen {
         names.put(config.allowItemsWithNBT, "allow_items_with_nbt");
         names.put(config.allowStripItemsWithNBT, "allow_strip_with_nbt");
         names.put(config.allowBypassWithNBT, "allow_bypass_with_nbt");
+        names.put(config.coinPressAdminsOnly, "coin_press_admins_only");
         names.keySet().forEach(entry -> values.put(entry, String.valueOf(entry.get())));
     }
 
@@ -60,11 +61,11 @@ public class ConfigScreen extends Screen {
         }
 
         addRenderableWidget(Button.builder(Component.translatable("controls.reset"), button -> reset())
-            .bounds(width / 2 - 154, height - 25, 100, 20).build());
+            .bounds(width / 2 - 154, height - 24, 100, 20).build());
         addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, button -> onClose())
-            .bounds(width / 2 - 50, height - 25, 100, 20).build());
+            .bounds(width / 2 - 50, height - 24, 100, 20).build());
         done = addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> save())
-            .bounds(width / 2 + 54, height - 25, 100, 20).build());
+            .bounds(width / 2 + 54, height - 24, 100, 20).build());
         updateDone();
     }
 
@@ -152,7 +153,7 @@ public class ConfigScreen extends Screen {
         renderBackground(graphics);
         super.render(graphics, mouseX, mouseY, partialTick);
     //?}
-        graphics.drawCenteredString(font, title, width / 2, 10, WHITE);
+        graphics.drawCenteredString(font, title, width / 2, 8, WHITE);
         int y = TOP + 6;
         for (String name : names.values()) {
             graphics.drawString(font, Component.translatable("cloth_config.taverntokens." + name), left(), y, WHITE);

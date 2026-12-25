@@ -73,6 +73,11 @@ public class ClothConfigIntegration {
                 translatable("allow_bypass_with_nbt", "description"),
                 TavernTokens.CONFIG.allowBypassWithNBT));
 
+        restrictions.addEntry(fromConfigEntry(entryBuilder,
+                translatable("coin_press_admins_only"),
+                translatable("coin_press_admins_only", "description"),
+                TavernTokens.CONFIG.coinPressAdminsOnly));
+
         return builder.build();
     }
 

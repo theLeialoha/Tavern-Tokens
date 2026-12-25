@@ -14,6 +14,7 @@ public class TavernTokensConfig {
     public final ConfigEntry<Boolean> allowItemsWithNBT;
     public final ConfigEntry<Boolean> allowStripItemsWithNBT;
     public final ConfigEntry<Boolean> allowBypassWithNBT;
+    public final ConfigEntry<Boolean> coinPressAdminsOnly;
 
     public TavernTokensConfig(ConfigBuilder builder) {
 
@@ -53,5 +54,10 @@ public class TavernTokensConfig {
                         "When enabled, items with the '#bypass_checks' tag will skip allow_nbt checks",
                         "When disabled, all items will be checked using allow_nbt validations",
                         "This option only takes effect if allow_nbt is disabled");
+
+        coinPressAdminsOnly = builder.booleanEntry("coin_press_admins_only", false)
+                .comment("Enables/Disables the coin press for players who are not admins",
+                        "When enabled, only admins (operators) can use the coin press",
+                        "When disabled, every player can use the coin press");
     }
 }
