@@ -6,6 +6,8 @@ import dev.leialoha.mods.taverntokens.TavernTokens;
 import dev.leialoha.mods.taverntokens.api.Wallet;
 import dev.leialoha.mods.taverntokens.config.TavernTokensConfig;
 import dev.leialoha.mods.taverntokens.interfaces.PlayerWithBagInventory;
+import dev.leialoha.mods.taverntokens.item.BagItem;
+import dev.leialoha.mods.taverntokens.item.BagMenu;
 import dev.leialoha.mods.taverntokens.networking.PacketHandler;
 import dev.leialoha.mods.taverntokens.press.CoinPressBlock;
 import dev.leialoha.mods.taverntokens.press.CoinPressMenu;
@@ -44,6 +46,7 @@ import net.minecraft.network.chat.CommonComponents;
 //? if >=26.2
 //import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -159,6 +162,44 @@ public final class WalletClientGameTests {
         sequence.thenSucceed();
     }
 
+    @GameTestCase(template = "testkit/floor_9x6x9", batch = "taverntokens.client.money_bag", timeoutTicks = 1200)
+    public static void moneyBagIsFilled(GameTestHelper helper) {
+        ServerPlayer player = helper.getLevel().getServer().getPlayerList().getPlayers().get(0);
+        TestCleanup.after(helper, () -> {
+            ((PlayerWithBagInventory) player).getWalletInventory().clearContent();
+            player.getInventory().clearContent();
+        });
+        Wallet wallet = Wallet.of(player);
+        wallet.deposit(ModItems.GOLD_COIN.get(), 640);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.MONEY_BAG.get()));
+
+        var sequence = helper.startSequence();
+        sequence.thenIdle(5);
+        ClientSteps.onClient(sequence, minecraft -> minecraft.gameMode.useItem(minecraft.player, InteractionHand.MAIN_HAND));
+        sequence.thenWaitUntil(() -> ClientSteps.checkOnClient(minecraft -> {
+            if (!(minecraft.player.containerMenu instanceof BagMenu menu) || menu.available() != 640) throw failure("Still waiting for the bag");
+        }));
+        sequence.thenIdle(5);
+        ClientSteps.onClient(sequence, minecraft -> ClientSteps.typeInto(minecraft, box -> true, "200"));
+        sequence.thenIdle(5);
+        ClientSteps.screenshot(sequence, "money-bag", true);
+        ClientSteps.onClient(sequence, minecraft -> click(minecraft, "Put in Bag"));
+        sequence.thenWaitUntil(() -> {
+            if (wallet.count(ModItems.GOLD_COIN.get()) != 440) throw failure("The bag was not filled");
+        });
+        ClientSteps.onClient(sequence, minecraft -> minecraft.player.closeContainer());
+        sequence.thenIdle(5);
+        ClientSteps.onClient(sequence, minecraft -> minecraft.gameMode.useItem(minecraft.player, InteractionHand.MAIN_HAND));
+        sequence.thenWaitUntil(() -> {
+            if (wallet.count(ModItems.GOLD_COIN.get()) != 640) throw failure("The bag was not emptied");
+        });
+        sequence.thenExecute(() -> {
+            ItemStack bag = player.getItemInHand(InteractionHand.MAIN_HAND);
+            helper.assertTrue(bag.is(ModItems.MONEY_BAG.get()) && !BagItem.hasContents(bag), "The empty bag should stay");
+        });
+        sequence.thenSucceed();
+    }
+
     @GameTestCase(template = "testkit/floor_9x6x9", batch = "taverntokens.client.config", timeoutTicks = 1200)
     public static void configScreenSavesChanges(GameTestHelper helper) {
         TavernTokensConfig config = TavernTokens.CONFIG;
@@ -213,6 +254,10 @@ public final class WalletClientGameTests {
         //?}
         return screen.children().stream().filter(AbstractWidget.class::isInstance).map(AbstractWidget.class::cast)
             .filter(widget -> widget.getMessage().getString().equals(CommonComponents.GUI_DONE.getString())).findFirst().orElseThrow();
+    }
+
+    private static void click(Minecraft minecraft, String label) {
+        ClientSteps.clickWidget(minecraft, widget -> widget.isActive() && widget.getMessage().getString().equals(label));
     }
 
     private static void dragArm(Minecraft minecraft, double distance, boolean release) {

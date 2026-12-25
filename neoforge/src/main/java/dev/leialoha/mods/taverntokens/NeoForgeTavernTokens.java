@@ -20,7 +20,9 @@ import dev.leialoha.mods.taverntokens.utils.registry.ModRegistrationProvider;
 import dev.leialoha.mods.taverntokens.utils.registry.ModRegistryEntry;
 
 //? if >=26.4 {
-/*import dev.leialoha.mods.taverntokens.press.CoinPressMenu;
+/*import dev.leialoha.mods.taverntokens.item.BagMenu;
+import dev.leialoha.mods.taverntokens.press.CoinPressMenu;
+import dev.leialoha.mods.taverntokens.screens.BagScreen;
 import dev.leialoha.mods.taverntokens.screens.CoinPressScreen;
 import dev.leialoha.mods.taverntokens.screens.WalletScreen;
 import dev.leialoha.mods.taverntokens.wallet.WalletContainerMenu;
@@ -89,6 +91,8 @@ public class NeoForgeTavernTokens extends TavernTokens {
                 () -> (MenuScreens.ScreenConstructor<WalletContainerMenu, WalletScreen>) WalletScreen::new));
             eventBus.addListener(RegisterEvent.class, event -> event.register(ClientRegistries.MENU_SCREEN, id("coin_press"),
                 () -> (MenuScreens.ScreenConstructor<CoinPressMenu, CoinPressScreen>) CoinPressScreen::new));
+            eventBus.addListener(RegisterEvent.class, event -> event.register(ClientRegistries.MENU_SCREEN, id("money_bag"),
+                () -> (MenuScreens.ScreenConstructor<BagMenu, BagScreen>) BagScreen::new));
             *///?}
             eventBus.addListener(RegisterClientTooltipComponentFactoriesEvent.class,
                 event -> event.register(BagItemTooltip.class, ClientBagItemTooltip::new));

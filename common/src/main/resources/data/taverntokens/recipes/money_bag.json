@@ -1,0 +1,15 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "category": "misc",
+    "pattern": [
+        " S ",
+        "LNL",
+        " L "
+    ],
+    "key": {
+        "S": { "item": "minecraft:string" },
+        "L": { "item": "minecraft:leather" },
+        "N": { "item": "minecraft:gold_nugget" }
+    },
+    "result": { "item": "taverntokens:money_bag" }
+}

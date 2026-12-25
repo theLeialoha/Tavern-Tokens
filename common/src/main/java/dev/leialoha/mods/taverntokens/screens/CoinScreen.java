@@ -1,0 +1,190 @@
+package dev.leialoha.mods.taverntokens.screens;
+
+//? if >=26.4
+//import java.util.Optional;
+
+import dev.leialoha.mods.taverntokens.TavernTokens;
+import dev.leialoha.mods.taverntokens.renderer.GuiTextures;
+import dev.leialoha.mods.taverntokens.wallet.CoinMenu;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+//? if >=26.4
+//import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+//? if >=26.4
+//import net.minecraft.client.gui.components.inventory.SlotGroup;
+//? if >=26.1
+//import net.minecraft.client.input.KeyEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Inventory;
+
+public abstract class CoinScreen<T extends CoinMenu> extends AbstractContainerScreen<T> {
+
+    protected static final int WHITE = 0xFFFFFFFF;
+    protected static final int GOLD = 0xFFF6CD5C;
+    private static final ResourceLocation TEXTURE = TavernTokens.id("textures/gui/coin_panel.png");
+    private static final int WIDTH = 176;
+    private static final int TEXTURE_HEIGHT = 166;
+    private static final int BOTTOM_EDGE = 8;
+
+    protected EditBox amount;
+    protected Button previous;
+    protected Button next;
+
+    protected CoinScreen(T menu, Inventory inventory, Component title, int height) {
+        //? if >=26.1 {
+        /*super(menu, inventory, title, WIDTH, height);
+        *///?} else {
+        super(menu, inventory, title);
+        imageWidth = WIDTH;
+        imageHeight = height;
+        //?}
+    }
+
+    protected abstract void updateWidgets();
+
+    protected abstract void drawContents(GuiGraphics graphics);
+
+    protected final EditBox addAmountBox(int x, int y, int width) {
+        String typed = amount == null ? "" : amount.getValue();
+        EditBox box = new EditBox(font, leftPos + x, topPos + y, width, 18, Component.translatable(TavernTokens.getTranslationKey("screen", "amount")));
+        box.setMaxLength(19);
+        box.setValue(typed);
+        box.setResponder(value -> {
+            String digits = value.replaceAll("[^0-9]", "");
+            if (!digits.equals(value)) box.setValue(digits);
+            updateWidgets();
+        });
+        return addRenderableWidget(box);
+    }
+
+    protected final Button addButton(Component label, int x, int y, int width, int height, Runnable action) {
+        return addRenderableWidget(Button.builder(label, button -> {
+            action.run();
+            updateWidgets();
+        }).bounds(leftPos + x, topPos + y, width, height).build());
+    }
+
+    protected final void addCoinButtons(int x, int y) {
+        previous = addButton(Component.literal("<"), x, y, 14, 18, () -> press(CoinMenu.PREVIOUS_COIN));
+        next = addButton(Component.literal(">"), x + 35, y, 14, 18, () -> press(CoinMenu.NEXT_COIN));
+    }
+
+    protected static void show(AbstractWidget widget, boolean visible) {
+        //? if >=26.4 {
+        /*widget.setVisible(visible);
+        *///?} else {
+        widget.visible = visible;
+        //?}
+    }
+
+    protected final void press(int button) {
+        minecraft.gameMode.handleInventoryButtonClick(menu.containerId, button);
+    }
+
+    protected final void pressWithAmount(int button) {
+        press(CoinMenu.CLEAR_AMOUNT);
+        String.valueOf(typedAmount()).chars().forEach(digit -> press(digit - '0'));
+        press(button);
+    }
+
+    protected final long typedAmount() {
+        if (amount.getValue().isEmpty()) return 0;
+        try {
+            return Long.parseLong(amount.getValue());
+        } catch (NumberFormatException e) {
+            return Long.MAX_VALUE;
+        }
+    }
+
+    protected final void drawSlot(GuiGraphics graphics, int x, int y) {
+        GuiTextures.draw(graphics, TEXTURE, leftPos + x - 1, topPos + y - 1, 176, 0, 18, 18, 256, 256);
+    }
+
+    protected final void drawCentered(GuiGraphics graphics, Component text, int x, int y, int color) {
+        graphics.drawCenteredString(font, text, leftPos + x, topPos + y, color);
+    }
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        updateWidgets();
+    }
+
+    //? if >=26.4 {
+    /*@Override
+    public Optional<GuiEventListener> getChildAt(double x, double y) {
+        for (GuiEventListener child : children()) {
+            if (!(child instanceof SlotGroup) && child.isMouseOver(x, y)) return Optional.of(child);
+        }
+        return super.getChildAt(x, y);
+    }
+    *///?}
+
+    private boolean isTyping() {
+        return amount.isActive() && amount.isFocused();
+    }
+
+    @Override
+    //? if >=26.1 {
+    /*public boolean keyPressed(KeyEvent event) {
+        if (!isTyping() || event.key() == InputConstants.KEY_ESCAPE) return super.keyPressed(event);
+        amount.keyPressed(event);
+        return true;
+    }
+    *///?} else {
+    public boolean keyPressed(int key, int scanCode, int modifiers) {
+        if (!isTyping() || key == InputConstants.KEY_ESCAPE) return super.keyPressed(key, scanCode, modifiers);
+        amount.keyPressed(key, scanCode, modifiers);
+        return true;
+    }
+    //?}
+
+    private void drawPanel(GuiGraphics graphics) {
+        GuiTextures.draw(graphics, TEXTURE, leftPos, topPos, 0, 0, WIDTH, imageHeight - BOTTOM_EDGE, 256, 256);
+        GuiTextures.draw(graphics, TEXTURE, leftPos, topPos + imageHeight - BOTTOM_EDGE, 0, TEXTURE_HEIGHT - BOTTOM_EDGE, WIDTH, BOTTOM_EDGE, 256, 256);
+        drawCentered(graphics, title, WIDTH / 2, 8, WHITE);
+        drawContents(graphics);
+    }
+
+    //? if >=26.4 {
+    /*@Override
+    public void extractBackground(GuiGraphics graphics) {
+        super.extractBackground(graphics);
+        drawPanel(graphics);
+    }
+
+    @Override
+    protected void extractLabels(GuiGraphics graphics) {}
+    *///?} elif >=26.1 {
+    /*@Override
+    public void extractBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        super.extractBackground(graphics, mouseX, mouseY, partialTick);
+        drawPanel(graphics);
+    }
+
+    @Override
+    protected void extractLabels(GuiGraphics graphics, int mouseX, int mouseY) {}
+    *///?} else {
+    @Override
+    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {}
+
+    @Override
+    protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+        drawPanel(graphics);
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        //? if <1.21
+        renderBackground(graphics);
+        super.render(graphics, mouseX, mouseY, partialTick);
+        renderTooltip(graphics, mouseX, mouseY);
+    }
+    //?}
+}

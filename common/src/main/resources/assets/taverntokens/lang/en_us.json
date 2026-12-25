@@ -1,6 +1,7 @@
 {
     "item.taverntokens.money_bag": "Money Bag",
     "item.taverntokens.money_bag.consume": "Right Click to add to Wallet",
+    "item.taverntokens.money_bag.fill": "Right Click to fill from Wallet",
     "item.taverntokens.copper_coin": "Copper Coin",
     "item.taverntokens.iron_coin": "Iron Coin",
     "item.taverntokens.gold_coin": "Gold Coin",
@@ -11,6 +12,11 @@
 
     "tooltip.taverntokens.count": "Total: %s",
     "screen.taverntokens.wallet": "Wallet",
+    "screen.taverntokens.amount": "Amount",
+    "screen.taverntokens.in_wallet": "In your wallet: %s",
+    "screen.taverntokens.wallet_empty": "Your wallet is empty",
+    "screen.taverntokens.money_bag.all": "All",
+    "screen.taverntokens.money_bag.fill": "Put in Bag",
     "key.taverntokens.wallet": "Open Wallet",
     "key.category.taverntokens": "Tavern Tokens",
     "key.category.taverntokens.main": "Tavern Tokens",

@@ -1,6 +1,7 @@
 package dev.leialoha.mods.taverntokens.registry;
 
 import dev.leialoha.mods.taverntokens.TavernTokens;
+import dev.leialoha.mods.taverntokens.item.BagMenu;
 import dev.leialoha.mods.taverntokens.press.CoinPressMenu;
 import dev.leialoha.mods.taverntokens.utils.registry.ModRegistrationProvider;
 import dev.leialoha.mods.taverntokens.utils.registry.ModRegistryObject;
@@ -16,6 +17,7 @@ public final class ModMenus {
 
     public static final ModRegistryObject<MenuType<WalletContainerMenu>> WALLET_SCREEN_HANDLER = MENUS.register("wallet_screen_handler", create(WalletContainerMenu::new));
     public static final ModRegistryObject<MenuType<CoinPressMenu>> COIN_PRESS = MENUS.register("coin_press", create(CoinPressMenu::new));
+    public static final ModRegistryObject<MenuType<BagMenu>> MONEY_BAG = MENUS.register("money_bag", create(BagMenu::new));
 
     private static <T extends AbstractContainerMenu> MenuType<T> create(MenuType.MenuSupplier<T> supplier) {
         return new MenuType<T>(supplier, FeatureFlags.DEFAULT_FLAGS);

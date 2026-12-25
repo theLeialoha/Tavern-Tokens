@@ -23,6 +23,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.SimpleMenuProvider;
 //? if >=26.1 {
 /*import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.component.TooltipDisplay;
@@ -52,6 +53,10 @@ public class BagItem extends Item {
     //? if >=26.1 {
     /*public InteractionResult use(Level level, Player player, InteractionHand interactionHand) {
         ItemStack itemStack = player.getItemInHand(interactionHand);
+        if (isFillable(itemStack) && !hasContents(itemStack)) {
+            openMenu(player, interactionHand);
+            return InteractionResult.SUCCESS;
+        }
         if (!openContents(itemStack, player)) return InteractionResult.FAIL;
         player.awardStat(Stats.ITEM_USED.get(this));
         return InteractionResult.SUCCESS;
@@ -59,6 +64,11 @@ public class BagItem extends Item {
     *///?} else {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand interactionHand) {
         ItemStack itemStack = player.getItemInHand(interactionHand);
+
+        if (isFillable(itemStack) && !hasContents(itemStack)) {
+            openMenu(player, interactionHand);
+            return InteractionResultHolder.sidedSuccess(itemStack, level.isClientSide());
+        }
 
         if (openContents(itemStack, player)) {
             // this.playDropContentsSound(player);
@@ -69,6 +79,11 @@ public class BagItem extends Item {
         }
     }
     //?}
+
+    private static void openMenu(Player player, InteractionHand hand) {
+        if (player instanceof ServerPlayer owner)
+            owner.openMenu(new SimpleMenuProvider((windowId, inventory, user) -> new BagMenu(windowId, owner, hand), owner.getItemInHand(hand).getHoverName()));
+    }
 
     private static CompoundTag readData(ItemStack itemStack) {
         //? if >=1.21 {
@@ -121,6 +136,23 @@ public class BagItem extends Item {
 
     public static byte isShadowed(ItemStack itemStack) {
         return (byte) Nbt.getInt(readData(itemStack), "shadowed", 0);
+    }
+
+    public static boolean isFillable(ItemStack itemStack) {
+        return itemStack.getItem() instanceof BagItem && !readData(itemStack).contains("shadowed");
+    }
+
+    public static boolean fits(ItemStack itemStack, Item coin, long amount, HolderLookup.Provider registries) {
+        NonNullList<WalletItemStack> contents = getContents(itemStack, registries);
+        WalletItemStack added = new WalletItemStack(coin, amount);
+        for (WalletItemStack current : contents) {
+            if (current.is(coin) && current.canCombine(added)) return current.getLongCount() <= Long.MAX_VALUE - amount;
+        }
+        return contents.size() < MAX_INSERT_AMOUNT;
+    }
+
+    public static void fill(ItemStack itemStack, Item coin, long amount, HolderLookup.Provider registries) {
+        addWalletItemStack(itemStack, new WalletItemStack(coin, amount), registries);
     }
 
     public static boolean hasContents(ItemStack itemStack) {
@@ -181,8 +213,9 @@ public class BagItem extends Item {
     public void appendHoverText(ItemStack itemStack, Level level, List<Component> list, TooltipFlag tooltipFlag) {
         Consumer<Component> lines = list::add;
     //?}
-        if (BagItem.hasContents(itemStack))
-            lines.accept(Component.translatable(TavernTokens.getTranslationKey("item", "money_bag", "consume"))
+        String hint = hasContents(itemStack) ? "consume" : isFillable(itemStack) ? "fill" : null;
+        if (hint != null)
+            lines.accept(Component.translatable(TavernTokens.getTranslationKey("item", "money_bag", hint))
                     .withStyle(ChatFormatting.GRAY));
     }
 

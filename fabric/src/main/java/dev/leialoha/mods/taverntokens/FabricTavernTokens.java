@@ -34,7 +34,9 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 *///?}
 import net.fabricmc.loader.api.FabricLoader;
 //? if >=26.4 {
-/*import dev.leialoha.mods.taverntokens.press.CoinPressMenu;
+/*import dev.leialoha.mods.taverntokens.item.BagMenu;
+import dev.leialoha.mods.taverntokens.press.CoinPressMenu;
+import dev.leialoha.mods.taverntokens.screens.BagScreen;
 import dev.leialoha.mods.taverntokens.screens.CoinPressScreen;
 import dev.leialoha.mods.taverntokens.screens.WalletScreen;
 import dev.leialoha.mods.taverntokens.wallet.WalletContainerMenu;
@@ -101,6 +103,7 @@ public class FabricTavernTokens extends TavernTokens implements ModInitializer, 
             //? if >=26.4 {
             /*Registry.register(BuiltInClientRegistries.MENU_SCREEN, id("wallet_screen_handler"), (MenuScreens.ScreenConstructor<WalletContainerMenu, WalletScreen>) WalletScreen::new);
             Registry.register(BuiltInClientRegistries.MENU_SCREEN, id("coin_press"), (MenuScreens.ScreenConstructor<CoinPressMenu, CoinPressScreen>) CoinPressScreen::new);
+            Registry.register(BuiltInClientRegistries.MENU_SCREEN, id("money_bag"), (MenuScreens.ScreenConstructor<BagMenu, BagScreen>) BagScreen::new);
             *///?}
 
             //? if >=26.1 {
