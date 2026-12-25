@@ -37,6 +37,8 @@ subprojects {
             addGameVersion loader == 'neoforge' ? 'NeoForge' : loader.capitalize()
             if (loader == 'fabric') addGameVersion 'Quilt'
             addGameVersion "Java ${settings.java_version}"
+            addGameVersion 'Client'
+            addGameVersion 'Server'
             mainArtifact(jar) {
                 displayName = "${settings.mod_display_name} ${modVersion}"
                 relations {
@@ -46,6 +48,7 @@ subprojects {
             }
         }
         options {
+            javaVersionAutoDetect = false
             javaIntegration = false
             forgeGradleIntegration = false
         }
