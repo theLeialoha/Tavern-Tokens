@@ -1,0 +1,5 @@
+{
+    "type": "taverntokens:coin_pressing",
+    "ingredient": { "item": "minecraft:gold_ingot" },
+    "result": { "item": "taverntokens:gold_coin", "count": 4 }
+}

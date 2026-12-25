@@ -58,8 +58,28 @@ if (branchDir.name != 'common') {
         }
 
         if (stonecutter.eval(gameVersion, '>=1.21')) {
-            filesMatching('data/*/tags/items/**') {
-                path = path.replace('/tags/items/', '/tags/item/')
+            [
+                '/tags/items/': '/tags/item/',
+                '/tags/blocks/': '/tags/block/',
+                '/loot_tables/': '/loot_table/',
+                '/recipes/': '/recipe/',
+                '/advancements/': '/advancement/'
+            ].each { oldFolder, newFolder ->
+                filesMatching("data/*${oldFolder}**") {
+                    path = path.replaceFirst(oldFolder, newFolder)
+                }
+            }
+            def plainIngredients = stonecutter.eval(gameVersion, '>=26.1')
+            filesMatching('data/*/recipe*/*.json') {
+                filter { line ->
+                    if (line.contains('"result"')) return line.replace('"item"', '"id"')
+                    plainIngredients ? line.replaceAll(/\{ "item": ("[^"]+") }/, '$1') : line
+                }
+            }
+        }
+        if (stonecutter.eval(gameVersion, '>=26.3')) {
+            filesMatching('data/*/loot_table*/**') {
+                filter { line -> line.replaceAll(/"conditions": \[\{ "condition": ("[^"]+") }]/, '"condition": { "type": $1 }') }
             }
         }
         if (stonecutter.eval(gameVersion, '<26.1')) exclude 'assets/*/items/**'

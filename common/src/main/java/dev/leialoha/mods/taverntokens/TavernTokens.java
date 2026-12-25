@@ -6,8 +6,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import dev.leialoha.mods.taverntokens.config.TavernTokensConfig;
+import dev.leialoha.mods.taverntokens.press.CoinPressMenu;
 import dev.leialoha.mods.taverntokens.registry.ModMenus;
 import dev.leialoha.mods.taverntokens.registry.ModTags;
+import dev.leialoha.mods.taverntokens.screens.CoinPressScreen;
 import dev.leialoha.mods.taverntokens.screens.WalletScreen;
 import dev.leialoha.mods.taverntokens.utils.ModLoader;
 import dev.leialoha.mods.taverntokens.utils.PlatformHook;
@@ -41,8 +43,10 @@ public abstract class TavernTokens {
         initConfig();
         LeialohaBackend.get().register(MOD_ID, VERSION.toString());
 
-        //? if <26.4
+        //? if <26.4 {
         MenuScreens.<WalletContainerMenu, WalletScreen>register(ModMenus.WALLET_SCREEN_HANDLER.get(), (gui, inventory, title) -> new WalletScreen(gui, inventory, title));
+        MenuScreens.<CoinPressMenu, CoinPressScreen>register(ModMenus.COIN_PRESS.get(), CoinPressScreen::new);
+        //?}
     }
 
     public static ResourceLocation id(String path) {

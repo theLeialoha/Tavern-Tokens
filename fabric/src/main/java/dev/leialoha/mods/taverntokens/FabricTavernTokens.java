@@ -11,9 +11,11 @@ import dev.leialoha.mods.taverntokens.networking.PacketHandler;
 import dev.leialoha.mods.taverntokens.networking.UpdateWalletPayload;
 *///?}
 import dev.leialoha.mods.taverntokens.registry.FabricModKeybinds;
+import dev.leialoha.mods.taverntokens.registry.ModBlocks;
 import dev.leialoha.mods.taverntokens.registry.ModCreativeTabs;
 import dev.leialoha.mods.taverntokens.registry.ModItems;
 import dev.leialoha.mods.taverntokens.registry.ModMenus;
+import dev.leialoha.mods.taverntokens.registry.ModRecipes;
 import dev.leialoha.mods.taverntokens.utils.registry.ModRegistrationProvider;
 import dev.leialoha.mods.taverntokens.utils.registry.ModRegistryEntry;
 
@@ -32,7 +34,9 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 *///?}
 import net.fabricmc.loader.api.FabricLoader;
 //? if >=26.4 {
-/*import dev.leialoha.mods.taverntokens.screens.WalletScreen;
+/*import dev.leialoha.mods.taverntokens.press.CoinPressMenu;
+import dev.leialoha.mods.taverntokens.screens.CoinPressScreen;
+import dev.leialoha.mods.taverntokens.screens.WalletScreen;
 import dev.leialoha.mods.taverntokens.wallet.WalletContainerMenu;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
@@ -45,7 +49,10 @@ public class FabricTavernTokens extends TavernTokens implements ModInitializer, 
     public void onInitialize() {
         init();
 
+        register(ModBlocks.bootStrap());
         register(ModItems.bootStrap());
+        register(ModRecipes.TYPES);
+        register(ModRecipes.SERIALIZERS);
         register(ModMenus.bootStrap());
         register(ModCreativeTabs.bootStrap());
 
@@ -71,24 +78,7 @@ public class FabricTavernTokens extends TavernTokens implements ModInitializer, 
     public void onInitializeClient() {
         initClient();
 
-        FabricModKeybinds.register();
-
-        //? if >=26.4 {
-        /*Registry.register(BuiltInClientRegistries.MENU_SCREEN, id("wallet_screen_handler"), (MenuScreens.ScreenConstructor<WalletContainerMenu, WalletScreen>) WalletScreen::new);
-        *///?}
-
-        //? if >=26.1 {
-        /*ClientTooltipComponentCallback.EVENT.register(data -> data instanceof BagItemTooltip tooltip ? new ClientBagItemTooltip(tooltip) : null);
-        *///?} elif >=1.21 {
-        /*TooltipComponentCallback.EVENT.register(data -> data instanceof BagItemTooltip tooltip ? new ClientBagItemTooltip(tooltip) : null);
-        *///?}
-        //? if >=1.21 {
-        /*ClientPlayNetworking.registerGlobalReceiver(UpdateWalletPayload.TYPE, (payload, context) -> PacketHandler.receiveWalletSlot(context.player(), payload));
-        *///?}
-
-        ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> {
-            TavernTokenCommands.register(dispatcher, buildContext);
-        });
+        Client.register();
     }
 
     @Override
@@ -103,4 +93,28 @@ public class FabricTavernTokens extends TavernTokens implements ModInitializer, 
         }
     }
 
+    private static final class Client {
+
+        private static void register() {
+            FabricModKeybinds.register();
+
+            //? if >=26.4 {
+            /*Registry.register(BuiltInClientRegistries.MENU_SCREEN, id("wallet_screen_handler"), (MenuScreens.ScreenConstructor<WalletContainerMenu, WalletScreen>) WalletScreen::new);
+            Registry.register(BuiltInClientRegistries.MENU_SCREEN, id("coin_press"), (MenuScreens.ScreenConstructor<CoinPressMenu, CoinPressScreen>) CoinPressScreen::new);
+            *///?}
+
+            //? if >=26.1 {
+            /*ClientTooltipComponentCallback.EVENT.register(data -> data instanceof BagItemTooltip tooltip ? new ClientBagItemTooltip(tooltip) : null);
+            *///?} elif >=1.21 {
+            /*TooltipComponentCallback.EVENT.register(data -> data instanceof BagItemTooltip tooltip ? new ClientBagItemTooltip(tooltip) : null);
+            *///?}
+            //? if >=1.21 {
+            /*ClientPlayNetworking.registerGlobalReceiver(UpdateWalletPayload.TYPE, (payload, context) -> PacketHandler.receiveWalletSlot(context.player(), payload));
+            *///?}
+
+            ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> {
+                TavernTokenCommands.register(dispatcher, buildContext);
+            });
+        }
+    }
 }

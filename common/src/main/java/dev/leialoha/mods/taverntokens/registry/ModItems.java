@@ -5,6 +5,7 @@ import dev.leialoha.mods.taverntokens.item.BagItem;
 import dev.leialoha.mods.taverntokens.utils.registry.ModRegistrationProvider;
 import dev.leialoha.mods.taverntokens.utils.registry.ModRegistryObject;
 
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -23,6 +24,11 @@ public final class ModItems {
     public static final ModRegistryObject<Item> IRON_COIN = ITEMS.register("iron_coin", new Item(properties("iron_coin")));
     public static final ModRegistryObject<Item> GOLD_COIN = ITEMS.register("gold_coin", new Item(properties("gold_coin")));
     public static final ModRegistryObject<Item> NETHERITE_COIN = ITEMS.register("netherite_coin", new Item(properties("netherite_coin")));
+    //? if >=26.1 {
+    /*public static final ModRegistryObject<Item> COIN_PRESS = ITEMS.register("coin_press", new BlockItem(ModBlocks.COIN_PRESS.get(), properties("coin_press").useBlockDescriptionPrefix()));
+    *///?} else {
+    public static final ModRegistryObject<Item> COIN_PRESS = ITEMS.register("coin_press", new BlockItem(ModBlocks.COIN_PRESS.get(), properties("coin_press")));
+    //?}
 
     private static Item.Properties properties(String name) {
         //? if >=26.1 {

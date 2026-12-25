@@ -3,6 +3,7 @@ package dev.leialoha.mods.taverntokens.integration;
 import com.terraformersmc.modmenu.api.ConfigScreenFactory;
 import com.terraformersmc.modmenu.api.ModMenuApi;
 import dev.leialoha.mods.taverntokens.FabricTavernTokens;
+import dev.leialoha.mods.taverntokens.screens.ConfigScreen;
 
 import net.fabricmc.loader.api.FabricLoader;
 
@@ -13,7 +14,7 @@ public class ModMenuIntegration implements ModMenuApi {
         if (isClothConfigLoaded()) {
             return ClothConfigIntegration::createConfigScreen;
         }
-        return parent -> null;
+        return ConfigScreen::new;
     }
 
     private static boolean isClothConfigLoaded() {

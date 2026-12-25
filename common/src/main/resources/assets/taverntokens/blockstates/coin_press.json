@@ -1,0 +1,79 @@
+{
+    "variants": {
+        "arm=0,facing=north": {
+            "model": "taverntokens:block/coin_press_0"
+        },
+        "arm=0,facing=east": {
+            "model": "taverntokens:block/coin_press_0",
+            "y": 90
+        },
+        "arm=0,facing=south": {
+            "model": "taverntokens:block/coin_press_0",
+            "y": 180
+        },
+        "arm=0,facing=west": {
+            "model": "taverntokens:block/coin_press_0",
+            "y": 270
+        },
+        "arm=1,facing=north": {
+            "model": "taverntokens:block/coin_press_1"
+        },
+        "arm=1,facing=east": {
+            "model": "taverntokens:block/coin_press_1",
+            "y": 90
+        },
+        "arm=1,facing=south": {
+            "model": "taverntokens:block/coin_press_1",
+            "y": 180
+        },
+        "arm=1,facing=west": {
+            "model": "taverntokens:block/coin_press_1",
+            "y": 270
+        },
+        "arm=2,facing=north": {
+            "model": "taverntokens:block/coin_press_2"
+        },
+        "arm=2,facing=east": {
+            "model": "taverntokens:block/coin_press_2",
+            "y": 90
+        },
+        "arm=2,facing=south": {
+            "model": "taverntokens:block/coin_press_2",
+            "y": 180
+        },
+        "arm=2,facing=west": {
+            "model": "taverntokens:block/coin_press_2",
+            "y": 270
+        },
+        "arm=3,facing=north": {
+            "model": "taverntokens:block/coin_press_3"
+        },
+        "arm=3,facing=east": {
+            "model": "taverntokens:block/coin_press_3",
+            "y": 90
+        },
+        "arm=3,facing=south": {
+            "model": "taverntokens:block/coin_press_3",
+            "y": 180
+        },
+        "arm=3,facing=west": {
+            "model": "taverntokens:block/coin_press_3",
+            "y": 270
+        },
+        "arm=4,facing=north": {
+            "model": "taverntokens:block/coin_press_4"
+        },
+        "arm=4,facing=east": {
+            "model": "taverntokens:block/coin_press_4",
+            "y": 90
+        },
+        "arm=4,facing=south": {
+            "model": "taverntokens:block/coin_press_4",
+            "y": 180
+        },
+        "arm=4,facing=west": {
+            "model": "taverntokens:block/coin_press_4",
+            "y": 270
+        }
+    }
+}

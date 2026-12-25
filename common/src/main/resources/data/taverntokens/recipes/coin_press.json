@@ -1,0 +1,16 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "category": "misc",
+    "pattern": [
+        "III",
+        "IPL",
+        "SSS"
+    ],
+    "key": {
+        "I": { "item": "minecraft:iron_ingot" },
+        "P": { "item": "minecraft:piston" },
+        "L": { "item": "minecraft:lever" },
+        "S": { "item": "minecraft:smooth_stone" }
+    },
+    "result": { "item": "taverntokens:coin_press" }
+}

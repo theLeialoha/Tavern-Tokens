@@ -1,0 +1,38 @@
+package dev.leialoha.mods.taverntokens.registry;
+
+import dev.leialoha.mods.taverntokens.TavernTokens;
+import dev.leialoha.mods.taverntokens.press.CoinPressBlock;
+import dev.leialoha.mods.taverntokens.utils.registry.ModRegistrationProvider;
+import dev.leialoha.mods.taverntokens.utils.registry.ModRegistryObject;
+
+import net.minecraft.core.registries.BuiltInRegistries;
+//? if >=26.1 {
+/*import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+*///?}
+import net.minecraft.world.level.block.Block;
+//? if <26.4
+import net.minecraft.world.level.block.SoundType;
+//? if >=26.4
+//import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+
+public final class ModBlocks {
+    public static final ModRegistrationProvider<Block> BLOCKS = ModRegistrationProvider.of(BuiltInRegistries.BLOCK, TavernTokens.MOD_ID);
+
+    public static final ModRegistryObject<Block> COIN_PRESS = BLOCKS.register("coin_press", new CoinPressBlock(properties("coin_press")
+        .mapColor(MapColor.METAL).strength(3.5F).sound(SoundType.METAL).requiresCorrectToolForDrops().noOcclusion()));
+
+    private static BlockBehaviour.Properties properties(String name) {
+        //? if >=26.1 {
+        /*return BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, TavernTokens.id(name)));
+        *///?} else {
+        return BlockBehaviour.Properties.of();
+        //?}
+    }
+
+    public static ModRegistrationProvider<Block> bootStrap() {
+        return BLOCKS;
+    }
+}

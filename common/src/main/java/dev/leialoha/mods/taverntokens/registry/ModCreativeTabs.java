@@ -24,6 +24,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.IRON_COIN.get());
                         output.accept(ModItems.GOLD_COIN.get());
                         output.accept(ModItems.NETHERITE_COIN.get());
+                        output.accept(ModItems.COIN_PRESS.get());
                     }).build());
 
     public static ModRegistrationProvider<CreativeModeTab> bootStrap() {

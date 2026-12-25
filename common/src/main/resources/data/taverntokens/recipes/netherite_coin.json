@@ -1,0 +1,5 @@
+{
+    "type": "taverntokens:coin_pressing",
+    "ingredient": { "item": "minecraft:netherite_ingot" },
+    "result": { "item": "taverntokens:netherite_coin", "count": 4 }
+}

@@ -6,6 +6,8 @@
     "item.taverntokens.gold_coin": "Gold Coin",
     "item.taverntokens.netherite_coin": "Netherite Coin",
 
+    "block.taverntokens.coin_press": "Coin Press",
+
     "tooltip.taverntokens.count": "Total: %s",
     "screen.taverntokens.wallet": "Wallet",
     "key.taverntokens.wallet": "Open Wallet",

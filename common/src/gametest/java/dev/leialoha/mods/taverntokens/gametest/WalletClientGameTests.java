@@ -1,25 +1,51 @@
 package dev.leialoha.mods.taverntokens.gametest;
 
+import java.lang.reflect.Field;
+
 import dev.leialoha.mods.taverntokens.TavernTokens;
 import dev.leialoha.mods.taverntokens.api.Wallet;
+import dev.leialoha.mods.taverntokens.config.TavernTokensConfig;
 import dev.leialoha.mods.taverntokens.interfaces.PlayerWithBagInventory;
 import dev.leialoha.mods.taverntokens.networking.PacketHandler;
+import dev.leialoha.mods.taverntokens.press.CoinPressBlock;
+import dev.leialoha.mods.taverntokens.press.CoinPressMenu;
+import dev.leialoha.mods.taverntokens.registry.ModBlocks;
 import dev.leialoha.mods.taverntokens.registry.ModItems;
+import dev.leialoha.mods.taverntokens.screens.CoinPressScreen;
+import dev.leialoha.mods.taverntokens.screens.ConfigScreen;
 import dev.leialoha.mods.taverntokens.screens.WalletButton;
 import dev.leialoha.mods.taverntokens.wallet.WalletContainerMenu;
 import dev.leialoha.mods.taverntokens.wallet.WalletItemStack;
 
+//? if >=26.1
+//import com.mojang.blaze3d.platform.InputConstants;
 import dev.silentsean.mod.testkit.ClientGameTests;
 import dev.silentsean.mod.testkit.ClientSteps;
 import dev.silentsean.mod.testkit.GameTestCase;
 import dev.silentsean.mod.testkit.TestCleanup;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+//? if >=26.1 {
+/*import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
+*///?}
+import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestAssertException;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
 //? if >=26.1
 //import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.CommonComponents;
+//? if >=26.2
+//import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 
 @ClientGameTests(TavernTokens.MOD_ID)
@@ -86,6 +112,136 @@ public final class WalletClientGameTests {
             minecraft.player.closeContainer();
         });
         sequence.thenSucceed();
+    }
+
+    @GameTestCase(template = "testkit/floor_9x6x9", batch = "taverntokens.client.coin_press", timeoutTicks = 1200)
+    public static void pullingTheArmPressesCoins(GameTestHelper helper) {
+        ServerPlayer player = helper.getLevel().getServer().getPlayerList().getPlayers().get(0);
+        TestCleanup.after(helper, () -> player.getInventory().clearContent());
+        BlockPos press = new BlockPos(4, 2, 4);
+        helper.setBlock(press, ModBlocks.COIN_PRESS.get());
+
+        var sequence = helper.startSequence();
+        ClientSteps.onClient(sequence, minecraft -> ClientSteps.lookAt(helper, press, Direction.NORTH, 2));
+        sequence.thenIdle(20);
+        ClientSteps.screenshot(sequence, "coin-press-block", false);
+        sequence.thenExecute(() -> {
+            player.openMenu(helper.getBlockState(press).getMenuProvider(helper.getLevel(), helper.absolutePos(press)));
+            player.containerMenu.getSlot(CoinPressMenu.INPUT_SLOT).set(new ItemStack(Items.GOLD_INGOT, 2));
+        });
+        waitForPress(sequence, 2, 0);
+        ClientSteps.screenshot(sequence, "coin-press", true);
+        ClientSteps.onClient(sequence, minecraft -> dragArm(minecraft, 20, false));
+        sequence.thenIdle(10);
+        ClientSteps.screenshot(sequence, "coin-press-half", true);
+        sequence.thenExecute(() -> {
+            int arm = helper.getBlockState(press).getValue(CoinPressBlock.ARM);
+            helper.assertTrue(arm > 0 && arm < CoinPressBlock.ARM_DOWN, "The arm of the block did not follow: " + arm);
+        });
+        ClientSteps.onClient(sequence, minecraft -> dragArm(minecraft, 60, false));
+        waitForPress(sequence, 1, 4);
+        sequence.thenIdle(5);
+        ClientSteps.screenshot(sequence, "coin-press-down", true);
+        ClientSteps.onClient(sequence, minecraft -> dragArm(minecraft, 60, true));
+        sequence.thenIdle(20);
+        ClientSteps.onClient(sequence, minecraft -> dragArm(minecraft, 60, true));
+        waitForPress(sequence, 0, 8);
+        sequence.thenIdle(20);
+        ClientSteps.onClient(sequence, minecraft -> dragArm(minecraft, 60, false));
+        sequence.thenIdle(5);
+        ClientSteps.screenshot(sequence, "coin-press-stuck", true);
+        sequence.thenExecute(() -> helper.assertTrue(helper.getBlockState(press).getValue(CoinPressBlock.ARM) == 0, "An empty press should be stuck"));
+        sequence.thenExecute(() -> player.containerMenu.getSlot(CoinPressMenu.INPUT_SLOT).set(new ItemStack(Items.IRON_INGOT, 2)));
+        ClientSteps.onClient(sequence, minecraft -> minecraft.player.closeContainer());
+        sequence.thenIdle(5);
+        sequence.thenExecute(() -> helper.assertTrue(player.getInventory().countItem(ModItems.GOLD_COIN.get()) == 8, "The coins should be in the inventory"));
+        sequence.thenExecute(() -> helper.assertTrue(player.getInventory().countItem(Items.IRON_INGOT) == 2, "The ingots should be in the inventory"));
+        sequence.thenSucceed();
+    }
+
+    @GameTestCase(template = "testkit/floor_9x6x9", batch = "taverntokens.client.config", timeoutTicks = 1200)
+    public static void configScreenSavesChanges(GameTestHelper helper) {
+        TavernTokensConfig config = TavernTokens.CONFIG;
+        TestCleanup.after(helper, () -> {
+            config.allowRollover.set(config.allowRollover.getDefault()).save();
+            config.maxHeldAmount.set(config.maxHeldAmount.getDefault()).save();
+        });
+        boolean rollover = config.allowRollover.get();
+        setOpenToLan(true);
+        TestCleanup.after(helper, () -> setOpenToLan(false));
+
+        var sequence = helper.startSequence();
+        ClientSteps.onClient(sequence, minecraft -> minecraft.setScreen(new ConfigScreen(null)));
+        ClientSteps.screenshot(sequence, "config", true);
+        ClientSteps.onClient(sequence, minecraft -> {
+            ClientSteps.clickWidget(minecraft, widget -> widget instanceof Button);
+            ClientSteps.typeInto(minecraft, box -> box.getValue().equals("16777216"), "lots");
+            helper.assertFalse(doneButton(minecraft).active, "A word is no amount");
+        });
+        ClientSteps.screenshot(sequence, "config-invalid", true);
+        ClientSteps.onClient(sequence, minecraft -> {
+            ClientSteps.typeInto(minecraft, box -> box.getValue().equals("lots"), "500");
+            ClientSteps.clickWidget(minecraft, widget -> widget == doneButton(minecraft));
+            helper.assertTrue(config.allowRollover.get() != rollover, "The toggle was not saved");
+            helper.assertTrue(config.maxHeldAmount.get() == 500, "The amount was not saved");
+        });
+        sequence.thenSucceed();
+    }
+
+    private static void setOpenToLan(boolean open) {
+        IntegratedServer server = Minecraft.getInstance().getSingleplayerServer();
+        try {
+            //? if >=26.2 {
+            /*Field scope = IntegratedServer.class.getDeclaredField("multiplayerScope");
+            scope.setAccessible(true);
+            scope.set(server, open ? MinecraftServer.MultiplayerScope.LAN : MinecraftServer.MultiplayerScope.OFF);
+            *///?} else {
+            Field port = IntegratedServer.class.getDeclaredField("publishedPort");
+            port.setAccessible(true);
+            port.set(server, open ? 0 : -1);
+            //?}
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Cannot keep the world running", e);
+        }
+    }
+
+    private static AbstractWidget doneButton(Minecraft minecraft) {
+        //? if >=26.2 {
+        /*Screen screen = minecraft.gui.screen();
+        *///?} else {
+        Screen screen = minecraft.screen;
+        //?}
+        return screen.children().stream().filter(AbstractWidget.class::isInstance).map(AbstractWidget.class::cast)
+            .filter(widget -> widget.getMessage().getString().equals(CommonComponents.GUI_DONE.getString())).findFirst().orElseThrow();
+    }
+
+    private static void dragArm(Minecraft minecraft, double distance, boolean release) {
+        //? if >=26.2 {
+        /*CoinPressScreen screen = (CoinPressScreen) minecraft.gui.screen();
+        *///?} else {
+        CoinPressScreen screen = (CoinPressScreen) minecraft.screen;
+        //?}
+        double x = screen.armX();
+        double y = screen.armY();
+        //? if >=26.1 {
+        /*MouseButtonInfo button = new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0);
+        screen.mouseClicked(new MouseButtonEvent(x, y, button), false);
+        screen.mouseDragged(new MouseButtonEvent(x, y + distance, button), 0, distance);
+        if (release) screen.mouseReleased(new MouseButtonEvent(x, y + distance, button));
+        *///?} else {
+        screen.mouseClicked(x, y, 0);
+        screen.mouseDragged(x, y + distance, 0, 0, distance);
+        if (release) screen.mouseReleased(x, y + distance, 0);
+        //?}
+    }
+
+    private static void waitForPress(GameTestSequence sequence, int ingots, int coins) {
+        sequence.thenWaitUntil(() -> ClientSteps.checkOnClient(minecraft -> {
+            if (!(minecraft.player.containerMenu instanceof CoinPressMenu menu)) throw failure("Still waiting for the press");
+            int input = menu.getSlot(CoinPressMenu.INPUT_SLOT).getItem().getCount();
+            int output = menu.getSlot(CoinPressMenu.OUTPUT_SLOT).getItem().getCount();
+            if (input != ingots || output != coins) throw failure("Expected " + ingots + " ingots and " + coins + " coins but found " + input + " and " + output);
+        }));
     }
 
     private static void flyIn(ServerPlayer player, GameType gameMode) {

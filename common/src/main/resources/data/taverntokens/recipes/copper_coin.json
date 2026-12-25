@@ -1,0 +1,5 @@
+{
+    "type": "taverntokens:coin_pressing",
+    "ingredient": { "item": "minecraft:copper_ingot" },
+    "result": { "item": "taverntokens:copper_coin", "count": 4 }
+}

@@ -9,15 +9,20 @@ import dev.leialoha.mods.taverntokens.item.ClientBagItemTooltip;
 import dev.leialoha.mods.taverntokens.networking.OpenWalletPayload;
 import dev.leialoha.mods.taverntokens.networking.PacketHandler;
 import dev.leialoha.mods.taverntokens.networking.UpdateWalletPayload;
+import dev.leialoha.mods.taverntokens.registry.ModBlocks;
 import dev.leialoha.mods.taverntokens.registry.ModCreativeTabs;
 import dev.leialoha.mods.taverntokens.registry.ModItems;
 import dev.leialoha.mods.taverntokens.registry.ModMenus;
+import dev.leialoha.mods.taverntokens.registry.ModRecipes;
 import dev.leialoha.mods.taverntokens.registry.NeoForgeModKeybinds;
+import dev.leialoha.mods.taverntokens.screens.ConfigScreen;
 import dev.leialoha.mods.taverntokens.utils.registry.ModRegistrationProvider;
 import dev.leialoha.mods.taverntokens.utils.registry.ModRegistryEntry;
 
 //? if >=26.4 {
-/*import dev.leialoha.mods.taverntokens.screens.WalletScreen;
+/*import dev.leialoha.mods.taverntokens.press.CoinPressMenu;
+import dev.leialoha.mods.taverntokens.screens.CoinPressScreen;
+import dev.leialoha.mods.taverntokens.screens.WalletScreen;
 import dev.leialoha.mods.taverntokens.wallet.WalletContainerMenu;
 import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
@@ -54,7 +59,10 @@ public class NeoForgeTavernTokens extends TavernTokens {
     }
 
     private static void registerContent(RegisterEvent event) {
-        if (event.getRegistryKey().equals(Registries.ITEM)) register(event, ModItems.bootStrap());
+        if (event.getRegistryKey().equals(Registries.BLOCK)) register(event, ModBlocks.bootStrap());
+        else if (event.getRegistryKey().equals(Registries.ITEM)) register(event, ModItems.bootStrap());
+        else if (event.getRegistryKey().equals(Registries.RECIPE_TYPE)) register(event, ModRecipes.TYPES);
+        else if (event.getRegistryKey().equals(Registries.RECIPE_SERIALIZER)) register(event, ModRecipes.SERIALIZERS);
         else if (event.getRegistryKey().equals(Registries.MENU)) register(event, ModMenus.bootStrap());
         else if (event.getRegistryKey().equals(Registries.CREATIVE_MODE_TAB)) register(event, ModCreativeTabs.bootStrap());
     }
@@ -79,13 +87,15 @@ public class NeoForgeTavernTokens extends TavernTokens {
             //? if >=26.4 {
             /*eventBus.addListener(RegisterEvent.class, event -> event.register(ClientRegistries.MENU_SCREEN, id("wallet_screen_handler"),
                 () -> (MenuScreens.ScreenConstructor<WalletContainerMenu, WalletScreen>) WalletScreen::new));
+            eventBus.addListener(RegisterEvent.class, event -> event.register(ClientRegistries.MENU_SCREEN, id("coin_press"),
+                () -> (MenuScreens.ScreenConstructor<CoinPressMenu, CoinPressScreen>) CoinPressScreen::new));
             *///?}
             eventBus.addListener(RegisterClientTooltipComponentFactoriesEvent.class,
                 event -> event.register(BagItemTooltip.class, ClientBagItemTooltip::new));
             NeoForge.EVENT_BUS.addListener(RegisterClientCommandsEvent.class,
                 event -> TavernTokenCommands.register(event.getDispatcher(), event.getBuildContext()));
-            if (ModList.get().isLoaded("cloth_config")) container.registerExtensionPoint(IConfigScreenFactory.class,
-                (IConfigScreenFactory) (modContainer, parent) -> ClothConfigIntegration.createConfigScreen(parent));
+            container.registerExtensionPoint(IConfigScreenFactory.class, (IConfigScreenFactory) (modContainer, parent) ->
+                ModList.get().isLoaded("cloth_config") ? ClothConfigIntegration.createConfigScreen(parent) : new ConfigScreen(parent));
         }
     }
 }

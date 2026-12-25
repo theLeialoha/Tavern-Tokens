@@ -23,6 +23,8 @@ stonecutter.parameters {
             replace 'GuiGraphics graphics', 'GuiGraphicsExtractor graphics'
             replace 'GuiGraphics guiGraphics', 'GuiGraphicsExtractor guiGraphics'
             replace 'ClickType', 'ContainerInput'
+            replace 'graphics.drawString(', 'graphics.text('
+            replace 'graphics.drawCenteredString(', 'graphics.centeredText('
             replace 'v2.ClientCommandManager;', 'v2.ClientCommands;'
             replace 'ClientCommandManager.', 'ClientCommands.'
         }
@@ -31,6 +33,7 @@ stonecutter.parameters {
         }
         string(eval(version, '>=26.4')) {
             replace 'isHoveredOrFocused()', 'isHighlighted()'
+            replace '.sound(SoundType.', '.sound(BlockSoundSets.'
         }
         string(eval(version, '>=26.2')) {
             replace 'minecraft.setScreen(', 'minecraft.gui.setScreen('
