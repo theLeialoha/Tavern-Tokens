@@ -1,0 +1,19 @@
+tasks.named('jar') {
+    archiveClassifier = 'dev'
+}
+
+tasks.named('shadowJar') {
+    enabled = false
+}
+
+def modJar = tasks.register('modJar', tasks.named('shadowJar').get().class.superclass) {
+    shade(it)
+    archiveClassifier = ''
+    from(tasks.named('jar').flatMap { it.archiveFile }.map { zipTree(it) })
+}
+
+tasks.named('assemble') {
+    dependsOn modJar
+}
+
+ext.upload_task = modJar

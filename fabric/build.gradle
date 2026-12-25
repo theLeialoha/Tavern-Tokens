@@ -1,5 +1,5 @@
 plugins {
-    id 'net.fabricmc.fabric-loom-remap'
+    id 'java-library'
     id 'com.gradleup.shadow'
     id 'de.maxhenkel.cursegradle'
     id 'com.modrinth.minotaur'
@@ -7,7 +7,9 @@ plugins {
     id 'dev.leialoha.backend'
 }
 
+apply plugin: stonecutter.eval(stonecutter.current.version, '<26.1') ? 'net.fabricmc.fabric-loom-remap' : 'net.fabricmc.fabric-loom'
 apply from: rootProject.file('gradle/mod.gradle')
+apply from: rootProject.file('gradle/loom.gradle')
 
 leialohaBackend {
     minecraft = minecraft_version
@@ -18,7 +20,6 @@ repositories {
 }
 
 loom {
-    accessWidenerPath = rootProject.file("common/src/main/resources/${mod_id}.accesswidener")
     runs {
         client {
             programArgs '--username', minecraft_user_name_prefix
@@ -27,21 +28,20 @@ loom {
 }
 
 dependencies {
-    minecraft "com.mojang:minecraft:${minecraft_version}"
-    mappings loom.officialMojangMappings()
-    modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    add(mod_implementation, "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}")
 
-    implementation(annotationProcessor("io.github.llamalad7:mixinextras-fabric:${mixinextras_version}"))
-    include("io.github.llamalad7:mixinextras-fabric:${mixinextras_version}:slim")
+    if (stonecutter.eval(minecraft_version, '<1.21')) {
+        implementation(annotationProcessor("io.github.llamalad7:mixinextras-fabric:${mixinextras_version}"))
+        include("io.github.llamalad7:mixinextras-fabric:${mixinextras_version}:slim")
+    }
 
     implementation "de.maxhenkel.configbuilder:configbuilder:${configbuilder_version}"
     shadow "de.maxhenkel.configbuilder:configbuilder:${configbuilder_version}"
 
-    modApi("me.shedaniel.cloth:cloth-config-fabric:${cloth_config_version}") {
+    add(remapped ? 'modApi' : 'api', "me.shedaniel.cloth:cloth-config-fabric:${cloth_config_version}") {
         exclude(group: 'net.fabricmc.fabric-api')
     }
-    modImplementation "com.terraformersmc:modmenu:${modmenu_version}"
+    add(mod_implementation, "com.terraformersmc:modmenu:${modmenu_version}")
 }
 
 processResources {
@@ -58,16 +58,23 @@ processResources {
     filesMatching('fabric.mod.json') {
         expand properties
     }
+    from(access_widener) {
+        rename { "${mod_id}.accesswidener" }
+    }
 }
 
 shadowJar {
     archiveClassifier = 'shadow-dev'
 }
 
-remapJar {
-    dependsOn shadowJar
-    inputFile = shadowJar.archiveFile
+if (remapped) {
+    remapJar {
+        dependsOn shadowJar
+        inputFile = shadowJar.archiveFile
+    }
+    ext.upload_task = tasks.named('remapJar')
+} else {
+    apply from: rootProject.file('gradle/mod-jar.gradle')
 }
 
-ext.upload_task = tasks.named('remapJar')
 apply from: rootProject.file('gradle/publishing.gradle')

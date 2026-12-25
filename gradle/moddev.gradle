@@ -1,0 +1,99 @@
+def forge = mod_loader == 'forge'
+def modDev = forge ? legacyForge : neoForge
+def testkitAvailable = rootProject.file('testkit/settings.gradle.kts').exists()
+
+if (testkitAvailable) {
+    def commonNode = project(":common:${stonecutter.current.project}")
+
+    sourceSets {
+        gametest {
+            compileClasspath += sourceSets.main.output
+            runtimeClasspath += sourceSets.main.output
+        }
+    }
+    configurations {
+        gametestImplementation.extendsFrom implementation
+        gametestRuntimeOnly.extendsFrom runtimeOnly
+    }
+    dependencies {
+        gametestImplementation "dev.silentsean.mod:testkit-${stonecutter.current.version}"
+    }
+    tasks.named('compileGametestJava') {
+        dependsOn commonNode.tasks.named('stonecutterGenerate')
+        source(commonNode.sourceSets.gametest.java)
+    }
+    modDev.addModdingDependenciesTo sourceSets.gametest
+}
+
+modDev.runs {
+    client {
+        client()
+        programArguments.addAll '--username', minecraft_user_name_prefix
+    }
+    server {
+        server()
+        gameDirectory = project.file('run/server')
+        programArgument '--nogui'
+    }
+    if (testkitAvailable) {
+        gameTestServer {
+            if (forge) {
+                server()
+                systemProperty 'forge.gameTestServer', 'true'
+                programArgument '--nogui'
+            } else {
+                type = 'gameTestServer'
+            }
+            gameDirectory = project.file('run/gameTestServer')
+            sourceSet = sourceSets.gametest
+            systemProperty "${mod_loader}.enabledGameTestNamespaces", mod_id
+        }
+        gameTestClient {
+            client()
+            gameDirectory = project.file('run/testClient')
+            sourceSet = sourceSets.gametest
+            if (forge) systemProperty 'forge.enableGameTest', 'true'
+            systemProperty "${mod_loader}.enabledGameTestNamespaces", mod_id
+            systemProperty 'testkit.client', 'true'
+            systemProperty 'testkit.client.progress', 'true'
+            systemProperty 'testkit.client.tests', providers.gradleProperty('tests').getOrElse('')
+            systemProperty 'testkit.client.report', project.file('build/test-results/gameTestClient/TEST-gameTestClient.xml').absolutePath
+            ['auth', 'account', 'session', 'services', 'profiles'].each { host ->
+                systemProperty "minecraft.api.${host}.host", 'http://127.0.0.1:25590'
+            }
+            programArguments.addAll '--width', '854', '--height', '480'
+        }
+    }
+}
+
+modDev.mods {
+    "${mod_id}" {
+        sourceSet sourceSets.main
+        if (testkitAvailable) sourceSet sourceSets.gametest
+    }
+}
+
+tasks.named('processResources') {
+    from(rootProject.file("common/src/main/resources/assets/${mod_id}/icon.png"))
+}
+
+tasks.named('createMinecraftArtifacts') {
+    dependsOn 'stonecutterGenerate'
+}
+
+if (testkitAvailable) {
+    tasks.named('check') {
+        dependsOn 'compileGametestJava'
+    }
+
+    def testClientDir = file('run/testClient')
+    tasks.named('runGameTestClient') {
+        doFirst {
+            new File(testClientDir, 'screenshots').deleteDir()
+            def config = new File(testClientDir, 'config/fml.toml')
+            config.parentFile.mkdirs()
+            config.text = 'earlyWindowControl = false\n'
+            new File(testClientDir, 'config/leialoha-backend.properties').text = 'server=127.0.0.1:25589\nlogin_prompt_answered=true\n'
+        }
+    }
+}

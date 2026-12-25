@@ -1,5 +1,6 @@
 package dev.leialoha.mods.taverntokens.mixin.client.graphics;
 
+//? if <26.1 {
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -24,11 +25,11 @@ public abstract class ItemPropertiesMixin {
 
     @Inject(method = "<clinit>", at = @At("TAIL"))
     private static void clinit(CallbackInfo ci) {
-        registerGeneric(new ResourceLocation(TavernTokens.MOD_ID, "shadowed"),
+        registerGeneric(TavernTokens.id("shadowed"),
                 (itemStack, clientLevel, livingEntity, i) -> {
                     return itemStack.getItem() instanceof BagItem ? BagItem.isShadowed(itemStack) : 0.0F;
                 });
-        registerGeneric(new ResourceLocation(TavernTokens.MOD_ID, "filled"),
+        registerGeneric(TavernTokens.id("filled"),
                 (itemStack, clientLevel, livingEntity, i) -> {
                     if (itemStack.getItem() instanceof BagItem) {
                         if (BagItem.hasContents(itemStack)) {
@@ -40,3 +41,4 @@ public abstract class ItemPropertiesMixin {
     }
 
 }
+//?}

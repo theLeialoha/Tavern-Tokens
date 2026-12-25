@@ -17,6 +17,7 @@ import dev.leialoha.mods.taverntokens.wallet.WalletContainerMenu;
 import de.maxhenkel.configbuilder.ConfigBuilder;
 import dev.leialoha.backend.LeialohaBackend;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.resources.ResourceLocation;
 
 public abstract class TavernTokens {
 
@@ -40,7 +41,20 @@ public abstract class TavernTokens {
         initConfig();
         LeialohaBackend.get().register(MOD_ID, VERSION.toString());
 
+        //? if <26.4
         MenuScreens.<WalletContainerMenu, WalletScreen>register(ModMenus.WALLET_SCREEN_HANDLER.get(), (gui, inventory, title) -> new WalletScreen(gui, inventory, title));
+    }
+
+    public static ResourceLocation id(String path) {
+        return id(MOD_ID, path);
+    }
+
+    public static ResourceLocation id(String namespace, String path) {
+        //? if >=1.21 {
+        /*return ResourceLocation.fromNamespaceAndPath(namespace, path);
+        *///?} else {
+        return new ResourceLocation(namespace, path);
+        //?}
     }
 
     private void initConfig() {

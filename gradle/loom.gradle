@@ -1,0 +1,18 @@
+def obfuscated = stonecutter.eval(minecraft_version, '<26.1')
+def accessWidener = stonecutter.eval(minecraft_version, '>=26.4') ? '26.4' : stonecutter.eval(minecraft_version, '>=26.1') ? '26.1' : minecraft_version
+
+ext {
+    remapped = obfuscated
+    mod_implementation = obfuscated ? 'modImplementation' : 'implementation'
+    access_widener = rootProject.file("fabric/access/${accessWidener}.accesswidener")
+}
+
+loom {
+    accessWidenerPath = access_widener
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_release}"
+    if (obfuscated) mappings loom.officialMojangMappings()
+    add(mod_implementation, "net.fabricmc:fabric-loader:${fabric_loader_version}")
+}

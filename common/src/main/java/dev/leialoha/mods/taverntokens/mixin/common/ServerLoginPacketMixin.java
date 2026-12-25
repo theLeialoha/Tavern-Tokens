@@ -1,5 +1,6 @@
 package dev.leialoha.mods.taverntokens.mixin.common;
 
+//? if <1.21 {
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -23,3 +24,4 @@ public abstract class ServerLoginPacketMixin {
         PacketHandler.injectServer(serverPlayer, connection);
     }
 }
+//?}

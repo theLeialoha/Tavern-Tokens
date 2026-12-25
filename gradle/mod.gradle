@@ -1,7 +1,8 @@
 def branchDir = projectDir.parentFile.parentFile
+def gameVersion = stonecutter.current.version
 
 ext {
-    minecraft_version = stonecutter.current.version
+    minecraft_version = gameVersion
     mod_version = "${rootProject.ext.raw_version}-mc${minecraft_version}"
 }
 
@@ -42,13 +43,34 @@ if (branchDir.name != 'common') {
     tasks.named('processResources') {
         dependsOn commonNode.tasks.named('stonecutterGenerate')
         from(commonNode.sourceSets.main.resources)
+
+        def skippedMixins = []
+        if (stonecutter.eval(gameVersion, '>=1.21')) skippedMixins += ['ServerGamePacketMixin', 'ServerLoginPacketMixin', 'ClientPacketListenerMixin']
+        if (stonecutter.eval(gameVersion, '>=26.1')) skippedMixins += 'ItemPropertiesMixin'
+        else skippedMixins += 'AvatarRenderStateMixin'
+        if (branchDir.name != 'forge') skippedMixins += 'refmap'
+        def java = java_version
+        inputs.property 'skippedMixins', skippedMixins
+        inputs.property 'java', java
+        filesMatching("${mod_id}.mixins.json") {
+            expand java: java
+            filter { line -> skippedMixins.any { line.contains(it) } ? null : line }
+        }
+
+        if (stonecutter.eval(gameVersion, '>=1.21')) {
+            filesMatching('data/*/tags/items/**') {
+                path = path.replace('/tags/items/', '/tags/item/')
+            }
+        }
+        if (stonecutter.eval(gameVersion, '<26.1')) exclude 'assets/*/items/**'
     }
 
-    tasks.named('shadowJar') {
-        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-        configurations = [project.configurations.shadow]
-        relocate 'de.maxhenkel.configbuilder', "de.maxhenkel.${mod_id}.configbuilder"
+    ext.shade = { task ->
+        task.duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+        task.configurations = [project.configurations.shadow]
+        task.relocate 'de.maxhenkel.configbuilder', "de.maxhenkel.${mod_id}.configbuilder"
     }
+    tasks.named('shadowJar') { shade(it) }
 
     tasks.withType(Jar).configureEach {
         from(rootProject.file('LICENSE')) {

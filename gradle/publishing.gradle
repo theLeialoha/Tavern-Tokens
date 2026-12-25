@@ -10,8 +10,8 @@ curseforge {
         changelogType = 'markdown'
         changelog = changelogSource
         releaseType = upload_release_type
-        addGameVersion minecraft_version
-        addGameVersion mod_loader.capitalize()
+        toList(upload_game_versions).each { addGameVersion it }
+        addGameVersion mod_loader == 'neoforge' ? 'NeoForge' : mod_loader.capitalize()
         if (mod_loader == 'fabric') addGameVersion 'Quilt'
         addGameVersion "Java ${java_version}"
         mainArtifact(uploadTask.get()) {
@@ -34,7 +34,7 @@ modrinth {
     versionName = "${mod_display_name} ${mod_version}"
     versionType = upload_release_type
     changelog = changelogSource.text
-    gameVersions = [minecraft_version]
+    gameVersions = toList(upload_game_versions)
     loaders = mod_loader == 'fabric' ? ['fabric', 'quilt'] : [mod_loader]
     dependencies {
         toList(modrinth_upload_optional_dependencies).each { optional.project it }
@@ -48,7 +48,7 @@ leialohaPublish.jar = uploadTask
 modUpdate {
     serverURL = mod_update_url
     modID = mod_id
-    gameVersion = minecraft_version
+    gameVersion = minecraft_release
     modLoader = mod_loader
     modVersion = mod_version
     changelogFile = changelogSource

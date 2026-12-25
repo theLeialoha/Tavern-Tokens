@@ -1,0 +1,57 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev'
+    id 'com.gradleup.shadow'
+    id 'de.maxhenkel.cursegradle'
+    id 'com.modrinth.minotaur'
+    id 'dev.leialoha.publish'
+    id 'dev.leialoha.backend'
+}
+
+apply from: rootProject.file('gradle/mod.gradle')
+
+leialohaBackend {
+    minecraft = minecraft_version
+}
+
+if (stonecutter.eval(minecraft_version, '>=26.3')) {
+    configurations.configureEach {
+        resolutionStrategy.eachDependency {
+            if (requested.group == 'org.lwjgl' && requested.name == 'lwjgl-freetype') useVersion('3.4.3-mojang-2.15.0')
+        }
+    }
+}
+
+neoForge {
+    version = neoforge_version
+    accessTransformers.from rootProject.file('neoforge/src/main/resources/META-INF/accesstransformer.cfg')
+}
+
+apply from: rootProject.file('gradle/moddev.gradle')
+
+dependencies {
+    implementation "de.maxhenkel.configbuilder:configbuilder:${configbuilder_version}"
+    if (stonecutter.eval(minecraft_version, '<26.1')) additionalRuntimeClasspath "de.maxhenkel.configbuilder:configbuilder:${configbuilder_version}"
+    shadow "de.maxhenkel.configbuilder:configbuilder:${configbuilder_version}"
+
+    implementation "me.shedaniel.cloth:cloth-config-neoforge:${cloth_config_version}"
+}
+
+processResources {
+    def properties = [
+            mod_id              : mod_id,
+            icon_key            : stonecutter.eval(minecraft_version, '>=26.2') ? 'iconFile' : 'logoFile',
+            mod_version         : mod_version,
+            mod_display_name    : mod_display_name,
+            neoforge_dependency : neoforge_dependency,
+            minecraft_dependency: minecraft_dependency,
+            cloth_config_version: cloth_config_version
+    ]
+    inputs.properties properties
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand properties
+    }
+}
+
+apply from: rootProject.file('gradle/mod-jar.gradle')
+apply from: rootProject.file('gradle/publishing.gradle')

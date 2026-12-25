@@ -66,7 +66,7 @@ public class ModRegistrationProvider<T> {
 
     @SuppressWarnings("unchecked")
     public ResourceKey<Registry<T>> getRegisteryKey() {
-        return (ResourceKey<Registry<T>>) registery.asLookup().key();
+        return (ResourceKey<Registry<T>>) registery.key();
     }
 
     public Collection<ModRegistryEntry<T>> getEntries() {

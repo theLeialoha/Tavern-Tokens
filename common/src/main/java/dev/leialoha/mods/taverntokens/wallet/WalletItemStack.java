@@ -1,10 +1,22 @@
 package dev.leialoha.mods.taverntokens.wallet;
 
 import java.util.List;
+import java.util.Objects;
 
 import dev.leialoha.mods.taverntokens.TavernTokens;
 import dev.leialoha.mods.taverntokens.interfaces.WalletItemStackInterface;
+import dev.leialoha.mods.taverntokens.utils.Nbt;
 
+//? if >=1.21 {
+/*import com.mojang.serialization.Dynamic;
+
+import net.minecraft.SharedConstants;
+import net.minecraft.core.component.DataComponentPatch;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.util.datafix.DataFixers;
+import net.minecraft.util.datafix.fixes.References;
+*///?}
+import net.minecraft.core.HolderLookup;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
@@ -22,12 +34,16 @@ import net.minecraft.resources.ResourceLocation;
 
 public class WalletItemStack extends ItemStack implements WalletItemStackInterface {
 
+    //? if >=1.21
+    //private static final int LEGACY_DATA_VERSION = 3465;
+
+    private final Item walletItem;
     private long count;
     public static final WalletItemStack EMPTY = new WalletItemStack(ItemStack.EMPTY);
 
     private WalletItemStack(ItemStack item) {
         this(item.getItem(), item.getCount());
-        this.setTag(item.getTag());
+        this.copyData(item);
     }
 
     public WalletItemStack(ItemLike item) {
@@ -44,24 +60,101 @@ public class WalletItemStack extends ItemStack implements WalletItemStackInterfa
 
     public WalletItemStack(ItemLike item, long count) {
         super(item, 1);
+        this.walletItem = item.asItem();
         this.count = count;
     }
 
-    private WalletItemStack(CompoundTag nbt) {
-        this(BuiltInRegistries.ITEM.get(new ResourceLocation(nbt.getString("id"))), nbt.getLong("Count"));
-        if (nbt.contains("tag", (int) Tag.TAG_COMPOUND)) {
-            super.setTag(nbt.getCompound("tag"));
-            this.getItem().verifyTagAfterLoad(this.getTag());
-        }
+    private WalletItemStack(CompoundTag nbt, HolderLookup.Provider registries) {
+        this(findItem(Nbt.getString(nbt, "id")), Nbt.getLong(nbt, "Count"));
+        this.readData(nbt, registries);
         if (this.isDamageableItem()) {
             this.setDamageValue(this.getDamageValue());
         }
     }
 
+    private static Item findItem(String id) {
+        //? if >=26.1 {
+        /*return BuiltInRegistries.ITEM.getValue(ResourceLocation.parse(id));
+        *///?} elif >=1.21 {
+        /*return BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
+        *///?} else {
+        return BuiltInRegistries.ITEM.get(new ResourceLocation(id));
+        //?}
+    }
+
+    //? if >=1.21 {
+    /*private void readData(CompoundTag nbt, HolderLookup.Provider registries) {
+        boolean legacy = nbt.contains("tag");
+        if (!legacy && !nbt.contains("components")) return;
+
+        CompoundTag stack = new CompoundTag();
+        stack.putString("id", Nbt.getString(nbt, "id"));
+        if (legacy) {
+            stack.putByte("Count", (byte) 1);
+            stack.put("tag", Nbt.getCompound(nbt, "tag").copy());
+        } else {
+            stack.putInt("count", 1);
+            stack.put("components", Nbt.getCompound(nbt, "components").copy());
+        }
+        int version = legacy ? LEGACY_DATA_VERSION : Nbt.getInt(nbt, "DataVersion", currentDataVersion());
+        Tag upgraded = DataFixers.getDataFixer().update(References.ITEM_STACK, new Dynamic<>(NbtOps.INSTANCE, stack), version, currentDataVersion()).getValue();
+        if (!(upgraded instanceof CompoundTag compound) || !compound.contains("components")) return;
+        DataComponentPatch.CODEC.parse(registries.createSerializationContext(NbtOps.INSTANCE), Nbt.getCompound(compound, "components"))
+            .resultOrPartial(error -> TavernTokens.LOGGER.warn("Lost data of a stored item: {}", error))
+            .ifPresent(this::applyComponents);
+    }
+
+    private static int currentDataVersion() {
+        //? if >=26.1 {
+        /^return SharedConstants.getCurrentVersion().dataVersion().version();
+        ^///?} else {
+        return SharedConstants.getCurrentVersion().getDataVersion().getVersion();
+        //?}
+    }
+
+    private void copyData(ItemStack other) {
+        this.applyComponents(other.getComponentsPatch());
+    }
+
+    public static boolean hasData(ItemStack stack) {
+        return !stack.getComponentsPatch().isEmpty();
+    }
+
+    public boolean hasSameData(ItemStack other) {
+        return this.getComponentsPatch().equals(other.getComponentsPatch());
+    }
+    *///?} else {
+    private void readData(CompoundTag nbt, HolderLookup.Provider registries) {
+        if (nbt.contains("tag", (int) Tag.TAG_COMPOUND)) {
+            this.setTag(nbt.getCompound("tag"));
+            this.getItem().verifyTagAfterLoad(this.getTag());
+        }
+    }
+
+    private void copyData(ItemStack other) {
+        if (other.getTag() != null) this.setTag(other.getTag().copy());
+    }
+
+    public static boolean hasData(ItemStack stack) {
+        return stack.hasTag();
+    }
+
+    public boolean hasSameData(ItemStack other) {
+        return Objects.equals(this.getTag(), other.getTag());
+    }
+    //?}
+
+    public boolean hasData() {
+        return hasData(this);
+    }
+
+    public WalletItemStack withoutData() {
+        return new WalletItemStack(this.getItem(), this.getLongCount());
+    }
+
     @Override
-    @SuppressWarnings("deprecation")
     public boolean isEmpty() {
-        return this == EMPTY || this.item == Items.AIR || this.count <= 0;
+        return this == EMPTY || this.walletItem == null || this.walletItem == Items.AIR || this.count <= 0;
     }
 
     @Deprecated
@@ -84,13 +177,35 @@ public class WalletItemStack extends ItemStack implements WalletItemStackInterfa
         return new WalletItemStack(itemStack);
     }
 
-    public static WalletItemStack fromTag(CompoundTag nbt) {
+    public static WalletItemStack fromTag(CompoundTag nbt, HolderLookup.Provider registries) {
         try {
-            return new WalletItemStack(nbt);
+            return new WalletItemStack(nbt, registries);
         } catch (RuntimeException runtimeException) {
             TavernTokens.LOGGER.debug("Tried to load invalid item: {}", (Object) nbt, (Object) runtimeException);
             return EMPTY;
         }
+    }
+
+    //? if >=1.21 {
+    /*@Override
+    public CompoundTag write(HolderLookup.Provider registries) {
+        CompoundTag nbt = new CompoundTag();
+        nbt.putString("id", BuiltInRegistries.ITEM.getKey(this.getItem()).toString());
+        nbt.putLong("Count", this.count);
+        if (this.hasData()) {
+            DataComponentPatch.CODEC.encodeStart(registries.createSerializationContext(NbtOps.INSTANCE), this.getComponentsPatch())
+                .resultOrPartial(error -> TavernTokens.LOGGER.warn("Could not save all data of {}: {}", this.getItem(), error))
+                .ifPresent(components -> {
+                    nbt.put("components", components);
+                    nbt.putInt("DataVersion", currentDataVersion());
+                });
+        }
+        return nbt;
+    }
+    *///?} else {
+    @Override
+    public CompoundTag write(HolderLookup.Provider registries) {
+        return this.save(new CompoundTag());
     }
 
     @Override
@@ -103,9 +218,10 @@ public class WalletItemStack extends ItemStack implements WalletItemStackInterfa
         }
         return nbt;
     }
+    //?}
 
     public long getMaxLongStackSize() {
-        if (hasTag())
+        if (hasData())
             return TavernTokens.CONFIG.maxHeldAmountNBT.get();
         return TavernTokens.CONFIG.maxHeldAmount.get();
     }
@@ -120,8 +236,7 @@ public class WalletItemStack extends ItemStack implements WalletItemStackInterfa
             return EMPTY;
         WalletItemStack itemStack = new WalletItemStack((ItemLike) this.getItem(), this.count);
         itemStack.setPopTime(this.getPopTime());
-        if (this.hasTag())
-            itemStack.setTag(this.getTag().copy());
+        itemStack.copyData(this);
         return itemStack;
     }
 
@@ -186,10 +301,10 @@ public class WalletItemStack extends ItemStack implements WalletItemStackInterfa
             return false;
 
         if (!TavernTokens.CONFIG.allowStripItemsWithNBT.get())
-            if (stack.hasTag() && otherStack.hasTag())
-                if (!stack.getTag().equals(otherStack.getTag()))
+            if (stack.hasData() && otherStack.hasData())
+                if (!stack.hasSameData(otherStack))
                     return false;
-            else if (stack.hasTag() || otherStack.hasTag())
+            else if (stack.hasData() || otherStack.hasData())
                 return false;
 
         if (!stack.is(otherStack.getItem()))
@@ -205,21 +320,9 @@ public class WalletItemStack extends ItemStack implements WalletItemStackInterfa
         return WalletItemStack.canCombine(this, stack);
     }
 
-    public boolean hasTag() {
-        return super.hasTag();
-    }
-
-    public CompoundTag getTag() {
-        return super.getTag();
-    }
-
-    public void setTag(CompoundTag nbt) {
-        super.setTag(nbt);
-    }
-
-    public static WalletItemStack of(CompoundTag compoundTag) {
+    public static WalletItemStack of(CompoundTag compoundTag, HolderLookup.Provider registries) {
         try {
-            return new WalletItemStack(compoundTag);
+            return new WalletItemStack(compoundTag, registries);
         } catch (RuntimeException var2) {
             // LOGGER.debug("Tried to load invalid item: {}", compoundTag, var2);
             return EMPTY;
@@ -279,13 +382,22 @@ public class WalletItemStack extends ItemStack implements WalletItemStackInterfa
     public ItemStack toItemStack() {
         int count = (int) Math.min(this.getLongCount(), 64);
         ItemStack stack = new ItemStack(this.getItem(), count);
+        //? if >=1.21 {
+        /*stack.applyComponents(this.getComponentsPatch());
+        *///?} else {
         stack.setTag(this.getTag());
+        //?}
         return stack;
     }
 
     @Override
+    //? if >=1.21 {
+    /*public List<Component> getTooltipLines(Item.TooltipContext context, Player player, TooltipFlag tooltipFlag) {
+        List<Component> tooltip = super.getTooltipLines(context, player, tooltipFlag);
+    *///?} else {
     public List<Component> getTooltipLines(Player player, TooltipFlag tooltipFlag) {
         List<Component> tooltip = super.getTooltipLines(player, tooltipFlag);
+    //?}
 
         tooltip.add(Component.translatable("tooltip." + TavernTokens.MOD_ID + ".count", getLongCount())
                 .setStyle(Style.EMPTY.withColor(TextColor.fromRgb(0xf5d69d)).withItalic(true)));

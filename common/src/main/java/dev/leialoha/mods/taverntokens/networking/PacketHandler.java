@@ -1,5 +1,37 @@
 package dev.leialoha.mods.taverntokens.networking;
 
+//? if >=1.21 {
+/*import dev.leialoha.mods.taverntokens.interfaces.PlayerWithBagInventory;
+import dev.leialoha.mods.taverntokens.utils.PlatformHook;
+import dev.leialoha.mods.taverntokens.wallet.WalletItemStack;
+import dev.leialoha.mods.taverntokens.wallet.WalletScreenMenuProvider;
+
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+
+public final class PacketHandler {
+
+    private PacketHandler() {}
+
+    public static void requestWallet() {
+        PlatformHook.get().sendToServer(OpenWalletPayload.INSTANCE);
+    }
+
+    public static void updateWalletSlot(ServerPlayer player, int slot, CompoundTag item) {
+        PlatformHook.get().sendToPlayer(player, new UpdateWalletPayload(slot, item));
+    }
+
+    public static void openWallet(Player player) {
+        player.openMenu(new WalletScreenMenuProvider());
+    }
+
+    public static void receiveWalletSlot(Player player, UpdateWalletPayload payload) {
+        ((PlayerWithBagInventory) player).getWalletInventory()
+            .updateSlot(payload.slot(), WalletItemStack.fromTag(payload.item(), player.level().registryAccess()));
+    }
+}
+*///?} else {
 import dev.leialoha.mods.taverntokens.TavernTokens;
 import dev.leialoha.mods.taverntokens.interfaces.PlayerWithBagInventory;
 import dev.leialoha.mods.taverntokens.wallet.WalletInventory;
@@ -97,7 +129,7 @@ public abstract class PacketHandler {
                                         .getWalletInventory();
 
                                 int slot = buf.readInt();
-                                WalletItemStack itemStack = WalletItemStack.fromTag(buf.readNbt());
+                                WalletItemStack itemStack = WalletItemStack.fromTag(buf.readNbt(), player.level().registryAccess());
                                 walletInventory.updateSlot(slot, itemStack);
 
                                 return;
@@ -114,3 +146,4 @@ public abstract class PacketHandler {
     }
 
 }
+//?}

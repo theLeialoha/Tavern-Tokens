@@ -8,7 +8,6 @@ import dev.leialoha.mods.taverntokens.api.Wallet;
 import dev.leialoha.mods.taverntokens.interfaces.PlayerWithBagInventory;
 import dev.leialoha.mods.taverntokens.networking.PacketHandler;
 
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -29,7 +28,7 @@ public record PlayerWallet(ServerPlayer player) implements Wallet {
     public Map<Item, Long> contents() {
         Map<Item, Long> contents = new LinkedHashMap<>();
         for (WalletItemStack stack : inventory().stacks) {
-            if (!stack.isEmpty() && !stack.hasTag())
+            if (!stack.isEmpty() && !stack.hasData())
                 contents.merge(stack.getItem(), stack.getLongCount(), PlayerWallet::add);
         }
         return Collections.unmodifiableMap(contents);
@@ -87,12 +86,12 @@ public record PlayerWallet(ServerPlayer player) implements Wallet {
         if (!(player.containerMenu instanceof WalletContainerMenu menu)) return;
         for (int slot = 0; slot < menu.slots.size(); slot++) {
             if (menu.getSlot(slot) instanceof WalletSlot walletSlot)
-                PacketHandler.updateWalletSlot(player, slot, walletSlot.getItem().save(new CompoundTag()));
+                PacketHandler.updateWalletSlot(player, slot, ((WalletItemStack) walletSlot.getItem()).write(player.level().registryAccess()));
         }
     }
 
     private static boolean isPlain(WalletItemStack stack, Item currency) {
-        return !stack.isEmpty() && stack.is(currency) && !stack.hasTag();
+        return !stack.isEmpty() && stack.is(currency) && !stack.hasData();
     }
 
     private static long add(long left, long right) {

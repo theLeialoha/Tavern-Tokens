@@ -2,6 +2,7 @@ package dev.leialoha.mods.taverntokens.interfaces;
 
 import dev.leialoha.mods.taverntokens.wallet.WalletItemStack;
 
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 
 public interface WalletItemStackInterface {
@@ -14,11 +15,11 @@ public interface WalletItemStackInterface {
         return null;
     }
 
-    static WalletItemStack of(CompoundTag nbt) {
+    static WalletItemStack of(CompoundTag nbt, HolderLookup.Provider registries) {
         return null;
     }
 
-    default CompoundTag save(CompoundTag nbt) {
+    default CompoundTag write(HolderLookup.Provider registries) {
         return null;
     }
 

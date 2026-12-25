@@ -1,0 +1,33 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+issueTrackerURL = "https://github.com/theLeialoha/Tavern-Tokens/issues"
+[[mods]]
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "${mod_display_name}"
+displayURL = "https://modrinth.com/project/tavern-tokens"
+${icon_key} = "icon.png"
+authors = "Leialoha, Traverse-Joe"
+credits = "Traverse-Joe"
+description = '''Tavern Tokens is a mod that adds a unique currency system to the game based on tangible items.'''
+[[mixins]]
+config = "${mod_id}.mixins.json"
+[[dependencies.${mod_id}]]
+modId = "neoforge"
+type = "required"
+versionRange = "${neoforge_dependency}"
+ordering = "NONE"
+side = "BOTH"
+[[dependencies.${mod_id}]]
+modId = "minecraft"
+type = "required"
+versionRange = "${minecraft_dependency}"
+ordering = "NONE"
+side = "BOTH"
+[[dependencies.${mod_id}]]
+modId = "cloth_config"
+type = "optional"
+versionRange = "[${cloth_config_version},)"
+ordering = "AFTER"
+side = "BOTH"

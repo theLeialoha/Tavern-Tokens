@@ -1,25 +1,33 @@
 package dev.leialoha.mods.taverntokens.mixin.common;
 
 import dev.leialoha.mods.taverntokens.interfaces.PlayerWithBagInventory;
-import dev.leialoha.mods.taverntokens.networking.PacketHandler;
-import dev.leialoha.mods.taverntokens.wallet.WalletItemStack;
-import dev.leialoha.mods.taverntokens.wallet.WalletSlot;
-import dev.leialoha.mods.taverntokens.wallet.WalletContainerMenu;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.ContainerSynchronizer;
+
+//? if >=1.21 {
+/*import dev.leialoha.mods.taverntokens.networking.WalletSynchronizer;
+
+import org.spongepowered.asm.mixin.injection.ModifyArg;
+*///?} else {
+import dev.leialoha.mods.taverntokens.networking.PacketHandler;
+import dev.leialoha.mods.taverntokens.wallet.WalletItemStack;
+import dev.leialoha.mods.taverntokens.wallet.WalletSlot;
+import dev.leialoha.mods.taverntokens.wallet.WalletContainerMenu;
+
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundContainerSetContentPacket;
 import net.minecraft.network.protocol.game.ClientboundContainerSetDataPacket;
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.core.NonNullList;
+//?}
 
 @Mixin(ServerPlayer.class)
 public abstract class ServerPlayerMixin extends PlayerMixin {
@@ -29,6 +37,12 @@ public abstract class ServerPlayerMixin extends PlayerMixin {
         this.walletInventory.copy(((PlayerWithBagInventory) oldPlayer).getWalletInventory());
     }
 
+    //? if >=1.21 {
+    /*@ModifyArg(method = "initMenu", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/inventory/AbstractContainerMenu;setSynchronizer(Lnet/minecraft/world/inventory/ContainerSynchronizer;)V"))
+    private ContainerSynchronizer initMenu$sendWalletSlots(ContainerSynchronizer original) {
+        return new WalletSynchronizer((ServerPlayer) (Object) this, original);
+    }
+    *///?} else {
     @Inject(method = "initMenu", at = @At("INVOKE"), cancellable = true)
     public void initMenu(AbstractContainerMenu menu, CallbackInfo ci) {
         if (menu instanceof WalletContainerMenu) {
@@ -51,10 +65,10 @@ public abstract class ServerPlayerMixin extends PlayerMixin {
                 public void sendSlotChange(AbstractContainerMenu menu, int slot, ItemStack stack) {
                     if (menu.getSlot(slot) instanceof WalletSlot walletSlot) {
                         WalletItemStack walletItem = (WalletItemStack) walletSlot.getItem();
-                        CompoundTag walletItemAsNBT = walletItem.save(new CompoundTag());
+                        CompoundTag walletItemAsNBT = walletItem.write(that.level().registryAccess());
                         PacketHandler.updateWalletSlot(that, slot, walletItemAsNBT);
                     } else if (stack instanceof WalletItemStack walletItem) {
-                        CompoundTag walletItemAsNBT = walletItem.save(new CompoundTag());
+                        CompoundTag walletItemAsNBT = walletItem.write(that.level().registryAccess());
                         PacketHandler.updateWalletSlot(that, slot, walletItemAsNBT);
                     } else {
                         that.connection.send(new ClientboundContainerSetSlotPacket(menu.containerId,
@@ -80,5 +94,6 @@ public abstract class ServerPlayerMixin extends PlayerMixin {
             ci.cancel();
         }
     }
+    //?}
 
 }

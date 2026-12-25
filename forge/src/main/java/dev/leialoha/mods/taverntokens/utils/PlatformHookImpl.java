@@ -9,7 +9,6 @@ import com.mojang.brigadier.context.CommandContext;
 import dev.leialoha.mods.taverntokens.TavernTokens;
 
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTab.Builder;
@@ -43,23 +42,23 @@ public class PlatformHookImpl implements PlatformHook {
     }
 
     @Override
-    public LiteralArgumentBuilder<? extends SharedSuggestionProvider> clientCommandLiteral(String name) {
-        return Commands.literal(name);
+    public <S> LiteralArgumentBuilder<S> clientCommandLiteral(String name) {
+        return (LiteralArgumentBuilder<S>) Commands.literal(name);
     }
 
     @Override
-    public <S extends SharedSuggestionProvider, T> RequiredArgumentBuilder<S, T> clientCommandArgument(String name, ArgumentType<T> argumentType) {
+    public <S, T> RequiredArgumentBuilder<S, T> clientCommandArgument(String name, ArgumentType<T> argumentType) {
         return (RequiredArgumentBuilder<S, T>) Commands.argument(name, argumentType);
     }
 
     @Override
-    public <S extends SharedSuggestionProvider> void sendFeedback(CommandContext<S> context, Component message) {
+    public <S> void sendFeedback(CommandContext<S> context, Component message) {
         if (context.getSource() instanceof ClientCommandSourceStack source)
             source.sendSuccess(() -> message, false);
     }
 
     @Override
-    public <S extends SharedSuggestionProvider> void sendFeedbackError(CommandContext<S> context, Component message) {
+    public <S> void sendFeedbackError(CommandContext<S> context, Component message) {
         if (context.getSource() instanceof ClientCommandSourceStack source)
             source.sendFailure(message);
     }

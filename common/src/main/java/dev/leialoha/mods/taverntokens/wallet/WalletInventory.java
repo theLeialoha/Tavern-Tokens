@@ -5,13 +5,14 @@ import java.util.List;
 
 import dev.leialoha.mods.taverntokens.TavernTokens;
 import dev.leialoha.mods.taverntokens.registry.ModTags;
+import dev.leialoha.mods.taverntokens.utils.Nbt;
 
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 
 public class WalletInventory implements Container {
@@ -69,9 +70,7 @@ public class WalletInventory implements Container {
                     continue;
                 if (!prev.canCombine(current))
                     continue;
-                if (prev.hasTag() != current.hasTag())
-                    continue;
-                else if (prev.hasTag() && !prev.getTag().equals(current.getTag()))
+                if (!prev.hasSameData(current))
                     continue;
 
                 long stackSize = prev.getLongCount();
@@ -151,12 +150,12 @@ public class WalletInventory implements Container {
     }
 
     public boolean isValidItem(ItemStack stack) {
-        boolean bypassChecks = stack.getTags().anyMatch(t -> t.equals(ModTags.BYPASS_CHECKS));
-        boolean validCurrency = stack.getTags().anyMatch(t -> t.equals(ModTags.VALID_CURRENCY));
+        boolean bypassChecks = stack.is(ModTags.BYPASS_CHECKS);
+        boolean validCurrency = stack.is(ModTags.VALID_CURRENCY);
 
         if (validCurrency) {
             if (!TavernTokens.CONFIG.allowItemsWithNBT.get()) {
-                if (stack.hasTag()) {
+                if (WalletItemStack.hasData(stack)) {
                     return TavernTokens.CONFIG.allowBypassWithNBT.get() && bypassChecks;
                 }
             }
@@ -190,24 +189,21 @@ public class WalletInventory implements Container {
         stacks = NonNullList.withSize(6 * 4, WalletItemStack.EMPTY);
     }
 
-    public void readNbtList(ListTag nbtList) {
+    public void readNbtList(ListTag nbtList, HolderLookup.Provider registries) {
         stacks = NonNullList.withSize(6 * 4, WalletItemStack.EMPTY);
 
         for (int i = 0; i < nbtList.size(); ++i) {
-            CompoundTag tag = nbtList.getCompound(i);
-            stacks.set(i, WalletItemStack.of(tag));
+            stacks.set(i, WalletItemStack.of(Nbt.getCompound(nbtList, i), registries));
         }
     }
 
-    public ListTag toNbtList() {
+    public ListTag toNbtList(HolderLookup.Provider registries) {
         ListTag listTag = new ListTag();
 
         for (WalletItemStack item : stacks) {
             if (item.isEmpty())
                 continue;
-            CompoundTag tag = new CompoundTag();
-            item.save(tag);
-            listTag.add(tag);
+            listTag.add(item.write(registries));
         }
 
         return listTag;
@@ -236,11 +232,11 @@ public class WalletInventory implements Container {
         WalletItemStack newStack = stack.copy();
 
         boolean canBypass = TavernTokens.CONFIG.allowBypassWithNBT.get()
-                && stack.getTags().anyMatch(t -> t.equals(ModTags.BYPASS_CHECKS));
+                && stack.is(ModTags.BYPASS_CHECKS);
 
-        if (newStack.hasTag() && !canBypass) {
+        if (newStack.hasData() && !canBypass) {
             if (TavernTokens.CONFIG.allowStripItemsWithNBT.get())
-                newStack.setTag(new CompoundTag());
+                newStack = newStack.withoutData();
             else if (!TavernTokens.CONFIG.allowItemsWithNBT.get())
                 return;
         }
@@ -252,9 +248,7 @@ public class WalletInventory implements Container {
                 continue;
             if (!walletStack.canCombine(newStack))
                 continue;
-            if (walletStack.hasTag() != newStack.hasTag())
-                continue;
-            else if (walletStack.hasTag() && !walletStack.getTag().equals(newStack.getTag()))
+            if (!walletStack.hasSameData(newStack))
                 continue;
             long stackSize = walletStack.getLongCount();
             long maxStackSize = walletStack.getMaxLongStackSize();
@@ -292,7 +286,7 @@ public class WalletInventory implements Container {
             WalletItemStack stack = stacks.get(i);
             if (stack.isEmpty())
                 continue;
-            if (stack.getTags().anyMatch(t -> t.equals(ModTags.WALLET_KEEP)))
+            if (stack.is(ModTags.WALLET_KEEP))
                 continue;
 
             WalletItemStack split = stack.split((long) Math.ceil(stack.getLongCount() * percentage));

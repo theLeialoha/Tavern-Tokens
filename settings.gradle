@@ -17,17 +17,19 @@ plugins {
 
 rootProject.name = 'taverntokens'
 
-def fabricVersions = ['1.20.1']
 def forgeVersions = ['1.20.1']
+def neoforgeVersions = ['1.21.1', '26.1', '26.2', '26.3', '26.4']
+def allVersions = forgeVersions + neoforgeVersions
 
 stonecutter {
     kotlinController = false
     centralScript = 'build.gradle'
 
     create(getRootProject()) {
-        branch('common') { versions(*(fabricVersions + forgeVersions).unique()) }
-        branch('fabric') { versions(*fabricVersions) }
+        branch('common') { versions(*allVersions) }
+        branch('fabric') { versions(*allVersions) }
         branch('forge') { versions(*forgeVersions) }
+        branch('neoforge') { versions(*neoforgeVersions) }
         vcsVersion = '1.20.1'
     }
 }
@@ -35,7 +37,7 @@ stonecutter {
 if (file('testkit/settings.gradle.kts').exists()) {
     includeBuild('testkit') {
         dependencySubstitution {
-            forgeVersions.each { version ->
+            allVersions.each { version ->
                 substitute module("dev.silentsean.mod:testkit-$version") using project(":$version")
             }
         }

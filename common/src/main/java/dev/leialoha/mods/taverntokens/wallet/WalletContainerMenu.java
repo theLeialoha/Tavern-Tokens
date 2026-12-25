@@ -36,7 +36,11 @@ public class WalletContainerMenu extends AbstractContainerMenu {
                 int y = 74 + rows * 18;
                 if (rows == 0)
                     y += 76;
+                //? if >=26.4 {
+                /*this.addSlot(new Slot(playerInventory, cols + rows * 9, x, y, rows == 0 ? Slot.Section.HOTBAR : Slot.Section.INVENTORY));
+                *///?} else {
                 this.addSlot(new Slot(playerInventory, cols + rows * 9, x, y));
+                //?}
             }
         }
 

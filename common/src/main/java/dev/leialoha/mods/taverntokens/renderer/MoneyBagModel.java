@@ -1,11 +1,7 @@
 package dev.leialoha.mods.taverntokens.renderer;
 
-import com.google.common.collect.ImmutableList;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.leialoha.mods.taverntokens.TavernTokens;
 
-import net.minecraft.client.model.AgeableListModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -14,33 +10,30 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.resources.ResourceLocation;
+//? if >=26.1 {
+/*import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.tags.ItemTags;
+*///?} else {
+import com.google.common.collect.ImmutableList;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+
+import net.minecraft.client.model.AgeableListModel;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
+//?}
 
+//? if >=26.1 {
+/*public abstract class MoneyBagModel extends EntityModel<AvatarRenderState> {
+*///?} else {
 public class MoneyBagModel<T extends LivingEntity> extends AgeableListModel<T> {
-    public static final ModelLayerLocation BAG_LOCATION = new ModelLayerLocation(new ResourceLocation(TavernTokens.MOD_ID, "money_bag"), "main");
-    public static final ModelLayerLocation KNOTS_LOCATION = new ModelLayerLocation(new ResourceLocation(TavernTokens.MOD_ID, "money_bag"), "knots");
-
-    private final ModelPart money_bag;
-    private final ModelPart base;
-    private final ModelPart lid;
-
-    private final ModelPart knots;
-    private final ModelPart leftKnot;
-    private final ModelPart rightKnot;
-
-    public MoneyBagModel(ModelPart bagRoot, ModelPart knotsRoot) {
-        this.money_bag = bagRoot.getChild("money_bag");
-        this.base = this.money_bag.getChild("base");
-        this.lid = this.base.getChild("lid");
-
-        this.knots = knotsRoot.getChild("knots");
-        this.leftKnot = this.knots.getChild("left_knot");
-        this.rightKnot = this.knots.getChild("right_knot");
-    }
+//?}
+    public static final ModelLayerLocation BAG_LOCATION = new ModelLayerLocation(TavernTokens.id("money_bag"), "main");
+    public static final ModelLayerLocation KNOTS_LOCATION = new ModelLayerLocation(TavernTokens.id("money_bag"), "knots");
 
     public static LayerDefinition createBagLayer() {
         MeshDefinition meshdefinition = new MeshDefinition();
@@ -63,6 +56,80 @@ public class MoneyBagModel<T extends LivingEntity> extends AgeableListModel<T> {
         knots.addOrReplaceChild("left_knot", CubeListBuilder.create().texOffs(-4, 4).addBox(0.0F, 0.0F, -2.5F, 3.0F, 0.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offset(6.0F, 0.0F, 1.0F));
 
         return LayerDefinition.create(meshdefinition, 8, 8);
+    }
+
+    //? if >=26.1 {
+    /*private MoneyBagModel(ModelPart root) {
+        super(root, RenderTypes::armorCutoutNoCull);
+    }
+
+    @Override
+    public void setupAnim(AvatarRenderState state) {
+        float zOffset = -6.0F;
+        if (state.isCrouching) zOffset += 3.0F;
+        if (state.chestEquipment.is(ItemTags.CHEST_ARMOR) || state.legsEquipment.is(ItemTags.LEG_ARMOR)) zOffset -= 1.0F;
+
+        this.root.y = state.isCrouching ? 12.0F : 8.0F;
+        this.root.z = zOffset;
+        this.root.xRot = state.isCrouching ? (float) Math.toRadians(15.0) : 0.0F;
+    }
+
+    private static float swing(float current, AvatarRenderState state) {
+        float motion = ((MoneyBagRenderState) state).tavernTokens$getFallMotion();
+        return motion < current ? motion : current * 0.9F + motion * 0.1F;
+    }
+
+    public static final class Bag extends MoneyBagModel {
+        private final ModelPart lid;
+
+        public Bag(ModelPart bagRoot) {
+            super(bagRoot.getChild("money_bag").getChild("base"));
+            this.lid = this.root.getChild("lid");
+        }
+
+        @Override
+        public void setupAnim(AvatarRenderState state) {
+            super.setupAnim(state);
+            this.lid.xRot = swing(this.lid.xRot / 2, state) * 2;
+        }
+    }
+
+    public static final class Knots extends MoneyBagModel {
+        private final ModelPart left;
+        private final ModelPart right;
+
+        public Knots(ModelPart knotsRoot) {
+            super(knotsRoot.getChild("knots"));
+            this.left = this.root.getChild("left_knot");
+            this.right = this.root.getChild("right_knot");
+        }
+
+        @Override
+        public void setupAnim(AvatarRenderState state) {
+            super.setupAnim(state);
+            this.root.xScale = 2.0F / 3.0F;
+            this.root.zScale = 3.0F / 4.0F;
+            this.left.zRot = swing(this.left.zRot, state);
+            this.right.zRot = -this.left.zRot;
+        }
+    }
+    *///?} else {
+    private final ModelPart money_bag;
+    private final ModelPart base;
+    private final ModelPart lid;
+
+    private final ModelPart knots;
+    private final ModelPart leftKnot;
+    private final ModelPart rightKnot;
+
+    public MoneyBagModel(ModelPart bagRoot, ModelPart knotsRoot) {
+        this.money_bag = bagRoot.getChild("money_bag");
+        this.base = this.money_bag.getChild("base");
+        this.lid = this.base.getChild("lid");
+
+        this.knots = knotsRoot.getChild("knots");
+        this.leftKnot = this.knots.getChild("left_knot");
+        this.rightKnot = this.knots.getChild("right_knot");
     }
 
     @Override
@@ -115,16 +182,24 @@ public class MoneyBagModel<T extends LivingEntity> extends AgeableListModel<T> {
         this.knots.z = this.base.z = zOffset;
     }
 
+    //? if >=1.21 {
+    /*@Override
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
+        base.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
+    }
+
+    public void renderKnots(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay) {
+        knots.render(poseStack, vertexConsumer, packedLight, packedOverlay, -1);
+    }
+    *///?} else {
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
         base.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
     }
 
-    public void renderToBufferAlt(boolean isLeft, PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-        this.leftKnot.visible = isLeft;
-        this.rightKnot.visible = !isLeft;
-
-        this.knots.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+    public void renderKnots(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay) {
+        knots.render(poseStack, vertexConsumer, packedLight, packedOverlay, 1.0F, 1.0F, 1.0F, 1.0F);
     }
-
+    //?}
+    //?}
 }

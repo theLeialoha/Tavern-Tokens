@@ -8,14 +8,13 @@ import dev.leialoha.mods.taverntokens.networking.PacketHandler;
 import dev.leialoha.mods.taverntokens.utils.PlatformHook;
 
 import net.minecraft.commands.CommandBuildContext;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 
 public class TavernTokenCommands {
     
     static final PlatformHook HOOK = PlatformHook.get();
 
-    public static <S extends SharedSuggestionProvider> void register(CommandDispatcher<S> commandDispatcher, CommandBuildContext buildContext) {
+    public static <S> void register(CommandDispatcher<S> commandDispatcher, CommandBuildContext buildContext) {
         LiteralArgumentBuilder<S> baseArgumentBuilder = HOOK.clientCommandLiteral("tavern");
 
 
@@ -55,7 +54,7 @@ public class TavernTokenCommands {
         commandDispatcher.register(baseArgumentBuilder);
     }
 
-    private static <S extends SharedSuggestionProvider> ArgumentBuilder<S, ?> registerCosmeticCommands() {
+    private static <S> ArgumentBuilder<S, ?> registerCosmeticCommands() {
         LiteralArgumentBuilder<S> cosmeticsArgumentBuilder = HOOK.<S>clientCommandLiteral("cosmetics");
 
         // Redeem cosmetics

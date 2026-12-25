@@ -9,16 +9,28 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.registries.BuiltInRegistries;
+//? if >=26.1 {
+/*import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+*///?}
 import net.minecraft.network.chat.Component;
 
 public final class ModItems {
     public static final ModRegistrationProvider<Item> ITEMS = ModRegistrationProvider.of(BuiltInRegistries.ITEM, TavernTokens.MOD_ID);
 
-    public static final ModRegistryObject<Item> MONEY_BAG = ITEMS.register("money_bag", new BagItem(new Item.Properties().stacksTo(1)));
-    public static final ModRegistryObject<Item> COPPER_COIN = ITEMS.register("copper_coin", new Item(new Item.Properties()));
-    public static final ModRegistryObject<Item> IRON_COIN = ITEMS.register("iron_coin", new Item(new Item.Properties()));
-    public static final ModRegistryObject<Item> GOLD_COIN = ITEMS.register("gold_coin", new Item(new Item.Properties()));
-    public static final ModRegistryObject<Item> NETHERITE_COIN = ITEMS.register("netherite_coin", new Item(new Item.Properties()));
+    public static final ModRegistryObject<Item> MONEY_BAG = ITEMS.register("money_bag", new BagItem(properties("money_bag").stacksTo(1)));
+    public static final ModRegistryObject<Item> COPPER_COIN = ITEMS.register("copper_coin", new Item(properties("copper_coin")));
+    public static final ModRegistryObject<Item> IRON_COIN = ITEMS.register("iron_coin", new Item(properties("iron_coin")));
+    public static final ModRegistryObject<Item> GOLD_COIN = ITEMS.register("gold_coin", new Item(properties("gold_coin")));
+    public static final ModRegistryObject<Item> NETHERITE_COIN = ITEMS.register("netherite_coin", new Item(properties("netherite_coin")));
+
+    private static Item.Properties properties(String name) {
+        //? if >=26.1 {
+        /*return new Item.Properties().setId(ResourceKey.create(Registries.ITEM, TavernTokens.id(name)));
+        *///?} else {
+        return new Item.Properties();
+        //?}
+    }
 
     public static ModRegistrationProvider<Item> bootStrap() {
         return ITEMS;

@@ -6,6 +6,7 @@
 
 ### Changes
 
+- Added support for Minecraft 1.21.1, 26.1, 26.2, 26.3 and 26.4, on Fabric and NeoForge
 - Players now wear a money bag on their hip
 - Added `/tavern open` to open your wallet
 - Added an API, so other mods can check, fill and charge your wallet

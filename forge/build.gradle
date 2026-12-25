@@ -14,71 +14,12 @@ leialohaBackend {
     minecraft = minecraft_version
 }
 
-def testkitAvailable = rootProject.file('testkit/settings.gradle.kts').exists()
-
-if (testkitAvailable) {
-    sourceSets {
-        gametest {
-            compileClasspath += sourceSets.main.output
-            runtimeClasspath += sourceSets.main.output
-        }
-    }
-    configurations {
-        gametestImplementation.extendsFrom implementation
-        gametestRuntimeOnly.extendsFrom runtimeOnly
-    }
-}
-
 legacyForge {
     version = "${stonecutter.current.version}-${forge_version}"
     accessTransformers.from rootProject.file('forge/src/main/resources/META-INF/accesstransformer.cfg')
-
-    if (testkitAvailable) addModdingDependenciesTo sourceSets.gametest
-
-    runs {
-        client {
-            client()
-            programArguments.addAll '--username', minecraft_user_name_prefix
-        }
-        server {
-            server()
-            gameDirectory = project.file('run/server')
-            programArgument '--nogui'
-        }
-        if (testkitAvailable) {
-            gameTestServer {
-                server()
-                gameDirectory = project.file('run/gameTestServer')
-                sourceSet = sourceSets.gametest
-                systemProperty 'forge.gameTestServer', 'true'
-                systemProperty 'forge.enabledGameTestNamespaces', mod_id
-                programArgument '--nogui'
-            }
-            gameTestClient {
-                client()
-                gameDirectory = project.file('run/testClient')
-                sourceSet = sourceSets.gametest
-                systemProperty 'forge.enableGameTest', 'true'
-                systemProperty 'forge.enabledGameTestNamespaces', mod_id
-                systemProperty 'testkit.client', 'true'
-                systemProperty 'testkit.client.progress', 'true'
-                systemProperty 'testkit.client.tests', providers.gradleProperty('tests').getOrElse('')
-                systemProperty 'testkit.client.report', project.file('build/test-results/gameTestClient/TEST-gameTestClient.xml').absolutePath
-                ['auth', 'account', 'session', 'services'].each { host ->
-                    systemProperty "minecraft.api.${host}.host", 'http://127.0.0.1:25590'
-                }
-                programArguments.addAll '--width', '854', '--height', '480'
-            }
-        }
-    }
-
-    mods {
-        "${mod_id}" {
-            sourceSet sourceSets.main
-            if (testkitAvailable) sourceSet sourceSets.gametest
-        }
-    }
 }
+
+apply from: rootProject.file('gradle/moddev.gradle')
 
 mixin {
     add sourceSets.main, "${mod_id}.refmap.json"
@@ -96,10 +37,6 @@ dependencies {
     shadow "de.maxhenkel.configbuilder:configbuilder:${configbuilder_version}"
 
     modImplementation "me.shedaniel.cloth:cloth-config-forge:${cloth_config_version}"
-
-    if (testkitAvailable) {
-        gametestImplementation "dev.silentsean.mod:testkit-${stonecutter.current.version}"
-    }
 }
 
 processResources {
@@ -141,27 +78,6 @@ def reobfShadowJar = obfuscation.reobfuscate(tasks.named('shadowJar'), sourceSet
 }
 
 assemble.dependsOn reobfShadowJar
-
-tasks.named('createMinecraftArtifacts') {
-    dependsOn 'stonecutterGenerate'
-}
-
-if (testkitAvailable) {
-    tasks.named('check') {
-        dependsOn 'compileGametestJava'
-    }
-
-    def testClientDir = file('run/testClient')
-    tasks.named('runGameTestClient') {
-        doFirst {
-            new File(testClientDir, 'screenshots').deleteDir()
-            def config = new File(testClientDir, 'config/fml.toml')
-            config.parentFile.mkdirs()
-            config.text = 'earlyWindowControl = false\n'
-            new File(testClientDir, 'config/leialoha-backend.properties').text = 'server=127.0.0.1:25589\nlogin_prompt_answered=true\n'
-        }
-    }
-}
 
 ext.upload_task = reobfShadowJar
 apply from: rootProject.file('gradle/publishing.gradle')

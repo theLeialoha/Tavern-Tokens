@@ -6,7 +6,11 @@ import net.minecraft.world.inventory.Slot;
 
 public class WalletSlot extends Slot {
     public WalletSlot(WalletInventory inventory, int index, int x, int y) {
+        //? if >=26.4 {
+        /*super(inventory, index, x, y, Section.CONTAINER);
+        *///?} else {
         super(inventory, index, x, y);
+        //?}
     }
 
     @Override
