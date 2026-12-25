@@ -2,8 +2,6 @@ plugins {
     id 'java-library'
     id 'net.neoforged.moddev.legacyforge'
     id 'com.gradleup.shadow'
-    id 'de.maxhenkel.cursegradle'
-    id 'com.modrinth.minotaur'
     id 'dev.leialoha.publish'
     id 'dev.leialoha.backend'
 }

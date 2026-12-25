@@ -1,0 +1,25 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        maven { url = 'https://maven.maxhenkel.de/repository/public' }
+    }
+    def shared = new Properties()
+    file('../gradle.properties').withInputStream { shared.load(it) }
+    plugins {
+        id 'de.maxhenkel.cursegradle' version shared.cursegradle_version
+        id 'com.modrinth.minotaur' version shared.minotaur_version
+    }
+}
+
+rootProject.name = 'stores'
+
+['fabric', 'forge', 'neoforge'].each { loader ->
+    file("../$loader/versions").listFiles().findAll { new File(it, 'gradle.properties').file }.sort().each { version ->
+        include "$loader-${version.name}"
+    }
+}
+
+rootProject.children.each {
+    it.projectDir = file("build/projects/${it.name}")
+    it.projectDir.mkdirs()
+}
