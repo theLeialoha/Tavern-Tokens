@@ -22,7 +22,7 @@
         "sources": "https://github.com/theLeialoha/Tavern-Tokens",
         "issues": "https://github.com/theLeialoha/Tavern-Tokens/issues"
     },
-    "license": "MIT License",
+    "license": "GPL-3.0-only",
     "icon": "assets/taverntokens/icon.png",
     "accessWidener": "taverntokens.accesswidener",
     "environment": "*",
