@@ -25,6 +25,11 @@ public class PlatformHookImpl implements PlatformHook {
     }
 
     @Override
+    public boolean isModLoaded(String modId) {
+        return ModList.get().isLoaded(modId);
+    }
+
+    @Override
     public String getVersion() {
         return ModList.get()
             .getModContainerById(TavernTokens.MOD_ID)

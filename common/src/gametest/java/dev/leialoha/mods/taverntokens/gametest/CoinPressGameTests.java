@@ -105,7 +105,7 @@ public final class CoinPressGameTests {
         List<ItemStack> drops = Block.getDrops(helper.getBlockState(PRESS), helper.getLevel(), helper.absolutePos(PRESS), null, null, new ItemStack(Items.IRON_PICKAXE));
         helper.assertTrue(drops.size() == 1 && drops.get(0).is(ModItems.COIN_PRESS.get()), "Unexpected drops " + drops);
         helper.assertTrue(new ItemStack(Items.WOODEN_PICKAXE).isCorrectToolForDrops(helper.getBlockState(PRESS)), "A pickaxe should mine it");
-        for (String name : List.of("coin_press", "money_bag")) {
+        for (String name : List.of("coin_press", "wallet_kiosk", "money_bag")) {
             helper.assertTrue(helper.getLevel().getServer().getRecipeManager().getRecipes().stream()
                 //? if >=26.1 {
                 /*.anyMatch(recipe -> recipe.id().identifier().equals(TavernTokens.id(name))), "There is no crafting recipe for " + name);

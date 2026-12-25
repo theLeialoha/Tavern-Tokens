@@ -10,12 +10,15 @@ import dev.leialoha.mods.taverntokens.networking.OpenWalletPayload;
 import dev.leialoha.mods.taverntokens.networking.PacketHandler;
 import dev.leialoha.mods.taverntokens.networking.UpdateWalletPayload;
 *///?}
+import dev.leialoha.mods.taverntokens.integration.computercraft.ComputerCraftIntegration;
 import dev.leialoha.mods.taverntokens.registry.FabricModKeybinds;
+import dev.leialoha.mods.taverntokens.registry.ModBlockEntities;
 import dev.leialoha.mods.taverntokens.registry.ModBlocks;
 import dev.leialoha.mods.taverntokens.registry.ModCreativeTabs;
 import dev.leialoha.mods.taverntokens.registry.ModItems;
 import dev.leialoha.mods.taverntokens.registry.ModMenus;
 import dev.leialoha.mods.taverntokens.registry.ModRecipes;
+import dev.leialoha.mods.taverntokens.utils.PlatformHook;
 import dev.leialoha.mods.taverntokens.utils.registry.ModRegistrationProvider;
 import dev.leialoha.mods.taverntokens.utils.registry.ModRegistryEntry;
 
@@ -35,9 +38,11 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
 //? if >=26.4 {
 /*import dev.leialoha.mods.taverntokens.item.BagMenu;
+import dev.leialoha.mods.taverntokens.kiosk.KioskMenu;
 import dev.leialoha.mods.taverntokens.press.CoinPressMenu;
 import dev.leialoha.mods.taverntokens.screens.BagScreen;
 import dev.leialoha.mods.taverntokens.screens.CoinPressScreen;
+import dev.leialoha.mods.taverntokens.screens.KioskScreen;
 import dev.leialoha.mods.taverntokens.screens.WalletScreen;
 import dev.leialoha.mods.taverntokens.wallet.WalletContainerMenu;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
@@ -52,11 +57,13 @@ public class FabricTavernTokens extends TavernTokens implements ModInitializer, 
         init();
 
         register(ModBlocks.bootStrap());
+        register(ModBlockEntities.bootStrap());
         register(ModItems.bootStrap());
         register(ModRecipes.TYPES);
         register(ModRecipes.SERIALIZERS);
         register(ModMenus.bootStrap());
         register(ModCreativeTabs.bootStrap());
+        if (PlatformHook.get().isModLoaded("computercraft")) ComputerCraftIntegration.register();
 
         //? if >=1.21 {
         /*registerPackets();
@@ -103,6 +110,7 @@ public class FabricTavernTokens extends TavernTokens implements ModInitializer, 
             //? if >=26.4 {
             /*Registry.register(BuiltInClientRegistries.MENU_SCREEN, id("wallet_screen_handler"), (MenuScreens.ScreenConstructor<WalletContainerMenu, WalletScreen>) WalletScreen::new);
             Registry.register(BuiltInClientRegistries.MENU_SCREEN, id("coin_press"), (MenuScreens.ScreenConstructor<CoinPressMenu, CoinPressScreen>) CoinPressScreen::new);
+            Registry.register(BuiltInClientRegistries.MENU_SCREEN, id("wallet_kiosk"), (MenuScreens.ScreenConstructor<KioskMenu, KioskScreen>) KioskScreen::new);
             Registry.register(BuiltInClientRegistries.MENU_SCREEN, id("money_bag"), (MenuScreens.ScreenConstructor<BagMenu, BagScreen>) BagScreen::new);
             *///?}
 

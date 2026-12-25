@@ -26,8 +26,10 @@ public final class ModItems {
     public static final ModRegistryObject<Item> NETHERITE_COIN = ITEMS.register("netherite_coin", new Item(properties("netherite_coin")));
     //? if >=26.1 {
     /*public static final ModRegistryObject<Item> COIN_PRESS = ITEMS.register("coin_press", new BlockItem(ModBlocks.COIN_PRESS.get(), properties("coin_press").useBlockDescriptionPrefix()));
+    public static final ModRegistryObject<Item> WALLET_KIOSK = ITEMS.register("wallet_kiosk", new BlockItem(ModBlocks.WALLET_KIOSK.get(), properties("wallet_kiosk").useBlockDescriptionPrefix()));
     *///?} else {
     public static final ModRegistryObject<Item> COIN_PRESS = ITEMS.register("coin_press", new BlockItem(ModBlocks.COIN_PRESS.get(), properties("coin_press")));
+    public static final ModRegistryObject<Item> WALLET_KIOSK = ITEMS.register("wallet_kiosk", new BlockItem(ModBlocks.WALLET_KIOSK.get(), properties("wallet_kiosk")));
     //?}
 
     private static Item.Properties properties(String name) {

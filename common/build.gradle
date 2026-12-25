@@ -21,6 +21,7 @@ tasks.named('compileGametestJava') {
 }
 
 dependencies {
+    add(remapped ? 'modCompileOnly' : 'compileOnly', "cc.tweaked:cc-tweaked-${cc_tweaked_minecraft}-fabric-api:${cc_tweaked_version}")
     implementation "de.maxhenkel.configbuilder:configbuilder:${configbuilder_version}"
     add(mod_implementation, "me.shedaniel.cloth:cloth-config-fabric:${cloth_config_version}") {
         exclude(group: 'net.fabricmc', module: 'fabric-loader')

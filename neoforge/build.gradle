@@ -33,6 +33,8 @@ dependencies {
     shadow "de.maxhenkel.configbuilder:configbuilder:${configbuilder_version}"
 
     implementation "me.shedaniel.cloth:cloth-config-neoforge:${cloth_config_version}"
+    compileOnly "cc.tweaked:cc-tweaked-${cc_tweaked_minecraft}-forge-api:${cc_tweaked_version}"
+    if (sourceSets.names.contains('gametest') && stonecutter.eval(minecraft_version, '<26.4')) gametestImplementation "cc.tweaked:cc-tweaked-${cc_tweaked_minecraft}-forge:${cc_tweaked_version}"
 }
 
 processResources {

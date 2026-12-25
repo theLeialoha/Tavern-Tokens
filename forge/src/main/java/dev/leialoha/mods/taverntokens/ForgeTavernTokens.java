@@ -6,12 +6,14 @@ import java.util.function.Supplier;
 import com.mojang.brigadier.CommandDispatcher;
 import dev.leialoha.mods.taverntokens.commands.TavernTokenCommands;
 import dev.leialoha.mods.taverntokens.registry.ForgeModKeybinds;
+import dev.leialoha.mods.taverntokens.registry.ModBlockEntities;
 import dev.leialoha.mods.taverntokens.registry.ModBlocks;
 import dev.leialoha.mods.taverntokens.registry.ModCreativeTabs;
 import dev.leialoha.mods.taverntokens.registry.ModItems;
 import dev.leialoha.mods.taverntokens.registry.ModMenus;
 import dev.leialoha.mods.taverntokens.registry.ModRecipes;
 import dev.leialoha.mods.taverntokens.integration.ClothConfigIntegration;
+import dev.leialoha.mods.taverntokens.integration.computercraft.ComputerCraftIntegration;
 import dev.leialoha.mods.taverntokens.screens.ConfigScreen;
 import dev.leialoha.mods.taverntokens.utils.registry.ModRegistrationProvider;
 import dev.leialoha.mods.taverntokens.utils.registry.ModRegistryEntry;
@@ -66,6 +68,7 @@ public class ForgeTavernTokens extends TavernTokens {
 
     public void commonSetup(FMLCommonSetupEvent event) {
         init();
+        if (ModList.get().isLoaded("computercraft")) event.enqueueWork(ComputerCraftIntegration::register);
     }
 
     public void clientSetup(FMLClientSetupEvent event) {
@@ -82,6 +85,7 @@ public class ForgeTavernTokens extends TavernTokens {
         // ForgeExampleMod.LOGGER.info("HELLO FROM MOD REGISTRATION");
 
         register(event, () -> ModBlocks.bootStrap());
+        register(event, () -> ModBlockEntities.bootStrap());
         register(event, () -> ModItems.bootStrap());
         register(event, () -> ModRecipes.TYPES);
         register(event, () -> ModRecipes.SERIALIZERS);

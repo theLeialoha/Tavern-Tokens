@@ -43,6 +43,28 @@ if (wallet.withdraw(coin, 100)) {
 
 Use it on the server's main thread, and get a new `Wallet` each time, since players change when they respawn. Items with custom NBT are never counted or taken. Only the `dev.leialoha.mods.taverntokens.api` package is meant for other mods, anything else can change.
 
+### Using the wallet kiosk with ComputerCraft
+With [CC: Tweaked](https://modrinth.com/mod/cc-tweaked) installed, a computer next to a wallet kiosk (or connected to it with wired modems) can use it as a `wallet_kiosk` peripheral:
+
+```lua
+local kiosk = peripheral.find("wallet_kiosk")
+while true do
+    local _, side, buyer, coin, count = os.pullEvent("wallet_kiosk_sale")
+    print(buyer .. " paid " .. count .. " " .. coin)
+end
+```
+
+| Call | What it does |
+|---|---|
+| `getOwner()` | The name of the kiosk's owner. |
+| `getPrice()` | A table with the coin's `name` and the `count`, or `nil` when the kiosk is closed. |
+| `getCoins()` | The stored coins, as a table from coin to amount. |
+| `isControlAllowed()` | Whether the owner lets computers control the kiosk. |
+| `setPrice(coin, count)` | Changes the price, `0` closes the kiosk. |
+| `pulse()` | Sends a redstone pulse out of the bottom. |
+
+`setPrice` and `pulse` only work after the owner turned on "Computer control" in the kiosk.
+
 <!-- ## Requirements
 
 Tavern Tokens requires the **Fabric API** to work. As for right now, this mod is only made for fabric. This means that **Forge** will _not_ work. -->

@@ -50,6 +50,11 @@ public class PlatformHookImpl implements PlatformHook {
     *///?}
 
     @Override
+    public boolean isModLoaded(String modId) {
+        return FabricLoader.getInstance().isModLoaded(modId);
+    }
+
+    @Override
     public String getVersion() {
         return FabricLoader.getInstance()
             .getModContainer(TavernTokens.MOD_ID)

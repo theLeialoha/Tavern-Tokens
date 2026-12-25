@@ -1,6 +1,7 @@
 package dev.leialoha.mods.taverntokens.registry;
 
 import dev.leialoha.mods.taverntokens.TavernTokens;
+import dev.leialoha.mods.taverntokens.kiosk.KioskBlock;
 import dev.leialoha.mods.taverntokens.press.CoinPressBlock;
 import dev.leialoha.mods.taverntokens.utils.registry.ModRegistrationProvider;
 import dev.leialoha.mods.taverntokens.utils.registry.ModRegistryObject;
@@ -23,6 +24,9 @@ public final class ModBlocks {
 
     public static final ModRegistryObject<Block> COIN_PRESS = BLOCKS.register("coin_press", new CoinPressBlock(properties("coin_press")
         .mapColor(MapColor.METAL).strength(3.5F).sound(SoundType.METAL).requiresCorrectToolForDrops().noOcclusion()));
+
+    public static final ModRegistryObject<Block> WALLET_KIOSK = BLOCKS.register("wallet_kiosk", new KioskBlock(properties("wallet_kiosk")
+        .mapColor(MapColor.METAL).strength(3.5F, 1200).sound(SoundType.METAL).requiresCorrectToolForDrops()));
 
     private static BlockBehaviour.Properties properties(String name) {
         //? if >=26.1 {

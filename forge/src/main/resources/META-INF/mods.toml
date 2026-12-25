@@ -30,3 +30,10 @@ mandatory = false
 versionRange = "[${cloth_config_version},)"
 ordering = "AFTER"
 side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "computercraft"
+mandatory = false
+versionRange = "*"
+ordering = "AFTER"
+side = "BOTH"

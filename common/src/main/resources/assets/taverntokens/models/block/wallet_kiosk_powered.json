@@ -1,0 +1,12 @@
+{
+    "parent": "minecraft:block/cube",
+    "textures": {
+        "particle": "taverntokens:block/wallet_kiosk_side",
+        "north": "taverntokens:block/wallet_kiosk_front_powered",
+        "south": "taverntokens:block/wallet_kiosk_side",
+        "east": "taverntokens:block/wallet_kiosk_side",
+        "west": "taverntokens:block/wallet_kiosk_side",
+        "up": "taverntokens:block/wallet_kiosk_top",
+        "down": "taverntokens:block/wallet_kiosk_bottom_powered"
+    }
+}

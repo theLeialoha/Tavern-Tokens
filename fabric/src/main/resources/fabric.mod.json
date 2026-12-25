@@ -47,6 +47,7 @@
     },
     "suggests": {
         "modmenu": "*",
+        "computercraft": "*",
         "cloth-config2": ">=${cloth_config_version}"
     }
 }

@@ -24,6 +24,7 @@ public interface PlatformHook {
 
     String getVersion();
     String getMinecraftVersion();
+    boolean isModLoaded(String modId);
 
     CreativeModeTab.Builder newCreativeTab();
 

@@ -9,6 +9,8 @@
 - Added the coin press. Put in an ingot, grab the arm and pull it down to press 4 coins
 - Added pressing recipes for copper, iron, gold and netherite coins, which data packs can change
 - Added a config option that limits the coin press to admins
+- Added the wallet kiosk. Set a price, let players pay from their wallet and collect the coins later. Every purchase sends a redstone pulse out of the bottom
+- Computers from CC: Tweaked can read the kiosk and see every sale. They can also change the price and pulse it, if its owner allows that
 - The money bag can now be crafted. Use an empty one to fill it with coins from your wallet. Bags dropped on death still disappear after use
 
 ---

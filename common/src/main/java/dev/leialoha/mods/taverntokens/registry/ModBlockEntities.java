@@ -1,0 +1,27 @@
+package dev.leialoha.mods.taverntokens.registry;
+
+import java.util.Set;
+
+import dev.leialoha.mods.taverntokens.TavernTokens;
+import dev.leialoha.mods.taverntokens.kiosk.KioskBlockEntity;
+import dev.leialoha.mods.taverntokens.utils.registry.ModRegistrationProvider;
+import dev.leialoha.mods.taverntokens.utils.registry.ModRegistryObject;
+
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+
+public final class ModBlockEntities {
+
+    public static final ModRegistrationProvider<BlockEntityType<?>> BLOCK_ENTITIES = ModRegistrationProvider.of(BuiltInRegistries.BLOCK_ENTITY_TYPE, TavernTokens.MOD_ID);
+
+    public static final ModRegistryObject<BlockEntityType<KioskBlockEntity>> WALLET_KIOSK = BLOCK_ENTITIES.register("wallet_kiosk",
+        //? if >=26.1 {
+        /*new BlockEntityType<>(KioskBlockEntity::new, Set.of(ModBlocks.WALLET_KIOSK.get())));
+        *///?} else {
+        new BlockEntityType<>(KioskBlockEntity::new, Set.of(ModBlocks.WALLET_KIOSK.get()), null));
+        //?}
+
+    public static ModRegistrationProvider<BlockEntityType<?>> bootStrap() {
+        return BLOCK_ENTITIES;
+    }
+}

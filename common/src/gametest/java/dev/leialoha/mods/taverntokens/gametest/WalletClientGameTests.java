@@ -8,6 +8,8 @@ import dev.leialoha.mods.taverntokens.config.TavernTokensConfig;
 import dev.leialoha.mods.taverntokens.interfaces.PlayerWithBagInventory;
 import dev.leialoha.mods.taverntokens.item.BagItem;
 import dev.leialoha.mods.taverntokens.item.BagMenu;
+import dev.leialoha.mods.taverntokens.kiosk.KioskBlockEntity;
+import dev.leialoha.mods.taverntokens.kiosk.KioskMenu;
 import dev.leialoha.mods.taverntokens.networking.PacketHandler;
 import dev.leialoha.mods.taverntokens.press.CoinPressBlock;
 import dev.leialoha.mods.taverntokens.press.CoinPressMenu;
@@ -159,6 +161,52 @@ public final class WalletClientGameTests {
         sequence.thenIdle(5);
         sequence.thenExecute(() -> helper.assertTrue(player.getInventory().countItem(ModItems.GOLD_COIN.get()) == 8, "The coins should be in the inventory"));
         sequence.thenExecute(() -> helper.assertTrue(player.getInventory().countItem(Items.IRON_INGOT) == 2, "The ingots should be in the inventory"));
+        sequence.thenSucceed();
+    }
+
+    @GameTestCase(template = "testkit/floor_9x6x9", batch = "taverntokens.client.kiosk", timeoutTicks = 1200)
+    public static void kioskIsManagedAndUsed(GameTestHelper helper) {
+        ServerPlayer player = helper.getLevel().getServer().getPlayerList().getPlayers().get(0);
+        TestCleanup.after(helper, () -> ((PlayerWithBagInventory) player).getWalletInventory().clearContent());
+        BlockPos pos = new BlockPos(4, 2, 4);
+        helper.setBlock(pos, ModBlocks.WALLET_KIOSK.get());
+        KioskBlockEntity kiosk = (KioskBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(pos));
+        kiosk.setOwner(player);
+        Wallet wallet = Wallet.of(player);
+        wallet.deposit(ModItems.COPPER_COIN.get(), 5000);
+
+        var sequence = helper.startSequence();
+        ClientSteps.onClient(sequence, minecraft -> ClientSteps.lookAt(helper, pos, Direction.NORTH, 2));
+        sequence.thenIdle(20);
+        ClientSteps.screenshot(sequence, "kiosk-block", false);
+        sequence.thenExecute(() -> player.openMenu(helper.getBlockState(pos).getMenuProvider(helper.getLevel(), helper.absolutePos(pos))));
+        sequence.thenWaitUntil(() -> ClientSteps.checkOnClient(minecraft -> {
+            if (!(minecraft.player.containerMenu instanceof KioskMenu menu) || !menu.isManaging()) throw failure("Still waiting for the kiosk");
+        }));
+        sequence.thenIdle(5);
+        ClientSteps.onClient(sequence, minecraft -> {
+            ClientSteps.typeInto(minecraft, box -> true, "12x50");
+            click(minecraft, "Set");
+        });
+        sequence.thenWaitUntil(() -> {
+            if (kiosk.price() != 1250) throw failure("The price is still " + kiosk.price());
+        });
+        sequence.thenIdle(KioskBlockEntity.PRICE_CHANGE_TICKS + 1);
+        ClientSteps.onClient(sequence, minecraft -> click(minecraft, "Show as Customer"));
+        sequence.thenIdle(5);
+        ClientSteps.screenshot(sequence, "kiosk-shop", true);
+        ClientSteps.onClient(sequence, minecraft -> click(minecraft, "Buy"));
+        sequence.thenWaitUntil(() -> {
+            if (wallet.count(ModItems.COPPER_COIN.get()) != 3750) throw failure("Nothing was paid");
+        });
+        ClientSteps.onClient(sequence, minecraft -> click(minecraft, "Manage Kiosk"));
+        sequence.thenIdle(5);
+        ClientSteps.screenshot(sequence, "kiosk-manage", true);
+        ClientSteps.onClient(sequence, minecraft -> click(minecraft, "Collect"));
+        sequence.thenWaitUntil(() -> {
+            if (wallet.count(ModItems.COPPER_COIN.get()) != 5000) throw failure("The coins were not collected");
+        });
+        ClientSteps.onClient(sequence, minecraft -> minecraft.player.closeContainer());
         sequence.thenSucceed();
     }
 

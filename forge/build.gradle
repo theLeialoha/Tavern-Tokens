@@ -24,6 +24,8 @@ mixin {
     config "${mod_id}.mixins.json"
 }
 
+if (sourceSets.names.contains('gametest')) obfuscation.createRemappingConfiguration(configurations.gametestImplementation)
+
 dependencies {
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 
@@ -35,6 +37,9 @@ dependencies {
     shadow "de.maxhenkel.configbuilder:configbuilder:${configbuilder_version}"
 
     modImplementation "me.shedaniel.cloth:cloth-config-forge:${cloth_config_version}"
+    modCompileOnly "cc.tweaked:cc-tweaked-${cc_tweaked_minecraft}-forge-api:${cc_tweaked_version}"
+    compileOnly "cc.tweaked:cc-tweaked-${cc_tweaked_minecraft}-core-api:${cc_tweaked_version}"
+    if (sourceSets.names.contains('gametest')) modGametestImplementation "cc.tweaked:cc-tweaked-${cc_tweaked_minecraft}-forge:${cc_tweaked_version}"
 }
 
 processResources {

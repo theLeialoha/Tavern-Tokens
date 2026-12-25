@@ -1,0 +1,27 @@
+{
+    "parent": "minecraft:recipes/root",
+    "criteria": {
+        "has_money_bag": {
+            "trigger": "minecraft:inventory_changed",
+            "conditions": {
+                "items": [
+                    {
+                        "items": [
+                            "taverntokens:money_bag"
+                        ]
+                    }
+                ]
+            }
+        }
+    },
+    "requirements": [
+        [
+            "has_money_bag"
+        ]
+    ],
+    "rewards": {
+        "recipes": [
+            "taverntokens:wallet_kiosk"
+        ]
+    }
+}

@@ -1,6 +1,7 @@
 {
     "replace": false,
     "values": [
-        "taverntokens:coin_press"
+        "taverntokens:coin_press",
+        "taverntokens:wallet_kiosk"
     ]
 }
