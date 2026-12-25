@@ -1,0 +1,91 @@
+package dev.leialoha.mods.taverntokens;
+
+import java.nio.file.Path;
+
+import dev.leialoha.mods.taverntokens.commands.TavernTokenCommands;
+import dev.leialoha.mods.taverntokens.integration.ClothConfigIntegration;
+import dev.leialoha.mods.taverntokens.item.BagItemTooltip;
+import dev.leialoha.mods.taverntokens.item.ClientBagItemTooltip;
+import dev.leialoha.mods.taverntokens.networking.OpenWalletPayload;
+import dev.leialoha.mods.taverntokens.networking.PacketHandler;
+import dev.leialoha.mods.taverntokens.networking.UpdateWalletPayload;
+import dev.leialoha.mods.taverntokens.registry.ModCreativeTabs;
+import dev.leialoha.mods.taverntokens.registry.ModItems;
+import dev.leialoha.mods.taverntokens.registry.ModMenus;
+import dev.leialoha.mods.taverntokens.registry.NeoForgeModKeybinds;
+import dev.leialoha.mods.taverntokens.utils.registry.ModRegistrationProvider;
+import dev.leialoha.mods.taverntokens.utils.registry.ModRegistryEntry;
+
+//? if >=26.4 {
+/*import dev.leialoha.mods.taverntokens.screens.WalletScreen;
+import dev.leialoha.mods.taverntokens.wallet.WalletContainerMenu;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.gui.screens.MenuScreens;
+*///?}
+import net.minecraft.core.registries.Registries;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.fml.loading.FMLPaths;
+import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
+import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
+
+@Mod(TavernTokens.MOD_ID)
+public class NeoForgeTavernTokens extends TavernTokens {
+
+    public NeoForgeTavernTokens(IEventBus eventBus, ModContainer container, Dist dist) {
+        eventBus.addListener(FMLCommonSetupEvent.class, event -> init());
+        eventBus.addListener(NeoForgeTavernTokens::registerContent);
+        eventBus.addListener(NeoForgeTavernTokens::registerPackets);
+        if (dist.isClient()) Client.register(this, eventBus, container);
+    }
+
+    @Override
+    public Path getConfigFolder() {
+        return FMLPaths.CONFIGDIR.get();
+    }
+
+    private static void registerContent(RegisterEvent event) {
+        if (event.getRegistryKey().equals(Registries.ITEM)) register(event, ModItems.bootStrap());
+        else if (event.getRegistryKey().equals(Registries.MENU)) register(event, ModMenus.bootStrap());
+        else if (event.getRegistryKey().equals(Registries.CREATIVE_MODE_TAB)) register(event, ModCreativeTabs.bootStrap());
+    }
+
+    private static <T> void register(RegisterEvent event, ModRegistrationProvider<T> provider) {
+        event.register(provider.getRegisteryKey(), helper -> {
+            for (ModRegistryEntry<T> entry : provider.getEntries()) helper.register(entry.location, entry.value);
+        });
+    }
+
+    private static void registerPackets(RegisterPayloadHandlersEvent event) {
+        event.registrar("1").optional()
+            .playToServer(OpenWalletPayload.TYPE, OpenWalletPayload.CODEC, (payload, context) -> PacketHandler.openWallet(context.player()))
+            .playToClient(UpdateWalletPayload.TYPE, UpdateWalletPayload.CODEC, (payload, context) -> PacketHandler.receiveWalletSlot(context.player(), payload));
+    }
+
+    private static final class Client {
+
+        private static void register(NeoForgeTavernTokens mod, IEventBus eventBus, ModContainer container) {
+            eventBus.addListener(FMLClientSetupEvent.class, event -> event.enqueueWork(mod::initClient));
+            eventBus.addListener(NeoForgeModKeybinds::registerKeybinds);
+            //? if >=26.4 {
+            /*eventBus.addListener(RegisterEvent.class, event -> event.register(ClientRegistries.MENU_SCREEN, id("wallet_screen_handler"),
+                () -> (MenuScreens.ScreenConstructor<WalletContainerMenu, WalletScreen>) WalletScreen::new));
+            *///?}
+            eventBus.addListener(RegisterClientTooltipComponentFactoriesEvent.class,
+                event -> event.register(BagItemTooltip.class, ClientBagItemTooltip::new));
+            NeoForge.EVENT_BUS.addListener(RegisterClientCommandsEvent.class,
+                event -> TavernTokenCommands.register(event.getDispatcher(), event.getBuildContext()));
+            if (ModList.get().isLoaded("cloth_config")) container.registerExtensionPoint(IConfigScreenFactory.class,
+                (IConfigScreenFactory) (modContainer, parent) -> ClothConfigIntegration.createConfigScreen(parent));
+        }
+    }
+}

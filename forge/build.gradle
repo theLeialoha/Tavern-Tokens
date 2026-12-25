@@ -1,35 +1,83 @@
 plugins {
-    id 'net.minecraftforge.gradle' version "${forgegradle_version}"
-    id 'org.spongepowered.mixin' version "${mixingradle_version}"
+    id 'java-library'
+    id 'net.neoforged.moddev.legacyforge'
+    id 'com.gradleup.shadow'
+    id 'de.maxhenkel.cursegradle'
+    id 'com.modrinth.minotaur'
+    id 'dev.leialoha.publish'
+    id 'dev.leialoha.backend'
 }
 
-apply plugin: 'com.github.johnrengelman.shadow'
-apply plugin: 'com.matthewprenger.cursegradle'
-apply plugin: 'com.modrinth.minotaur'
-apply plugin: 'mod-update'
+apply from: rootProject.file('gradle/mod.gradle')
 
-apply from: "https://raw.githubusercontent.com/theLeialoha/mod-gradle-scripts/${mod_gradle_script_version}/mod.gradle"
-
-processResources {
-    filesMatching('**/*.toml') {
-        expand 'mod_id': mod_id,
-                'mod_version': mod_version,
-                'mod_display_name': mod_display_name, 
-                'forge_dependency': forge_dependency,
-                'minecraft_version': minecraft_version,
-                'cloth_config_version': cloth_config_version
-    }
+leialohaBackend {
+    minecraft = minecraft_version
 }
 
-repositories {
-    maven { url = 'https://maven.shedaniel.me/' }
+legacyForge {
+    version = "${stonecutter.current.version}-${forge_version}"
+    accessTransformers.from rootProject.file('forge/src/main/resources/META-INF/accesstransformer.cfg')
+}
+
+apply from: rootProject.file('gradle/moddev.gradle')
+
+mixin {
+    add sourceSets.main, "${mod_id}.refmap.json"
+    config "${mod_id}.mixins.json"
 }
 
 dependencies {
-    implementation fg.deobf("me.shedaniel.cloth:cloth-config-forge:${cloth_config_version}")
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+
+    compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:${mixinextras_version}"))
+    implementation(jarJar("io.github.llamalad7:mixinextras-forge:${mixinextras_version}"))
+
+    implementation "de.maxhenkel.configbuilder:configbuilder:${configbuilder_version}"
+    additionalRuntimeClasspath "de.maxhenkel.configbuilder:configbuilder:${configbuilder_version}"
+    shadow "de.maxhenkel.configbuilder:configbuilder:${configbuilder_version}"
+
+    modImplementation "me.shedaniel.cloth:cloth-config-forge:${cloth_config_version}"
 }
 
-shadowJar.dependsOn('reobfJar')
-reobf {
-    shadowJar {}
+processResources {
+    def properties = [
+            mod_id              : mod_id,
+            mod_version         : mod_version,
+            mod_display_name    : mod_display_name,
+            forge_dependency    : forge_dependency,
+            minecraft_version   : minecraft_version,
+            cloth_config_version: cloth_config_version
+    ]
+    inputs.properties properties
+    exclude 'META-INF/MANIFEST.MF'
+    filesMatching('META-INF/mods.toml') {
+        expand properties
+    }
 }
+
+jar {
+    archiveClassifier = 'dev'
+    manifest.attributes(
+            'Specification-Title': mod_display_name,
+            'Specification-Version': '1',
+            'Implementation-Title': mod_display_name,
+            'Implementation-Version': mod_version,
+            'MixinConfigs': "${mod_id}.mixins.json"
+    )
+}
+
+shadowJar {
+    archiveClassifier = 'shadow-dev'
+    from(jar.archiveFile.map { zipTree(it) }) {
+        exclude 'META-INF/MANIFEST.MF'
+    }
+}
+
+def reobfShadowJar = obfuscation.reobfuscate(tasks.named('shadowJar'), sourceSets.main) {
+    archiveClassifier = ''
+}
+
+assemble.dependsOn reobfShadowJar
+
+ext.upload_task = reobfShadowJar
+apply from: rootProject.file('gradle/publishing.gradle')

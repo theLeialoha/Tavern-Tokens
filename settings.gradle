@@ -2,13 +2,44 @@ pluginManagement {
     repositories {
         gradlePluginPortal()
         maven { url = 'https://maven.fabricmc.net/' }
-        maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
-        maven { url = 'https://maven.minecraftforge.net' }
+        maven { url = 'https://maven.neoforged.net/releases' }
+        maven { url = 'https://maven.kikugie.dev/releases' }
         maven { url = 'https://maven.maxhenkel.de/repository/public' }
-        // maven { url = 'https://maven.neoforged.net/releases' }
         mavenCentral()
     }
+    includeBuild('lapi')
+}
+
+plugins {
+    id 'dev.kikugie.stonecutter' version '0.9.8'
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
 }
 
 rootProject.name = 'taverntokens'
-include('common', 'fabric', 'forge')
+
+def forgeVersions = ['1.20.1']
+def neoforgeVersions = ['1.21.1', '26.1', '26.2', '26.3', '26.4']
+def allVersions = forgeVersions + neoforgeVersions
+
+stonecutter {
+    kotlinController = false
+    centralScript = 'build.gradle'
+
+    create(getRootProject()) {
+        branch('common') { versions(*allVersions) }
+        branch('fabric') { versions(*allVersions) }
+        branch('forge') { versions(*forgeVersions) }
+        branch('neoforge') { versions(*neoforgeVersions) }
+        vcsVersion = '1.20.1'
+    }
+}
+
+if (file('testkit/settings.gradle.kts').exists()) {
+    includeBuild('testkit') {
+        dependencySubstitution {
+            allVersions.each { version ->
+                substitute module("dev.silentsean.mod:testkit-$version") using project(":$version")
+            }
+        }
+    }
+}

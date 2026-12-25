@@ -1,0 +1,61 @@
+def toList = { value -> value.toString().split(',').collect { it.trim() }.findAll { it } }
+def changelogSource = rootProject.file('changelog.md')
+def uploadTask = project.ext.upload_task
+def uploadFile = uploadTask.flatMap { it.archiveFile }
+
+curseforge {
+    apiKey = System.getenv('CURSEFORGE_API_KEY') ?: ''
+    project {
+        id = curseforge_upload_id
+        changelogType = 'markdown'
+        changelog = changelogSource
+        releaseType = upload_release_type
+        toList(upload_game_versions).each { addGameVersion it }
+        addGameVersion mod_loader == 'neoforge' ? 'NeoForge' : mod_loader.capitalize()
+        if (mod_loader == 'fabric') addGameVersion 'Quilt'
+        addGameVersion "Java ${java_version}"
+        mainArtifact(uploadTask.get()) {
+            displayName = "${mod_display_name} ${mod_version}"
+            relations {
+                toList(curseforge_upload_optional_dependencies).each { optionalDependency it }
+                toList(curseforge_upload_required_dependencies).each { requiredDependency it }
+            }
+        }
+    }
+    options {
+        forgeGradleIntegration = false
+    }
+}
+
+modrinth {
+    token = System.getenv('MODRINTH_TOKEN') ?: ''
+    projectId = modrinth_upload_id
+    versionNumber = "${mod_loader}-${mod_version}"
+    versionName = "${mod_display_name} ${mod_version}"
+    versionType = upload_release_type
+    changelog = changelogSource.text
+    gameVersions = toList(upload_game_versions)
+    loaders = mod_loader == 'fabric' ? ['fabric', 'quilt'] : [mod_loader]
+    dependencies {
+        toList(modrinth_upload_optional_dependencies).each { optional.project it }
+        toList(modrinth_upload_required_dependencies).each { required.project it }
+    }
+}
+modrinth.uploadFile = uploadFile
+
+leialohaPublish.jar = uploadTask
+
+modUpdate {
+    serverURL = mod_update_url
+    modID = mod_id
+    gameVersion = minecraft_release
+    modLoader = mod_loader
+    modVersion = mod_version
+    changelogFile = changelogSource
+    releaseType = upload_release_type
+    tags = upload_recommended.toBoolean() ? ['recommended'] : []
+}
+
+['curseforge', 'modrinth'].each { name ->
+    tasks.named(name) { dependsOn uploadTask }
+}

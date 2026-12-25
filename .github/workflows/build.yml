@@ -22,6 +22,17 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+      - name: Find LAPI Version
+        id: lapi
+        run: echo "ref=$(git rev-parse HEAD:lapi)" >> "$GITHUB_OUTPUT"
+      - name: Checkout LAPI
+        uses: actions/checkout@v4
+        with:
+          repository: theLeialoha/lapi
+          ref: ${{ steps.lapi.outputs.ref }}
+          path: lapi
+          ssh-key: ${{ secrets.LAPI_DEPLOY_KEY }}
+          persist-credentials: false
       - name: Validate Gradle Wrapper
         uses: gradle/wrapper-validation-action@v2
       - name: Setup JDK ${{ matrix.java }}
@@ -39,6 +50,6 @@ jobs:
         with:
           name: Artifact
           path: |
-            */build/libs/
-            !*/build/libs/*-dev.jar
-            !common/build/libs/
+            */versions/*/build/libs/
+            !*/versions/*/build/libs/*-dev.jar
+            !common/versions/*/build/libs/

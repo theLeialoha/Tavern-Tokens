@@ -1,0 +1,6 @@
+[submodule "testkit"]
+	path = testkit
+	url = git@github-personal:Lost-Crafters-SMP/mod-testkit.git
+[submodule "lapi"]
+	path = lapi
+	url = https://github.com/theLeialoha/lapi

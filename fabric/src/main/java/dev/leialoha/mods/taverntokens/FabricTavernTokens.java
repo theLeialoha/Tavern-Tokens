@@ -1,0 +1,106 @@
+package dev.leialoha.mods.taverntokens;
+
+import java.nio.file.Path;
+
+import dev.leialoha.mods.taverntokens.commands.TavernTokenCommands;
+//? if >=1.21 {
+/*import dev.leialoha.mods.taverntokens.item.BagItemTooltip;
+import dev.leialoha.mods.taverntokens.item.ClientBagItemTooltip;
+import dev.leialoha.mods.taverntokens.networking.OpenWalletPayload;
+import dev.leialoha.mods.taverntokens.networking.PacketHandler;
+import dev.leialoha.mods.taverntokens.networking.UpdateWalletPayload;
+*///?}
+import dev.leialoha.mods.taverntokens.registry.FabricModKeybinds;
+import dev.leialoha.mods.taverntokens.registry.ModCreativeTabs;
+import dev.leialoha.mods.taverntokens.registry.ModItems;
+import dev.leialoha.mods.taverntokens.registry.ModMenus;
+import dev.leialoha.mods.taverntokens.utils.registry.ModRegistrationProvider;
+import dev.leialoha.mods.taverntokens.utils.registry.ModRegistryEntry;
+
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+//? if >=1.21 {
+/*import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+*///?}
+//? if >=26.1 {
+/*import net.fabricmc.fabric.api.client.rendering.v1.ClientTooltipComponentCallback;
+*///?} elif >=1.21 {
+/*import net.fabricmc.fabric.api.client.rendering.v1.TooltipComponentCallback;
+*///?}
+import net.fabricmc.loader.api.FabricLoader;
+//? if >=26.4 {
+/*import dev.leialoha.mods.taverntokens.screens.WalletScreen;
+import dev.leialoha.mods.taverntokens.wallet.WalletContainerMenu;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.gui.screens.MenuScreens;
+*///?}
+import net.minecraft.core.Registry;
+
+public class FabricTavernTokens extends TavernTokens implements ModInitializer, ClientModInitializer {
+
+    @Override
+    public void onInitialize() {
+        init();
+
+        register(ModItems.bootStrap());
+        register(ModMenus.bootStrap());
+        register(ModCreativeTabs.bootStrap());
+
+        //? if >=1.21 {
+        /*registerPackets();
+        ServerPlayNetworking.registerGlobalReceiver(OpenWalletPayload.TYPE, (payload, context) -> PacketHandler.openWallet(context.player()));
+        *///?}
+    }
+
+    //? if >=26.1 {
+    /*private static void registerPackets() {
+        PayloadTypeRegistry.serverboundPlay().register(OpenWalletPayload.TYPE, OpenWalletPayload.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(UpdateWalletPayload.TYPE, UpdateWalletPayload.CODEC);
+    }
+    *///?} elif >=1.21 {
+    /*private static void registerPackets() {
+        PayloadTypeRegistry.playC2S().register(OpenWalletPayload.TYPE, OpenWalletPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(UpdateWalletPayload.TYPE, UpdateWalletPayload.CODEC);
+    }
+    *///?}
+
+    @Override
+    public void onInitializeClient() {
+        initClient();
+
+        FabricModKeybinds.register();
+
+        //? if >=26.4 {
+        /*Registry.register(BuiltInClientRegistries.MENU_SCREEN, id("wallet_screen_handler"), (MenuScreens.ScreenConstructor<WalletContainerMenu, WalletScreen>) WalletScreen::new);
+        *///?}
+
+        //? if >=26.1 {
+        /*ClientTooltipComponentCallback.EVENT.register(data -> data instanceof BagItemTooltip tooltip ? new ClientBagItemTooltip(tooltip) : null);
+        *///?} elif >=1.21 {
+        /*TooltipComponentCallback.EVENT.register(data -> data instanceof BagItemTooltip tooltip ? new ClientBagItemTooltip(tooltip) : null);
+        *///?}
+        //? if >=1.21 {
+        /*ClientPlayNetworking.registerGlobalReceiver(UpdateWalletPayload.TYPE, (payload, context) -> PacketHandler.receiveWalletSlot(context.player(), payload));
+        *///?}
+
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, buildContext) -> {
+            TavernTokenCommands.register(dispatcher, buildContext);
+        });
+    }
+
+    @Override
+    public Path getConfigFolder() {
+        return FabricLoader.getInstance().getConfigDir();
+    }
+
+    private static <V> void register(ModRegistrationProvider<V> bootStrap) {
+        Registry<V> registery = bootStrap.getRegistery();
+        for (ModRegistryEntry<V> entry : bootStrap.getEntries()) {
+            Registry.register(registery, entry.location, entry.value);
+        }
+    }
+
+}

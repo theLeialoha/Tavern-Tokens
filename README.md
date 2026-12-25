@@ -11,6 +11,38 @@ One of the best things about this mod is that it empowers modders and developers
 ### Quick note for our mod and modpack developers.
 If you wish to create your own currency, make sure to add the tag `taverntokens:valid_currency` to any items you like to be placed in the wallet. Also note that any currency that is placed in the wallet will be stripped of all other NBT tags. This means if you want to create an item with a custom lore or display **YOU MUST** mod that within your item.
 
+### Using the wallet from your mod
+Mods can read, fill and charge a player's wallet with the `Wallet` class. Get the mod from Modrinth's Maven, with the version of the [release](https://modrinth.com/project/tavern-tokens) you want:
+
+```groovy
+repositories {
+    maven { url = 'https://api.modrinth.com/maven' }
+}
+
+dependencies {
+    modImplementation 'maven.modrinth:tavern-tokens:<version>'
+}
+```
+
+```java
+import dev.leialoha.mods.taverntokens.api.Wallet;
+
+Wallet wallet = Wallet.of(serverPlayer);
+if (wallet.withdraw(coin, 100)) {
+    giveReward(serverPlayer);
+}
+```
+
+| Call | What it does |
+|---|---|
+| `accepts(item)` | Whether the wallet can hold this item. |
+| `count(item)` | How many the player has. |
+| `contents()` | Every currency in the wallet, with its amount. |
+| `deposit(item, amount)` | Adds as many as fit, and returns how many that was. |
+| `withdraw(item, amount)` | Takes exactly this many and returns `true`, or takes nothing and returns `false`. |
+
+Use it on the server's main thread, and get a new `Wallet` each time, since players change when they respawn. Items with custom NBT are never counted or taken. Only the `dev.leialoha.mods.taverntokens.api` package is meant for other mods, anything else can change.
+
 <!-- ## Requirements
 
 Tavern Tokens requires the **Fabric API** to work. As for right now, this mod is only made for fabric. This means that **Forge** will _not_ work. -->

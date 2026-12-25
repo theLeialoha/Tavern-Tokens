@@ -10,7 +10,10 @@
     "screen.taverntokens.wallet": "Wallet",
     "key.taverntokens.wallet": "Open Wallet",
     "key.category.taverntokens": "Tavern Tokens",
+    "key.category.taverntokens.main": "Tavern Tokens",
     "itemGroup.taverntokens": "Tavern Tokens",
+
+    "commands.tavern.walletOpened": "Opened your wallet",
 
     "cloth_config.taverntokens.settings": "Tavern Tokens Settings",
 

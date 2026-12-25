@@ -1,0 +1,80 @@
+def branchDir = projectDir.parentFile.parentFile
+def gameVersion = stonecutter.current.version
+
+ext {
+    minecraft_version = gameVersion
+    mod_version = "${rootProject.ext.raw_version}-mc${minecraft_version}"
+}
+
+group = maven_group
+version = mod_version
+
+base {
+    archivesName = "${mod_id}-${mod_loader}"
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(java_version as int)
+}
+
+repositories {
+    maven { url = 'https://maven.shedaniel.me/' }
+    maven { url = 'https://maven.maxhenkel.de/repository/public' }
+}
+
+dependencies {
+    compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = java_version as int
+}
+
+if (branchDir.name != 'common') {
+    def commonNode = project(":common:${stonecutter.current.project}")
+    evaluationDependsOn(commonNode.path)
+
+    tasks.named('compileJava') {
+        dependsOn commonNode.tasks.named('stonecutterGenerate')
+        source(commonNode.sourceSets.main.java)
+    }
+
+    tasks.named('processResources') {
+        dependsOn commonNode.tasks.named('stonecutterGenerate')
+        from(commonNode.sourceSets.main.resources)
+
+        def skippedMixins = []
+        if (stonecutter.eval(gameVersion, '>=1.21')) skippedMixins += ['ServerGamePacketMixin', 'ServerLoginPacketMixin', 'ClientPacketListenerMixin']
+        if (stonecutter.eval(gameVersion, '>=26.1')) skippedMixins += 'ItemPropertiesMixin'
+        else skippedMixins += 'AvatarRenderStateMixin'
+        if (branchDir.name != 'forge') skippedMixins += 'refmap'
+        def java = java_version
+        inputs.property 'skippedMixins', skippedMixins
+        inputs.property 'java', java
+        filesMatching("${mod_id}.mixins.json") {
+            expand java: java
+            filter { line -> skippedMixins.any { line.contains(it) } ? null : line }
+        }
+
+        if (stonecutter.eval(gameVersion, '>=1.21')) {
+            filesMatching('data/*/tags/items/**') {
+                path = path.replace('/tags/items/', '/tags/item/')
+            }
+        }
+        if (stonecutter.eval(gameVersion, '<26.1')) exclude 'assets/*/items/**'
+    }
+
+    ext.shade = { task ->
+        task.duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+        task.configurations = [project.configurations.shadow]
+        task.relocate 'de.maxhenkel.configbuilder', "de.maxhenkel.${mod_id}.configbuilder"
+    }
+    tasks.named('shadowJar') { shade(it) }
+
+    tasks.withType(Jar).configureEach {
+        from(rootProject.file('LICENSE')) {
+            rename { "${it}_${mod_id}" }
+        }
+    }
+}
