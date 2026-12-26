@@ -46,24 +46,10 @@ public class CoinPressRenderer implements BlockEntityRenderer<CoinPressBlockEnti
         return (stack.getCount() + ITEMS_PER_LAYER - 1) / ITEMS_PER_LAYER;
     }
 
-    private static void rotate(PoseStack poseStack, Axis axis, float degrees) {
-        //? if >=26.3 {
-        /*poseStack.rotateDegrees(axis, degrees);
-        *///?} else {
-        poseStack.mulPose(axis.rotationDegrees(degrees));
-        //?}
-    }
-
-    private static void turn(PoseStack poseStack, Direction facing) {
-        poseStack.translate(0.5F, 0, 0.5F);
-        rotate(poseStack, Axis.YP, 180 - facing.toYRot());
-        poseStack.translate(-0.5F, 0, -0.5F);
-    }
-
     private static void layFlat(PoseStack poseStack, float height, float depth, float size, int layer) {
         poseStack.translate(0.5F, height + (layer + 0.5F) * ITEM_THICKNESS * size, depth);
-        rotate(poseStack, Axis.YP, 180 + layer * 20);
-        rotate(poseStack, Axis.XP, 90);
+        Poses.rotate(poseStack, Axis.YP, 180 + layer * 20);
+        Poses.rotate(poseStack, Axis.XP, 90);
         poseStack.scale(size, size, size);
     }
 
@@ -92,7 +78,7 @@ public class CoinPressRenderer implements BlockEntityRenderer<CoinPressBlockEnti
     @Override
     public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
         poseStack.pushPose();
-        turn(poseStack, state.facing);
+        Poses.turn(poseStack, state.facing);
         submit(state.ingots, state.ingotLayers, INGOT_HEIGHT, INGOT_DEPTH, INGOT_SIZE, poseStack, collector, state.lightCoords);
         submit(state.coins, state.coinLayers, COIN_HEIGHT, COIN_DEPTH, COIN_SIZE, poseStack, collector, state.lightCoords);
         poseStack.popPose();
@@ -124,7 +110,7 @@ public class CoinPressRenderer implements BlockEntityRenderer<CoinPressBlockEnti
     @Override
     public void render(CoinPressBlockEntity press, float partialTick, PoseStack poseStack, MultiBufferSource buffers, int light, int overlay) {
         poseStack.pushPose();
-        turn(poseStack, press.getBlockState().getValue(HorizontalDirectionalBlock.FACING));
+        Poses.turn(poseStack, press.getBlockState().getValue(HorizontalDirectionalBlock.FACING));
         render(press, press.ingots(), INGOT_HEIGHT, INGOT_DEPTH, INGOT_SIZE, poseStack, buffers, light, overlay);
         render(press, press.coins(), COIN_HEIGHT, COIN_DEPTH, COIN_SIZE, poseStack, buffers, light, overlay);
         poseStack.popPose();

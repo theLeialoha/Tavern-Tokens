@@ -40,7 +40,11 @@ public final class Currencies {
     }
 
     public static String format(long amount) {
-        return amount < EXACT_LIMIT ? String.format("%,d", amount) : shorten(amount);
+        return amount < EXACT_LIMIT ? exact(amount) : shorten(amount);
+    }
+
+    public static String exact(long amount) {
+        return String.format("%,d", amount);
     }
 
     public static String shorten(long amount) {

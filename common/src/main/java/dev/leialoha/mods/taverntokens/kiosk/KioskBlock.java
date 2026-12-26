@@ -5,12 +5,11 @@ import dev.leialoha.mods.taverntokens.blocks.FacingBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 //? if <1.21
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.MenuProvider;
-import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -49,14 +48,8 @@ public class KioskBlock extends FacingBlock implements EntityBlock {
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
     //?}
         if (level.isClientSide()) return InteractionResult.SUCCESS;
-        player.openMenu(state.getMenuProvider(level, pos));
+        if (player instanceof ServerPlayer user && level.getBlockEntity(pos) instanceof KioskBlockEntity kiosk) kiosk.use(user);
         return InteractionResult.CONSUME;
-    }
-
-    @Override
-    public MenuProvider getMenuProvider(BlockState state, Level level, BlockPos pos) {
-        if (!(level.getBlockEntity(pos) instanceof KioskBlockEntity kiosk)) return null;
-        return new SimpleMenuProvider((windowId, inventory, player) -> new KioskMenu(windowId, inventory, kiosk), kiosk.title());
     }
 
     @Override

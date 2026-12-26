@@ -4,6 +4,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.WeakHashMap;
 import java.util.concurrent.CopyOnWriteArraySet;
 
 import dev.leialoha.mods.taverntokens.api.Wallet;
@@ -29,6 +30,7 @@ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -43,10 +45,12 @@ import net.minecraft.world.level.storage.ValueOutput;
 public class KioskBlockEntity extends BlockEntity {
 
     public static final int PRICE_CHANGE_TICKS = 20;
+    public static final int CLICK_TICKS = 6;
     private static final String DATA = "Kiosk";
 
     private final Map<Item, Long> coins = new LinkedHashMap<>();
     private final Set<SaleListener> listeners = new CopyOnWriteArraySet<>();
+    private final Map<Player, Long> lastUses = new WeakHashMap<>();
     private String owner = "";
     private String ownerName = "";
     private Item priceCoin;
@@ -96,8 +100,10 @@ public class KioskBlockEntity extends BlockEntity {
         if (newCoin == priceCoin && newPrice == price) return;
         priceCoin = newCoin;
         price = newPrice;
-        if (level != null) lockedUntil = level.getGameTime() + PRICE_CHANGE_TICKS;
         setChanged();
+        if (level == null) return;
+        lockedUntil = level.getGameTime() + PRICE_CHANGE_TICKS;
+        level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
     }
 
     public boolean areComputersAllowed() {
@@ -123,6 +129,27 @@ public class KioskBlockEntity extends BlockEntity {
 
     public boolean isPriceNew() {
         return level != null && level.getGameTime() < lockedUntil;
+    }
+
+    public void use(ServerPlayer player) {
+        if (player.isSecondaryUseActive() && isManagedBy(player)) {
+            player.openMenu(new SimpleMenuProvider((windowId, inventory, user) -> new KioskMenu(windowId, inventory, this), title()));
+            return;
+        }
+        Long lastUse = lastUses.put(player, level.getGameTime());
+        if (lastUse == null || level.getGameTime() - lastUse > CLICK_TICKS) Players.notify(player, buy(player));
+    }
+
+    private Component buy(ServerPlayer buyer) {
+        if (price <= 0) return message(isManagedBy(buyer) ? "set_price" : "closed");
+        if (isPriceNew()) return message("price_changed");
+        Component coin = new ItemStack(priceCoin).getHoverName();
+        if (sell(buyer)) return message("paid", Currencies.exact(price), coin);
+        return message("too_expensive", Currencies.exact(price), coin, Currencies.exact(Wallet.of(buyer).count(priceCoin)));
+    }
+
+    private static Component message(String name, Object... values) {
+        return Component.translatable("block.taverntokens.wallet_kiosk." + name, values);
     }
 
     public boolean sell(ServerPlayer buyer) {
@@ -181,17 +208,17 @@ public class KioskBlockEntity extends BlockEntity {
         return bag;
     }
 
-    private CompoundTag writeOwner() {
+    private CompoundTag writeShown() {
         CompoundTag tag = new CompoundTag();
         tag.putString("Owner", owner);
         tag.putString("OwnerName", ownerName);
+        if (priceCoin != null) tag.putString("PriceCoin", Currencies.id(priceCoin));
+        tag.putLong("Price", price);
         return tag;
     }
 
     private CompoundTag write() {
-        CompoundTag tag = writeOwner();
-        if (priceCoin != null) tag.putString("PriceCoin", Currencies.id(priceCoin));
-        tag.putLong("Price", price);
+        CompoundTag tag = writeShown();
         tag.putInt("ComputersAllowed", computersAllowed ? 1 : 0);
         tag.putInt("Pulses", pulses);
         ListTag stored = new ListTag();
@@ -275,7 +302,7 @@ public class KioskBlockEntity extends BlockEntity {
     public CompoundTag getUpdateTag() {
     //?}
         CompoundTag tag = new CompoundTag();
-        tag.put(DATA, writeOwner());
+        tag.put(DATA, writeShown());
         return tag;
     }
 

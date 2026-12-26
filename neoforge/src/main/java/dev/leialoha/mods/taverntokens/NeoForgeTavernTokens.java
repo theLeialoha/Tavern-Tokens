@@ -18,12 +18,14 @@ import dev.leialoha.mods.taverntokens.registry.ModMenus;
 import dev.leialoha.mods.taverntokens.registry.ModRecipes;
 import dev.leialoha.mods.taverntokens.registry.NeoForgeModKeybinds;
 import dev.leialoha.mods.taverntokens.renderer.CoinPressRenderer;
+import dev.leialoha.mods.taverntokens.renderer.KioskRenderer;
 import dev.leialoha.mods.taverntokens.screens.ConfigScreen;
 import dev.leialoha.mods.taverntokens.utils.registry.ModRegistrationProvider;
 import dev.leialoha.mods.taverntokens.utils.registry.ModRegistryEntry;
 
 //? if >=26.4 {
 /*import dev.leialoha.mods.taverntokens.item.BagMenu;
+import dev.leialoha.mods.taverntokens.kiosk.KioskBlockEntity;
 import dev.leialoha.mods.taverntokens.kiosk.KioskMenu;
 import dev.leialoha.mods.taverntokens.press.CoinPressBlockEntity;
 import dev.leialoha.mods.taverntokens.screens.BagScreen;
@@ -104,9 +106,13 @@ public class NeoForgeTavernTokens extends TavernTokens {
                 () -> (MenuScreens.ScreenConstructor<BagMenu, BagScreen>) BagScreen::new));
             eventBus.addListener(RegisterEvent.class, event -> event.register(ClientRegistries.BLOCK_ENTITY_RENDERER, id("coin_press"),
                 () -> (BlockEntityRendererProvider<CoinPressBlockEntity, CoinPressRenderer.State>) CoinPressRenderer::new));
+            eventBus.addListener(RegisterEvent.class, event -> event.register(ClientRegistries.BLOCK_ENTITY_RENDERER, id("wallet_kiosk"),
+                () -> (BlockEntityRendererProvider<KioskBlockEntity, KioskRenderer.State>) KioskRenderer::new));
             *///?} else {
             eventBus.addListener(EntityRenderersEvent.RegisterRenderers.class,
                 event -> event.registerBlockEntityRenderer(ModBlockEntities.COIN_PRESS.get(), CoinPressRenderer::new));
+            eventBus.addListener(EntityRenderersEvent.RegisterRenderers.class,
+                event -> event.registerBlockEntityRenderer(ModBlockEntities.WALLET_KIOSK.get(), KioskRenderer::new));
             //?}
             eventBus.addListener(RegisterClientTooltipComponentFactoriesEvent.class,
                 event -> event.register(BagItemTooltip.class, ClientBagItemTooltip::new));

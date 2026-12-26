@@ -167,7 +167,10 @@ public final class WalletClientGameTests {
     @GameTestCase(template = "testkit/floor_9x6x9", batch = "taverntokens.client.kiosk", timeoutTicks = 1200)
     public static void kioskIsManagedAndUsed(GameTestHelper helper) {
         ServerPlayer player = helper.getLevel().getServer().getPlayerList().getPlayers().get(0);
-        TestCleanup.after(helper, () -> ((PlayerWithBagInventory) player).getWalletInventory().clearContent());
+        TestCleanup.after(helper, () -> {
+            ((PlayerWithBagInventory) player).getWalletInventory().clearContent();
+            player.setShiftKeyDown(false);
+        });
         BlockPos pos = new BlockPos(4, 2, 4);
         helper.setBlock(pos, ModBlocks.WALLET_KIOSK.get());
         KioskBlockEntity kiosk = (KioskBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(pos));
@@ -177,13 +180,9 @@ public final class WalletClientGameTests {
 
         var sequence = helper.startSequence();
         sequence.thenExecute(() -> ClientSteps.lookAt(helper, pos, Direction.NORTH, 2));
-        sequence.thenIdle(20);
-        ClientSteps.screenshot(sequence, "kiosk-block", false);
-        sequence.thenExecute(() -> player.openMenu(helper.getBlockState(pos).getMenuProvider(helper.getLevel(), helper.absolutePos(pos))));
-        sequence.thenWaitUntil(() -> ClientSteps.checkOnClient(minecraft -> {
-            if (!(minecraft.player.containerMenu instanceof KioskMenu menu) || !menu.isManaging()) throw failure("Still waiting for the kiosk");
-        }));
-        sequence.thenIdle(5);
+        sequence.thenWaitUntil(ClientSteps.waitForCrosshair(helper, pos));
+        ClientSteps.screenshot(sequence, "kiosk-closed", false);
+        openKiosk(sequence, player);
         ClientSteps.onClient(sequence, minecraft -> {
             ClientSteps.typeInto(minecraft, box -> true, "12x50");
             click(minecraft, "Set");
@@ -191,23 +190,50 @@ public final class WalletClientGameTests {
         sequence.thenWaitUntil(() -> {
             if (kiosk.price() != 1250) throw failure("The price is still " + kiosk.price());
         });
+        closeKiosk(sequence, player);
         sequence.thenIdle(KioskBlockEntity.PRICE_CHANGE_TICKS + 1);
-        ClientSteps.onClient(sequence, minecraft -> click(minecraft, "Show as Customer"));
-        sequence.thenIdle(5);
-        ClientSteps.screenshot(sequence, "kiosk-shop", true);
-        ClientSteps.onClient(sequence, minecraft -> click(minecraft, "Buy"));
+        ClientSteps.screenshot(sequence, "kiosk-price", false);
+        ClientSteps.onClient(sequence, ClientSteps::useCrosshair);
         sequence.thenWaitUntil(() -> {
             if (wallet.count(ModItems.COPPER_COIN.get()) != 3750) throw failure("Nothing was paid");
         });
-        ClientSteps.onClient(sequence, minecraft -> click(minecraft, "Manage Kiosk"));
         sequence.thenIdle(5);
+        ClientSteps.onClient(sequence, minecraft -> {
+            if (minecraft.player.containerMenu != minecraft.player.inventoryMenu) throw new IllegalStateException("Buying opened a screen");
+        });
+        ClientSteps.screenshot(sequence, "kiosk-paid", true);
+        openKiosk(sequence, player);
         ClientSteps.screenshot(sequence, "kiosk-manage", true);
         ClientSteps.onClient(sequence, minecraft -> click(minecraft, "Collect"));
         sequence.thenWaitUntil(() -> {
             if (wallet.count(ModItems.COPPER_COIN.get()) != 5000) throw failure("The coins were not collected");
         });
-        ClientSteps.onClient(sequence, minecraft -> minecraft.player.closeContainer());
+        closeKiosk(sequence, player);
+        sequence.thenExecute(() -> {
+            helper.setBlock(pos, helper.getBlockState(pos).setValue(HorizontalDirectionalBlock.FACING, Direction.EAST));
+            kiosk.setPrice(ModItems.GOLD_COIN.get(), 25);
+            ClientSteps.lookAt(helper, pos, Direction.EAST, 1);
+        });
+        sequence.thenIdle(20);
+        ClientSteps.screenshot(sequence, "kiosk-turned", false);
+        sequence.thenExecute(() -> kiosk.setPrice(ModItems.NETHERITE_COIN.get(), 1_999_999_999L));
+        sequence.thenIdle(20);
+        ClientSteps.screenshot(sequence, "kiosk-expensive", false);
         sequence.thenSucceed();
+    }
+
+    private static void openKiosk(GameTestSequence sequence, ServerPlayer player) {
+        sequence.thenExecute(() -> player.setShiftKeyDown(true));
+        ClientSteps.onClient(sequence, ClientSteps::useCrosshair);
+        sequence.thenWaitUntil(() -> ClientSteps.checkOnClient(minecraft -> {
+            if (!(minecraft.player.containerMenu instanceof KioskMenu)) throw failure("Still waiting for the kiosk");
+        }));
+        sequence.thenIdle(5);
+    }
+
+    private static void closeKiosk(GameTestSequence sequence, ServerPlayer player) {
+        ClientSteps.onClient(sequence, minecraft -> minecraft.player.closeContainer());
+        sequence.thenExecute(() -> player.setShiftKeyDown(false));
     }
 
     @GameTestCase(template = "testkit/floor_9x6x9", batch = "taverntokens.client.money_bag", timeoutTicks = 1200)

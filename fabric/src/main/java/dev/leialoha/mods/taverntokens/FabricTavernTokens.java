@@ -19,6 +19,7 @@ import dev.leialoha.mods.taverntokens.registry.ModItems;
 import dev.leialoha.mods.taverntokens.registry.ModMenus;
 import dev.leialoha.mods.taverntokens.registry.ModRecipes;
 import dev.leialoha.mods.taverntokens.renderer.CoinPressRenderer;
+import dev.leialoha.mods.taverntokens.renderer.KioskRenderer;
 import dev.leialoha.mods.taverntokens.utils.PlatformHook;
 import dev.leialoha.mods.taverntokens.utils.registry.ModRegistrationProvider;
 import dev.leialoha.mods.taverntokens.utils.registry.ModRegistryEntry;
@@ -39,6 +40,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
 //? if >=26.4 {
 /*import dev.leialoha.mods.taverntokens.item.BagMenu;
+import dev.leialoha.mods.taverntokens.kiosk.KioskBlockEntity;
 import dev.leialoha.mods.taverntokens.kiosk.KioskMenu;
 import dev.leialoha.mods.taverntokens.press.CoinPressBlockEntity;
 import dev.leialoha.mods.taverntokens.screens.BagScreen;
@@ -115,8 +117,10 @@ public class FabricTavernTokens extends TavernTokens implements ModInitializer, 
             Registry.register(BuiltInClientRegistries.MENU_SCREEN, id("wallet_kiosk"), (MenuScreens.ScreenConstructor<KioskMenu, KioskScreen>) KioskScreen::new);
             Registry.register(BuiltInClientRegistries.MENU_SCREEN, id("money_bag"), (MenuScreens.ScreenConstructor<BagMenu, BagScreen>) BagScreen::new);
             Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, id("coin_press"), (BlockEntityRendererProvider<CoinPressBlockEntity, CoinPressRenderer.State>) CoinPressRenderer::new);
+            Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, id("wallet_kiosk"), (BlockEntityRendererProvider<KioskBlockEntity, KioskRenderer.State>) KioskRenderer::new);
             *///?} else {
             BlockEntityRenderers.register(ModBlockEntities.COIN_PRESS.get(), CoinPressRenderer::new);
+            BlockEntityRenderers.register(ModBlockEntities.WALLET_KIOSK.get(), KioskRenderer::new);
             //?}
 
             //? if >=26.1 {

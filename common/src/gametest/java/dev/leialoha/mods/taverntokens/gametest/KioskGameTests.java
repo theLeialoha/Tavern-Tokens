@@ -33,6 +33,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RedstoneLampBlock;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 @GameTests(TavernTokens.MOD_ID)
 public final class KioskGameTests {
@@ -58,10 +60,10 @@ public final class KioskGameTests {
         helper.startSequence()
             .thenIdle(KioskBlockEntity.PRICE_CHANGE_TICKS + 1)
             .thenExecute(() -> {
-                KioskMenu menu = new KioskMenu(1, buyer.getInventory(), kiosk);
-                for (int purchase = 0; purchase < 3; purchase++) menu.clickMenuButton(buyer, KioskMenu.BUY);
-                assertAmount(helper, wallet.count(ModItems.GOLD_COIN.get()), 10);
-                assertAmount(helper, kiosk.coins().get(ModItems.GOLD_COIN.get()), 50);
+                for (int repeat = 0; repeat < 3; repeat++) click(helper, buyer);
+                assertAmount(helper, wallet.count(ModItems.GOLD_COIN.get()), 35);
+                assertAmount(helper, kiosk.coins().get(ModItems.GOLD_COIN.get()), 25);
+                helper.assertTrue(buyer.containerMenu == buyer.inventoryMenu, "Buying should not open a screen");
             })
             .thenWaitUntil(() -> assertPowered(helper, true))
             .thenExecute(() -> {
@@ -70,8 +72,16 @@ public final class KioskGameTests {
                 assertLit(helper, KIOSK.above(), false);
             })
             .thenWaitUntil(() -> assertPowered(helper, false))
+            .thenExecute(() -> {
+                click(helper, buyer);
+                assertAmount(helper, wallet.count(ModItems.GOLD_COIN.get()), 10);
+            })
             .thenWaitUntil(() -> assertPowered(helper, true))
             .thenWaitUntil(() -> assertPowered(helper, false))
+            .thenExecute(() -> {
+                click(helper, buyer);
+                assertAmount(helper, wallet.count(ModItems.GOLD_COIN.get()), 10);
+            })
             .thenIdle(20)
             .thenExecute(() -> {
                 assertPowered(helper, false);
@@ -86,10 +96,12 @@ public final class KioskGameTests {
         TestPlayer buyer = new TestPlayer(helper);
         KioskBlockEntity kiosk = place(helper, owner);
         Wallet.of(buyer).deposit(ModItems.IRON_COIN.get(), 100);
-        KioskMenu menu = new KioskMenu(1, buyer.getInventory(), kiosk);
-        menu.clickMenuButton(buyer, KioskMenu.BUY);
+        click(helper, buyer);
         kiosk.setPrice(ModItems.IRON_COIN.get(), 100);
-        menu.clickMenuButton(buyer, KioskMenu.BUY);
+        TestPlayer other = new TestPlayer(helper);
+        Wallet.of(other).deposit(ModItems.IRON_COIN.get(), 100);
+        click(helper, other);
+        assertAmount(helper, Wallet.of(other).count(ModItems.IRON_COIN.get()), 100);
         assertAmount(helper, Wallet.of(buyer).count(ModItems.IRON_COIN.get()), 100);
         helper.assertTrue(kiosk.coins().isEmpty(), "Nothing was sold");
         helper.succeed();
@@ -102,7 +114,14 @@ public final class KioskGameTests {
         KioskBlockEntity kiosk = place(helper, owner);
         KioskMenu ownerMenu = new KioskMenu(1, owner.getInventory(), kiosk);
         KioskMenu buyerMenu = new KioskMenu(1, buyer.getInventory(), kiosk);
-        helper.assertTrue(ownerMenu.isManaging() && !buyerMenu.canManage(), "Only the owner should see the settings");
+        click(helper, owner);
+        helper.assertTrue(owner.containerMenu == owner.inventoryMenu, "The owner should have to sneak");
+        owner.setShiftKeyDown(true);
+        buyer.setShiftKeyDown(true);
+        click(helper, owner);
+        click(helper, buyer);
+        helper.assertTrue(owner.containerMenu instanceof KioskMenu, "The owner cannot open the settings");
+        helper.assertTrue(buyer.containerMenu == buyer.inventoryMenu, "Only the owner should open the settings");
 
         Item first = ownerMenu.getSlot(KioskMenu.COIN_SLOT).getItem().getItem();
         type(ownerMenu, owner, "1250", CoinMenu.NEXT_COIN);
@@ -123,7 +142,7 @@ public final class KioskGameTests {
         helper.startSequence()
             .thenIdle(KioskBlockEntity.PRICE_CHANGE_TICKS + 1)
             .thenExecute(() -> {
-                buyerMenu.clickMenuButton(buyer, KioskMenu.BUY);
+                click(helper, buyer);
                 buyerMenu.clickMenuButton(buyer, KioskMenu.COLLECT);
                 assertAmount(helper, Wallet.of(buyer).count(coin), 0);
                 ownerMenu.broadcastChanges();
@@ -253,6 +272,16 @@ public final class KioskGameTests {
         menu.clickMenuButton(player, CoinMenu.CLEAR_AMOUNT);
         amount.chars().forEach(digit -> menu.clickMenuButton(player, digit - '0'));
         menu.clickMenuButton(player, action);
+    }
+
+    private static void click(GameTestHelper helper, TestPlayer player) {
+        BlockPos pos = helper.absolutePos(KIOSK);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.NORTH, pos, false);
+        //? if >=1.21 {
+        /*helper.getLevel().getBlockState(pos).useWithoutItem(helper.getLevel(), player, hit);
+        *///?} else {
+        helper.getLevel().getBlockState(pos).use(helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);
+        //?}
     }
 
     private static void use(TestPlayer player) {

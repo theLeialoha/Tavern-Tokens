@@ -15,11 +15,7 @@
         "client.MinecraftMixin",
         "client.graphics.GuiGraphicsMixin",
         "client.graphics.InventoryScreenMixin",
-        "client.graphics.ItemPropertiesMixin",
-        "client.models.AvatarRenderStateMixin",
-        "client.models.ModelLayersMixin",
-        "client.models.LayerDefinitionsMixin",
-        "client.models.PlayerRendererMixin"
+        "client.graphics.ItemPropertiesMixin"
     ],
     "injectors": {
         "defaultRequire": 1
