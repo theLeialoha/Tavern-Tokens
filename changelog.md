@@ -6,7 +6,7 @@
 
 ### Changes
 
-- Added the coin press. Put in an ingot, grab the arm and pull it down to press 4 coins
+- Added the coin press. Put an ingot on its plate, hold Right Click on the arm and look down to press 4 coins
 - Added pressing recipes for copper, iron, gold and netherite coins, which data packs can change
 - Added a config option that limits the coin press to admins
 - Added the wallet kiosk. Set a price, let players pay from their wallet and collect the coins later. Every purchase sends a redstone pulse out of the bottom

@@ -18,6 +18,7 @@ import dev.leialoha.mods.taverntokens.registry.ModCreativeTabs;
 import dev.leialoha.mods.taverntokens.registry.ModItems;
 import dev.leialoha.mods.taverntokens.registry.ModMenus;
 import dev.leialoha.mods.taverntokens.registry.ModRecipes;
+import dev.leialoha.mods.taverntokens.renderer.CoinPressRenderer;
 import dev.leialoha.mods.taverntokens.utils.PlatformHook;
 import dev.leialoha.mods.taverntokens.utils.registry.ModRegistrationProvider;
 import dev.leialoha.mods.taverntokens.utils.registry.ModRegistryEntry;
@@ -39,15 +40,17 @@ import net.fabricmc.loader.api.FabricLoader;
 //? if >=26.4 {
 /*import dev.leialoha.mods.taverntokens.item.BagMenu;
 import dev.leialoha.mods.taverntokens.kiosk.KioskMenu;
-import dev.leialoha.mods.taverntokens.press.CoinPressMenu;
+import dev.leialoha.mods.taverntokens.press.CoinPressBlockEntity;
 import dev.leialoha.mods.taverntokens.screens.BagScreen;
-import dev.leialoha.mods.taverntokens.screens.CoinPressScreen;
 import dev.leialoha.mods.taverntokens.screens.KioskScreen;
 import dev.leialoha.mods.taverntokens.screens.WalletScreen;
 import dev.leialoha.mods.taverntokens.wallet.WalletContainerMenu;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
-*///?}
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+*///?} else {
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+//?}
 import net.minecraft.core.Registry;
 
 public class FabricTavernTokens extends TavernTokens implements ModInitializer, ClientModInitializer {
@@ -109,10 +112,12 @@ public class FabricTavernTokens extends TavernTokens implements ModInitializer, 
 
             //? if >=26.4 {
             /*Registry.register(BuiltInClientRegistries.MENU_SCREEN, id("wallet_screen_handler"), (MenuScreens.ScreenConstructor<WalletContainerMenu, WalletScreen>) WalletScreen::new);
-            Registry.register(BuiltInClientRegistries.MENU_SCREEN, id("coin_press"), (MenuScreens.ScreenConstructor<CoinPressMenu, CoinPressScreen>) CoinPressScreen::new);
             Registry.register(BuiltInClientRegistries.MENU_SCREEN, id("wallet_kiosk"), (MenuScreens.ScreenConstructor<KioskMenu, KioskScreen>) KioskScreen::new);
             Registry.register(BuiltInClientRegistries.MENU_SCREEN, id("money_bag"), (MenuScreens.ScreenConstructor<BagMenu, BagScreen>) BagScreen::new);
-            *///?}
+            Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, id("coin_press"), (BlockEntityRendererProvider<CoinPressBlockEntity, CoinPressRenderer.State>) CoinPressRenderer::new);
+            *///?} else {
+            BlockEntityRenderers.register(ModBlockEntities.COIN_PRESS.get(), CoinPressRenderer::new);
+            //?}
 
             //? if >=26.1 {
             /*ClientTooltipComponentCallback.EVENT.register(data -> data instanceof BagItemTooltip tooltip ? new ClientBagItemTooltip(tooltip) : null);

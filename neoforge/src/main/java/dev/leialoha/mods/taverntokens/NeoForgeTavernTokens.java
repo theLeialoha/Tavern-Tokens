@@ -17,6 +17,7 @@ import dev.leialoha.mods.taverntokens.registry.ModItems;
 import dev.leialoha.mods.taverntokens.registry.ModMenus;
 import dev.leialoha.mods.taverntokens.registry.ModRecipes;
 import dev.leialoha.mods.taverntokens.registry.NeoForgeModKeybinds;
+import dev.leialoha.mods.taverntokens.renderer.CoinPressRenderer;
 import dev.leialoha.mods.taverntokens.screens.ConfigScreen;
 import dev.leialoha.mods.taverntokens.utils.registry.ModRegistrationProvider;
 import dev.leialoha.mods.taverntokens.utils.registry.ModRegistryEntry;
@@ -24,14 +25,14 @@ import dev.leialoha.mods.taverntokens.utils.registry.ModRegistryEntry;
 //? if >=26.4 {
 /*import dev.leialoha.mods.taverntokens.item.BagMenu;
 import dev.leialoha.mods.taverntokens.kiosk.KioskMenu;
-import dev.leialoha.mods.taverntokens.press.CoinPressMenu;
+import dev.leialoha.mods.taverntokens.press.CoinPressBlockEntity;
 import dev.leialoha.mods.taverntokens.screens.BagScreen;
-import dev.leialoha.mods.taverntokens.screens.CoinPressScreen;
 import dev.leialoha.mods.taverntokens.screens.KioskScreen;
 import dev.leialoha.mods.taverntokens.screens.WalletScreen;
 import dev.leialoha.mods.taverntokens.wallet.WalletContainerMenu;
 import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 *///?}
 import net.minecraft.core.registries.Registries;
 import net.neoforged.api.distmarker.Dist;
@@ -42,6 +43,8 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.loading.FMLPaths;
+//? if <26.4
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
@@ -95,13 +98,16 @@ public class NeoForgeTavernTokens extends TavernTokens {
             //? if >=26.4 {
             /*eventBus.addListener(RegisterEvent.class, event -> event.register(ClientRegistries.MENU_SCREEN, id("wallet_screen_handler"),
                 () -> (MenuScreens.ScreenConstructor<WalletContainerMenu, WalletScreen>) WalletScreen::new));
-            eventBus.addListener(RegisterEvent.class, event -> event.register(ClientRegistries.MENU_SCREEN, id("coin_press"),
-                () -> (MenuScreens.ScreenConstructor<CoinPressMenu, CoinPressScreen>) CoinPressScreen::new));
             eventBus.addListener(RegisterEvent.class, event -> event.register(ClientRegistries.MENU_SCREEN, id("wallet_kiosk"),
                 () -> (MenuScreens.ScreenConstructor<KioskMenu, KioskScreen>) KioskScreen::new));
             eventBus.addListener(RegisterEvent.class, event -> event.register(ClientRegistries.MENU_SCREEN, id("money_bag"),
                 () -> (MenuScreens.ScreenConstructor<BagMenu, BagScreen>) BagScreen::new));
-            *///?}
+            eventBus.addListener(RegisterEvent.class, event -> event.register(ClientRegistries.BLOCK_ENTITY_RENDERER, id("coin_press"),
+                () -> (BlockEntityRendererProvider<CoinPressBlockEntity, CoinPressRenderer.State>) CoinPressRenderer::new));
+            *///?} else {
+            eventBus.addListener(EntityRenderersEvent.RegisterRenderers.class,
+                event -> event.registerBlockEntityRenderer(ModBlockEntities.COIN_PRESS.get(), CoinPressRenderer::new));
+            //?}
             eventBus.addListener(RegisterClientTooltipComponentFactoriesEvent.class,
                 event -> event.register(BagItemTooltip.class, ClientBagItemTooltip::new));
             NeoForge.EVENT_BUS.addListener(RegisterClientCommandsEvent.class,

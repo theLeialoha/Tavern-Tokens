@@ -9,6 +9,7 @@
 
     "block.taverntokens.coin_press": "Coin Press",
     "block.taverntokens.coin_press.admins_only": "Only admins can use the coin press",
+    "block.taverntokens.coin_press.hint": "Put ingots on the plate, then hold Right Click on the arm and look down",
     "block.taverntokens.wallet_kiosk": "Wallet Kiosk",
 
     "tooltip.taverntokens.count": "Total: %s",

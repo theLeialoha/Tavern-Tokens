@@ -1,11 +1,14 @@
 package dev.leialoha.mods.taverntokens.kiosk;
 
-import dev.leialoha.mods.taverntokens.blocks.MenuBlock;
+import dev.leialoha.mods.taverntokens.blocks.FacingBlock;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
+//? if <1.21
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.LivingEntity;
@@ -21,8 +24,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.phys.BlockHitResult;
 
-public class KioskBlock extends MenuBlock implements EntityBlock {
+public class KioskBlock extends FacingBlock implements EntityBlock {
 
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     public static final int PULSE_TICKS = 6;
@@ -36,6 +40,17 @@ public class KioskBlock extends MenuBlock implements EntityBlock {
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new KioskBlockEntity(pos, state);
+    }
+
+    @Override
+    //? if >=1.21 {
+    /*protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+    *///?} else {
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+    //?}
+        if (level.isClientSide()) return InteractionResult.SUCCESS;
+        player.openMenu(state.getMenuProvider(level, pos));
+        return InteractionResult.CONSUME;
     }
 
     @Override

@@ -5,7 +5,7 @@ import java.util.Map;
 
 import dev.leialoha.mods.taverntokens.TavernTokens;
 import dev.leialoha.mods.taverntokens.press.CoinPressBlock;
-import dev.leialoha.mods.taverntokens.press.CoinPressMenu;
+import dev.leialoha.mods.taverntokens.press.CoinPressBlockEntity;
 import dev.leialoha.mods.taverntokens.registry.ModBlocks;
 import dev.leialoha.mods.taverntokens.registry.ModItems;
 
@@ -14,12 +14,22 @@ import dev.silentsean.mod.testkit.GameTests;
 import dev.silentsean.mod.testkit.TestCleanup;
 import dev.silentsean.mod.testkit.TestPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.gametest.framework.GameTestSequence;
+//? if >=26.1
+//import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+//? if >=26.1
+//import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 @GameTests(TavernTokens.MOD_ID)
 public final class CoinPressGameTests {
@@ -29,73 +39,121 @@ public final class CoinPressGameTests {
 
     private CoinPressGameTests() {}
 
-    @GameTestCase(template = TEMPLATE)
+    @GameTestCase(template = TEMPLATE, timeoutTicks = 200)
     public static void everyIngotBecomesItsCoins(GameTestHelper helper) {
         Map<Item, Item> recipes = Map.of(Items.COPPER_INGOT, ModItems.COPPER_COIN.get(), Items.IRON_INGOT, ModItems.IRON_COIN.get(),
             Items.GOLD_INGOT, ModItems.GOLD_COIN.get(), Items.NETHERITE_INGOT, ModItems.NETHERITE_COIN.get());
+        GameTestSequence sequence = helper.startSequence();
         recipes.forEach((ingot, coin) -> {
-            TestPlayer player = new TestPlayer(helper);
-            CoinPressMenu menu = open(helper, player);
-            insert(menu, new ItemStack(ingot, 2));
-            menu.clickMenuButton(player, CoinPressBlock.ARM_DOWN);
-            assertPressed(helper, menu, 1, coin, 4);
+            Hand hand = new Hand(helper, Direction.NORTH);
+            sequence.thenExecute(hand::placePress);
+            sequence.thenExecute(() -> hand.usePlateWith(new ItemStack(ingot, 2)));
+            hand.pull(sequence, CoinPressBlock.ARM_DOWN);
+            sequence.thenExecute(() -> hand.assertPlate(1, coin, 4));
         });
-        helper.succeed();
+        sequence.thenSucceed();
     }
 
-    @GameTestCase(template = TEMPLATE)
-    public static void armHasToComeBackUp(GameTestHelper helper) {
-        TestPlayer player = new TestPlayer(helper);
-        CoinPressMenu menu = open(helper, player);
-        insert(menu, new ItemStack(Items.IRON_INGOT, 3));
-        menu.clickMenuButton(player, CoinPressBlock.ARM_DOWN - 1);
-        helper.assertTrue(menu.getSlot(CoinPressMenu.INPUT_SLOT).getItem().getCount() == 3, "Half a pull must not press");
-        menu.clickMenuButton(player, CoinPressBlock.ARM_DOWN);
-        menu.clickMenuButton(player, 1);
-        menu.clickMenuButton(player, CoinPressBlock.ARM_DOWN);
-        assertPressed(helper, menu, 2, ModItems.IRON_COIN.get(), 4);
-        int arm = helper.getBlockState(PRESS).getValue(CoinPressBlock.ARM);
-        helper.assertTrue(arm == CoinPressBlock.ARM_DOWN, "The arm of the block should be down, not at " + arm);
-        menu.clickMenuButton(player, 0);
-        menu.clickMenuButton(player, CoinPressBlock.ARM_DOWN);
-        assertPressed(helper, menu, 1, ModItems.IRON_COIN.get(), 8);
-        helper.succeed();
-    }
-
-    @GameTestCase(template = TEMPLATE)
-    public static void onlyPressesWhatItCan(GameTestHelper helper) {
-        TestPlayer player = new TestPlayer(helper);
-        CoinPressMenu menu = open(helper, player);
-        helper.assertFalse(menu.isReady(), "An empty press is not ready");
-        insert(menu, new ItemStack(Items.STICK));
-        helper.assertFalse(menu.isReady(), "There are no coins of sticks");
-        menu.clickMenuButton(player, CoinPressBlock.ARM_DOWN);
-        helper.assertTrue(menu.getSlot(CoinPressMenu.INPUT_SLOT).getItem().is(Items.STICK), "The stick should stay");
-
-        menu.getSlot(CoinPressMenu.OUTPUT_SLOT).set(new ItemStack(ModItems.GOLD_COIN.get(), 61));
-        insert(menu, new ItemStack(Items.GOLD_INGOT));
-        helper.assertFalse(menu.isReady(), "The coins would not fit");
-        menu.getSlot(CoinPressMenu.OUTPUT_SLOT).set(new ItemStack(ModItems.GOLD_COIN.get(), 60));
-        helper.assertTrue(menu.isReady(), "The coins would fit");
-        insert(menu, new ItemStack(Items.IRON_INGOT));
-        helper.assertFalse(menu.isReady(), "The other coins are in the way");
-        helper.succeed();
-    }
-
-    @GameTestCase(template = TEMPLATE)
-    public static void shiftClickMovesCoinsAndIngots(GameTestHelper helper) {
-        TestPlayer player = new TestPlayer(helper);
-        CoinPressMenu menu = open(helper, player);
-        insert(menu, new ItemStack(Items.COPPER_INGOT, 5));
-        menu.clickMenuButton(player, CoinPressBlock.ARM_DOWN);
-        menu.quickMoveStack(player, CoinPressMenu.OUTPUT_SLOT);
-        assertHas(helper, player, ModItems.COPPER_COIN.get(), 4);
-        menu.quickMoveStack(player, CoinPressMenu.INPUT_SLOT);
-        assertHas(helper, player, Items.COPPER_INGOT, 4);
-        for (int slot = CoinPressMenu.OUTPUT_SLOT + 1; slot < menu.slots.size(); slot++) {
-            if (menu.getSlot(slot).getItem().is(Items.COPPER_INGOT)) menu.quickMoveStack(player, slot);
+    @GameTestCase(template = TEMPLATE, timeoutTicks = 300)
+    public static void worksInEveryRotation(GameTestHelper helper) {
+        GameTestSequence sequence = helper.startSequence();
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            Hand hand = new Hand(helper, facing);
+            sequence.thenExecute(hand::placePress);
+            sequence.thenExecute(() -> hand.usePlateWith(new ItemStack(Items.GOLD_INGOT)));
+            sequence.thenExecute(() -> {
+                Vec3 otherSide = Vec3.atCenterOf(hand.pos).add(Vec3.atCenterOf(hand.pos)).subtract(hand.handle(0));
+                hand.lookAt(hand.handle(0));
+                hand.use(new Vec3(otherSide.x, hand.handle(0).y, otherSide.z));
+            });
+            sequence.thenIdle(CoinPressBlockEntity.CLICK_TICKS + 1);
+            sequence.thenExecute(() -> hand.assertArm(0));
+            hand.pull(sequence, 2);
+            sequence.thenExecute(() -> hand.assertArm(2));
+            hand.pull(sequence, CoinPressBlock.ARM_DOWN);
+            sequence.thenExecute(() -> hand.assertPlate(0, ModItems.GOLD_COIN.get(), 4));
         }
-        helper.assertTrue(menu.getSlot(CoinPressMenu.INPUT_SLOT).getItem().getCount() == 4, "The ingots should go into the press");
+        sequence.thenSucceed();
+    }
+
+    @GameTestCase(template = TEMPLATE, timeoutTicks = 200)
+    public static void armHasToComeBackUp(GameTestHelper helper) {
+        Hand hand = new Hand(helper, Direction.EAST);
+        GameTestSequence sequence = helper.startSequence();
+        sequence.thenExecute(hand::placePress);
+        sequence.thenExecute(() -> hand.usePlateWith(new ItemStack(Items.IRON_INGOT, 3)));
+        hand.pull(sequence, CoinPressBlock.ARM_DOWN - 1);
+        sequence.thenExecute(() -> hand.assertPlate(3, null, 0));
+        hand.pull(sequence, CoinPressBlock.ARM_DOWN);
+        hand.pull(sequence, 1);
+        hand.pull(sequence, CoinPressBlock.ARM_DOWN);
+        sequence.thenExecute(() -> hand.assertPlate(2, ModItems.IRON_COIN.get(), 4));
+        hand.pull(sequence, 0);
+        hand.pull(sequence, CoinPressBlock.ARM_DOWN);
+        sequence.thenExecute(() -> hand.assertPlate(1, ModItems.IRON_COIN.get(), 8));
+        sequence.thenExecute(() -> hand.assertArm(CoinPressBlock.ARM_DOWN));
+        sequence.thenIdle(CoinPressBlockEntity.HOLD_TICKS + CoinPressBlock.ARM_DOWN + 2);
+        sequence.thenExecute(() -> hand.assertArm(0));
+        sequence.thenSucceed();
+    }
+
+    @GameTestCase(template = TEMPLATE, timeoutTicks = 400)
+    public static void plateTakesOnlyWhatItCan(GameTestHelper helper) {
+        Hand hand = new Hand(helper, Direction.SOUTH);
+        GameTestSequence sequence = helper.startSequence();
+        sequence.thenExecute(hand::placePress);
+        sequence.thenExecute(() -> hand.usePlateWith(new ItemStack(Items.STICK)));
+        sequence.thenExecute(() -> {
+            hand.assertPlate(0, null, 0);
+            helper.assertTrue(hand.player.getMainHandItem().is(Items.STICK), "The stick should stay in the hand");
+        });
+        sequence.thenIdle(CoinPressBlockEntity.CLICK_TICKS + 1);
+        sequence.thenExecute(() -> hand.usePlateWith(new ItemStack(Items.GOLD_INGOT, 40)));
+        sequence.thenExecute(() -> hand.usePlateWith(ItemStack.EMPTY));
+        sequence.thenExecute(() -> hand.assertPlate(40, null, 0));
+        sequence.thenIdle(CoinPressBlockEntity.CLICK_TICKS + 1);
+        sequence.thenExecute(() -> hand.usePlateWith(new ItemStack(Items.GOLD_INGOT, 40)));
+        sequence.thenExecute(() -> {
+            hand.assertPlate(64, null, 0);
+            helper.assertTrue(hand.player.getMainHandItem().getCount() == 16, "What does not fit should stay in the hand");
+        });
+        for (int pull = 0; pull < 17; pull++) {
+            hand.pull(sequence, CoinPressBlock.ARM_DOWN);
+            hand.pull(sequence, 0);
+        }
+        sequence.thenExecute(() -> hand.assertPlate(48, ModItems.GOLD_COIN.get(), 64));
+        sequence.thenIdle(CoinPressBlockEntity.HOLD_TICKS + 1);
+        sequence.thenExecute(() -> hand.usePlateWith(ItemStack.EMPTY));
+        sequence.thenExecute(() -> hand.assertPlate(48, null, 0));
+        sequence.thenIdle(CoinPressBlockEntity.CLICK_TICKS + 1);
+        sequence.thenExecute(() -> hand.use(Vec3.atCenterOf(hand.pos)));
+        sequence.thenExecute(() -> {
+            hand.assertPlate(0, null, 0);
+            helper.assertTrue(hand.player.getInventory().countItem(ModItems.GOLD_COIN.get()) == 64, "The coins should be in the inventory");
+            helper.assertTrue(hand.player.getInventory().countItem(Items.GOLD_INGOT) == 48, "The ingots should be in the inventory");
+        });
+        sequence.thenSucceed();
+    }
+
+    @GameTestCase(template = TEMPLATE)
+    public static void dropsAndSavesWhatIsOnThePlate(GameTestHelper helper) {
+        Hand hand = new Hand(helper, Direction.WEST);
+        hand.placePress();
+        hand.usePlateWith(new ItemStack(Items.IRON_INGOT, 5));
+        CoinPressBlockEntity copy = new CoinPressBlockEntity(hand.pos, helper.getBlockState(PRESS));
+        copy.setLevel(helper.getLevel());
+        //? if >=26.1 {
+        /*var registries = helper.getLevel().registryAccess();
+        copy.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, registries, hand.press().saveWithoutMetadata(registries)));
+        *///?} elif >=1.21 {
+        /*var registries = helper.getLevel().registryAccess();
+        copy.loadWithComponents(hand.press().saveWithoutMetadata(registries), registries);
+        *///?} else {
+        copy.load(hand.press().saveWithoutMetadata());
+        //?}
+        helper.assertTrue(copy.ingots().is(Items.IRON_INGOT) && copy.ingots().getCount() == 5 && copy.coins().isEmpty(), "Saved as " + copy.ingots() + " and " + copy.coins());
+        helper.setBlock(PRESS, Blocks.AIR);
+        helper.assertItemEntityCountIs(Items.IRON_INGOT, PRESS, 2, 5);
         helper.succeed();
     }
 
@@ -121,34 +179,88 @@ public final class CoinPressGameTests {
     @GameTestCase(template = TEMPLATE, batch = "taverntokens.admins_only")
     public static void canBeLimitedToAdmins(GameTestHelper helper) {
         TestCleanup.after(helper, () -> TavernTokens.CONFIG.coinPressAdminsOnly.set(false));
-        TestPlayer player = new TestPlayer(helper);
-        CoinPressMenu menu = open(helper, player);
-        BlockPos pos = helper.absolutePos(PRESS);
-        player.setPos(pos.getX(), pos.getY(), pos.getZ());
-        helper.assertTrue(CoinPressBlock.isAllowed(player) && menu.stillValid(player), "Everyone can use the press by default");
+        Hand hand = new Hand(helper, Direction.NORTH);
+        hand.placePress();
+        helper.assertTrue(CoinPressBlock.isAllowed(hand.player), "Everyone can use the press by default");
         TavernTokens.CONFIG.coinPressAdminsOnly.set(true);
-        helper.assertFalse(CoinPressBlock.isAllowed(player) || menu.stillValid(player), "The press should be for admins only");
+        hand.usePlateWith(new ItemStack(Items.IRON_INGOT));
+        hand.assertPlate(0, null, 0);
+        TavernTokens.CONFIG.coinPressAdminsOnly.set(false);
+        hand.usePlateWith(new ItemStack(Items.IRON_INGOT));
+        hand.assertPlate(1, null, 0);
         helper.succeed();
     }
 
-    private static CoinPressMenu open(GameTestHelper helper, TestPlayer player) {
-        helper.setBlock(PRESS, ModBlocks.COIN_PRESS.get());
-        return new CoinPressMenu(1, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(PRESS)));
-    }
+    private static final class Hand {
+        private final GameTestHelper helper;
+        private final Direction facing;
+        private final BlockPos pos;
+        private final TestPlayer player;
 
-    private static void insert(CoinPressMenu menu, ItemStack stack) {
-        menu.getSlot(CoinPressMenu.INPUT_SLOT).set(stack);
-    }
+        private Hand(GameTestHelper helper, Direction facing) {
+            this.helper = helper;
+            this.facing = facing;
+            pos = helper.absolutePos(PRESS);
+            player = new TestPlayer(helper);
+        }
 
-    private static void assertPressed(GameTestHelper helper, CoinPressMenu menu, int ingots, Item coin, int coins) {
-        ItemStack input = menu.getSlot(CoinPressMenu.INPUT_SLOT).getItem();
-        ItemStack output = menu.getSlot(CoinPressMenu.OUTPUT_SLOT).getItem();
-        helper.assertTrue(input.getCount() == ingots && output.is(coin) && output.getCount() == coins,
-            "Expected " + ingots + " ingots and " + coins + " of " + coin + " but found " + input + " and " + output);
-    }
+        private void placePress() {
+            helper.setBlock(PRESS, Blocks.AIR);
+            helper.setBlock(PRESS, ModBlocks.COIN_PRESS.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, facing));
+            Vec3 front = Vec3.atBottomCenterOf(pos).relative(facing, 2);
+            player.setPos(front.x, front.y, front.z);
+        }
 
-    private static void assertHas(GameTestHelper helper, TestPlayer player, Item item, int expected) {
-        int actual = player.getInventory().countItem(item);
-        helper.assertTrue(actual == expected, "Expected " + expected + " of " + item + " but found " + actual);
+        private CoinPressBlockEntity press() {
+            return (CoinPressBlockEntity) helper.getLevel().getBlockEntity(pos);
+        }
+
+        private Vec3 handle(int arm) {
+            return CoinPressBlock.handle(pos, facing, arm);
+        }
+
+        private void lookAt(Vec3 point) {
+            Vec3 look = point.subtract(player.getEyePosition());
+            player.setYRot((float) Math.toDegrees(Math.atan2(-look.x, look.z)));
+            player.setXRot((float) -Math.toDegrees(Math.atan2(look.y, look.horizontalDistance())));
+        }
+
+        private void use(Vec3 point) {
+            BlockHitResult hit = new BlockHitResult(point, facing, pos, false);
+            //? if >=1.21 {
+            /*helper.getLevel().getBlockState(pos).useWithoutItem(helper.getLevel(), player, hit);
+            *///?} else {
+            helper.getLevel().getBlockState(pos).use(helper.getLevel(), player, InteractionHand.MAIN_HAND, hit);
+            //?}
+        }
+
+        private void usePlateWith(ItemStack stack) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+            Vec3 plate = Vec3.atCenterOf(pos);
+            lookAt(plate);
+            use(plate);
+        }
+
+        private void pull(GameTestSequence sequence, int arm) {
+            sequence.thenExecute(() -> {
+                int now = helper.getBlockState(PRESS).getValue(CoinPressBlock.ARM);
+                lookAt(handle(now));
+                use(handle(now));
+                lookAt(handle(arm));
+            });
+            sequence.thenIdle(CoinPressBlock.ARM_DOWN + 1);
+        }
+
+        private void assertArm(int expected) {
+            int arm = helper.getBlockState(PRESS).getValue(CoinPressBlock.ARM);
+            helper.assertTrue(arm == expected, "Facing " + facing + ", the arm should be at " + expected + " and not at " + arm);
+        }
+
+        private void assertPlate(int ingots, Item coin, int coins) {
+            ItemStack input = press().ingots();
+            ItemStack output = press().coins();
+            helper.assertTrue(input.getCount() == ingots && output.getCount() == coins && (coin == null || output.is(coin)),
+                "Facing " + facing + ", expected " + ingots + " ingots and " + coins + " of " + coin + " but found " + input + " and " + output);
+        }
     }
 }

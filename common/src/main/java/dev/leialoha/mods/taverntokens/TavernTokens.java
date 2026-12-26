@@ -8,11 +8,9 @@ import org.slf4j.LoggerFactory;
 import dev.leialoha.mods.taverntokens.config.TavernTokensConfig;
 import dev.leialoha.mods.taverntokens.item.BagMenu;
 import dev.leialoha.mods.taverntokens.kiosk.KioskMenu;
-import dev.leialoha.mods.taverntokens.press.CoinPressMenu;
 import dev.leialoha.mods.taverntokens.registry.ModMenus;
 import dev.leialoha.mods.taverntokens.registry.ModTags;
 import dev.leialoha.mods.taverntokens.screens.BagScreen;
-import dev.leialoha.mods.taverntokens.screens.CoinPressScreen;
 import dev.leialoha.mods.taverntokens.screens.KioskScreen;
 import dev.leialoha.mods.taverntokens.screens.WalletScreen;
 import dev.leialoha.mods.taverntokens.utils.ModLoader;
@@ -49,7 +47,6 @@ public abstract class TavernTokens {
 
         //? if <26.4 {
         MenuScreens.<WalletContainerMenu, WalletScreen>register(ModMenus.WALLET_SCREEN_HANDLER.get(), (gui, inventory, title) -> new WalletScreen(gui, inventory, title));
-        MenuScreens.<CoinPressMenu, CoinPressScreen>register(ModMenus.COIN_PRESS.get(), CoinPressScreen::new);
         MenuScreens.<KioskMenu, KioskScreen>register(ModMenus.WALLET_KIOSK.get(), KioskScreen::new);
         MenuScreens.<BagMenu, BagScreen>register(ModMenus.MONEY_BAG.get(), BagScreen::new);
         //?}

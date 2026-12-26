@@ -4,6 +4,7 @@ import java.util.Set;
 
 import dev.leialoha.mods.taverntokens.TavernTokens;
 import dev.leialoha.mods.taverntokens.kiosk.KioskBlockEntity;
+import dev.leialoha.mods.taverntokens.press.CoinPressBlockEntity;
 import dev.leialoha.mods.taverntokens.utils.registry.ModRegistrationProvider;
 import dev.leialoha.mods.taverntokens.utils.registry.ModRegistryObject;
 
@@ -13,6 +14,13 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 public final class ModBlockEntities {
 
     public static final ModRegistrationProvider<BlockEntityType<?>> BLOCK_ENTITIES = ModRegistrationProvider.of(BuiltInRegistries.BLOCK_ENTITY_TYPE, TavernTokens.MOD_ID);
+
+    public static final ModRegistryObject<BlockEntityType<CoinPressBlockEntity>> COIN_PRESS = BLOCK_ENTITIES.register("coin_press",
+        //? if >=26.1 {
+        /*new BlockEntityType<>(CoinPressBlockEntity::new, Set.of(ModBlocks.COIN_PRESS.get())));
+        *///?} else {
+        new BlockEntityType<>(CoinPressBlockEntity::new, Set.of(ModBlocks.COIN_PRESS.get()), null));
+        //?}
 
     public static final ModRegistryObject<BlockEntityType<KioskBlockEntity>> WALLET_KIOSK = BLOCK_ENTITIES.register("wallet_kiosk",
         //? if >=26.1 {
