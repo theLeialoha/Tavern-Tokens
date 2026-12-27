@@ -28,22 +28,28 @@ public abstract class CoinScreen<T extends CoinMenu> extends AbstractContainerSc
     protected static final int WHITE = 0xFFFFFFFF;
     protected static final int GOLD = 0xFFF6CD5C;
     private static final ResourceLocation TEXTURE = TavernTokens.id("textures/gui/coin_panel.png");
-    private static final int WIDTH = 176;
+    protected static final int WIDTH = 176;
     private static final int TEXTURE_HEIGHT = 166;
     private static final int BOTTOM_EDGE = 8;
 
+    private final int sideWidth;
     protected EditBox amount;
     protected Button previous;
     protected Button next;
 
     protected CoinScreen(T menu, Inventory inventory, Component title, int height) {
+        this(menu, inventory, title, height, 0);
+    }
+
+    protected CoinScreen(T menu, Inventory inventory, Component title, int height, int sideWidth) {
         //? if >=26.1 {
-        /*super(menu, inventory, title, WIDTH, height);
+        /*super(menu, inventory, title, sideWidth + WIDTH, height);
         *///?} else {
         super(menu, inventory, title);
-        imageWidth = WIDTH;
+        imageWidth = sideWidth + WIDTH;
         imageHeight = height;
         //?}
+        this.sideWidth = sideWidth;
     }
 
     protected abstract void updateWidgets();
@@ -146,10 +152,18 @@ public abstract class CoinScreen<T extends CoinMenu> extends AbstractContainerSc
     //?}
 
     private void drawPanel(GuiGraphics graphics) {
-        GuiTextures.draw(graphics, TEXTURE, leftPos, topPos, 0, 0, WIDTH, imageHeight - BOTTOM_EDGE, 256, 256);
-        GuiTextures.draw(graphics, TEXTURE, leftPos, topPos + imageHeight - BOTTOM_EDGE, 0, TEXTURE_HEIGHT - BOTTOM_EDGE, WIDTH, BOTTOM_EDGE, 256, 256);
-        drawCentered(graphics, title, WIDTH / 2, 8, WHITE);
+        if (sideWidth > 0) {
+            drawPart(graphics, leftPos, 0, sideWidth / 2);
+            drawPart(graphics, leftPos + sideWidth / 2, WIDTH - (sideWidth - sideWidth / 2), sideWidth - sideWidth / 2);
+        }
+        drawPart(graphics, leftPos + sideWidth, 0, WIDTH);
+        drawCentered(graphics, title, sideWidth + WIDTH / 2, 8, WHITE);
         drawContents(graphics);
+    }
+
+    private void drawPart(GuiGraphics graphics, int x, int textureX, int partWidth) {
+        GuiTextures.draw(graphics, TEXTURE, x, topPos, textureX, 0, partWidth, imageHeight - BOTTOM_EDGE, 256, 256);
+        GuiTextures.draw(graphics, TEXTURE, x, topPos + imageHeight - BOTTOM_EDGE, textureX, TEXTURE_HEIGHT - BOTTOM_EDGE, partWidth, BOTTOM_EDGE, 256, 256);
     }
 
     //? if >=26.4 {

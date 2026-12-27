@@ -17,6 +17,7 @@ import dev.leialoha.mods.taverntokens.registry.ModBlocks;
 import dev.leialoha.mods.taverntokens.registry.ModItems;
 import dev.leialoha.mods.taverntokens.screens.ConfigScreen;
 import dev.leialoha.mods.taverntokens.screens.WalletButton;
+import dev.leialoha.mods.taverntokens.wallet.ExchangeMenu;
 import dev.leialoha.mods.taverntokens.wallet.WalletContainerMenu;
 import dev.leialoha.mods.taverntokens.wallet.WalletItemStack;
 
@@ -280,6 +281,7 @@ public final class WalletClientGameTests {
         TestCleanup.after(helper, () -> {
             config.allowRollover.set(config.allowRollover.getDefault()).save();
             config.maxHeldAmount.set(config.maxHeldAmount.getDefault()).save();
+            config.conversionReduction.set(config.conversionReduction.getDefault()).save();
         });
         boolean rollover = config.allowRollover.get();
         setOpenToLan(true);
@@ -296,11 +298,143 @@ public final class WalletClientGameTests {
         ClientSteps.screenshot(sequence, "config-invalid", true);
         ClientSteps.onClient(sequence, minecraft -> {
             ClientSteps.typeInto(minecraft, box -> box.getValue().equals("lots"), "500");
+            ClientSteps.typeInto(minecraft, box -> box.getValue().equals("0.0"), "12.5");
             ClientSteps.clickWidget(minecraft, widget -> widget == doneButton(minecraft));
             helper.assertTrue(config.allowRollover.get() != rollover, "The toggle was not saved");
             helper.assertTrue(config.maxHeldAmount.get() == 500, "The amount was not saved");
+            helper.assertTrue(config.conversionReduction.get() == 12.5f, "The reduction was not saved");
         });
         sequence.thenSucceed();
+    }
+
+    @GameTestCase(template = "testkit/floor_9x6x9", batch = "taverntokens.client.exchange", timeoutTicks = 1200)
+    public static void coinsAreExchangedInTheWallet(GameTestHelper helper) {
+        ServerPlayer player = helper.getLevel().getServer().getPlayerList().getPlayers().get(0);
+        TavernTokensConfig config = TavernTokens.CONFIG;
+        TestCleanup.after(helper, () -> {
+            ((PlayerWithBagInventory) player).getWalletInventory().clearContent();
+            config.coinConversions.set("").save();
+            config.conversionReduction.set(0f).save();
+            setOpenToLan(false);
+        });
+        setOpenToLan(true);
+        Wallet wallet = Wallet.of(player);
+        wallet.deposit(ModItems.COPPER_COIN.get(), 1000);
+
+        var sequence = helper.startSequence();
+        ClientSteps.onClient(sequence, minecraft -> PacketHandler.requestWallet());
+        waitForWallet(sequence);
+        sequence.thenIdle(5);
+        ClientSteps.onClient(sequence, minecraft -> {
+            helper.assertFalse(((WalletContainerMenu) minecraft.player.containerMenu).canExchange(), "There is nothing to exchange yet");
+            minecraft.player.closeContainer();
+            minecraft.setScreen(new ConfigScreen(null));
+            click(minecraft, "Edit (0)");
+        });
+        ClientSteps.onClient(sequence, minecraft -> click(minecraft, "Add"));
+        ClientSteps.onClient(sequence, minecraft -> {
+            helper.assertFalse(doneButton(minecraft).active, "An empty conversion cannot be saved");
+            typeCoin(minecraft, "copper_coin");
+            typeCoin(minecraft, "iron_coin");
+            ClientSteps.typeInto(minecraft, box -> box.getMessage().getString().equals("Count"), "9");
+            click(minecraft, "Add");
+        });
+        ClientSteps.screenshot(sequence, "conversions-invalid", true);
+        ClientSteps.onClient(sequence, minecraft -> {
+            typeCoin(minecraft, "iron_coin");
+            typeCoin(minecraft, "gold_coin");
+        });
+        ClientSteps.screenshot(sequence, "conversions", true);
+        ClientSteps.onClient(sequence, minecraft -> ClientSteps.clickWidget(minecraft, widget -> widget == doneButton(minecraft)));
+        ClientSteps.screenshot(sequence, "config-conversions", true);
+        ClientSteps.onClient(sequence, minecraft -> {
+            ClientSteps.clickWidget(minecraft, widget -> widget == doneButton(minecraft));
+            String saved = config.coinConversions.get();
+            helper.assertTrue(saved.equals("9 copper_coin <-> 1 iron_coin, 1 iron_coin <-> 1 gold_coin"), "The conversions were saved as " + saved);
+            PacketHandler.requestWallet();
+        });
+        waitForWallet(sequence);
+        sequence.thenWaitUntil(() -> ClientSteps.checkOnClient(minecraft -> {
+            if (!((WalletContainerMenu) minecraft.player.containerMenu).canExchange()) throw failure("Still waiting for the exchange button");
+        }));
+        sequence.thenIdle(5);
+        ClientSteps.screenshot(sequence, "wallet-exchange", true);
+        ClientSteps.onClient(sequence, minecraft -> ClientSteps.clickWidget(minecraft,
+            widget -> widget instanceof WalletButton && widget.getX() > minecraft.getWindow().getGuiScaledWidth() / 2 - 60));
+        sequence.thenWaitUntil(() -> ClientSteps.checkOnClient(minecraft -> {
+            if (!(minecraft.player.containerMenu instanceof ExchangeMenu menu) || menu.available() != 1000) throw failure("Still waiting for the exchange");
+        }));
+        sequence.thenIdle(5);
+        ClientSteps.onClient(sequence, minecraft -> ClientSteps.typeInto(minecraft, box -> true, "100"));
+        sequence.thenIdle(5);
+        ClientSteps.screenshot(sequence, "exchange", true);
+        ClientSteps.onClient(sequence, minecraft -> click(minecraft, "Exchange"));
+        sequence.thenWaitUntil(() -> {
+            if (wallet.count(ModItems.COPPER_COIN.get()) != 901 || wallet.count(ModItems.IRON_COIN.get()) != 11) throw failure("The coins were not exchanged");
+        });
+        ClientSteps.onClient(sequence, minecraft -> click(minecraft, "<->"));
+        sequence.thenWaitUntil(() -> ClientSteps.checkOnClient(minecraft -> {
+            if (((ExchangeMenu) minecraft.player.containerMenu).available() != 11) throw failure("Still waiting for the other exchange");
+        }));
+        ClientSteps.onClient(sequence, minecraft -> ClientSteps.typeInto(minecraft, box -> true, "2"));
+        sequence.thenIdle(5);
+        ClientSteps.screenshot(sequence, "exchange-reverse", true);
+        ClientSteps.onClient(sequence, minecraft -> click(minecraft, "Exchange"));
+        sequence.thenWaitUntil(() -> {
+            if (wallet.count(ModItems.COPPER_COIN.get()) != 919 || wallet.count(ModItems.IRON_COIN.get()) != 9) throw failure("The coins were not exchanged back");
+        });
+        sequence.thenExecute(() -> config.coinConversions.set(
+            "9 copper_coin <-> 1 iron_coin, 9 iron_coin -> 1 gold_coin, 2500 copper_coin <-> 640 gold_coin, 9 gold_coin -> 1 netherite_coin, 64 copper_coin <-> 7 iron_coin"));
+        sequence.thenIdle(10);
+        ClientSteps.onClient(sequence, minecraft -> click(minecraft, "v"));
+        sequence.thenIdle(5);
+        ClientSteps.screenshot(sequence, "exchange-scrolled", true);
+        ClientSteps.onClient(sequence, minecraft -> {
+            helper.assertTrue(((ExchangeMenu) minecraft.player.containerMenu).canScrollUp(), "The button did not scroll the list");
+            scrollUp(minecraft);
+        });
+        sequence.thenWaitUntil(() -> ClientSteps.checkOnClient(minecraft -> {
+            if (((ExchangeMenu) minecraft.player.containerMenu).canScrollUp()) throw failure("The mouse wheel did not scroll the list");
+        }));
+        sequence.thenExecute(() -> config.conversionReduction.set(12.5f));
+        sequence.thenIdle(30);
+        ClientSteps.onClient(sequence, minecraft -> click(minecraft, "1 -> 9"));
+        sequence.thenWaitUntil(() -> ClientSteps.checkOnClient(minecraft -> {
+            if (((ExchangeMenu) minecraft.player.containerMenu).reduction() != 1250) throw failure("Still waiting for the reduction");
+        }));
+        ClientSteps.onClient(sequence, minecraft -> ClientSteps.typeInto(minecraft, box -> true, "2"));
+        sequence.thenIdle(5);
+        ClientSteps.screenshot(sequence, "exchange-reduced", true);
+        ClientSteps.onClient(sequence, minecraft -> click(minecraft, "9 -> 1"));
+        sequence.thenIdle(10);
+        ClientSteps.onClient(sequence, minecraft -> click(minecraft, "1 -> 9"));
+        sequence.thenIdle(10);
+        ClientSteps.onClient(sequence, minecraft -> ClientSteps.typeInto(minecraft, box -> true, "2"));
+        sequence.thenIdle(5);
+        ClientSteps.onClient(sequence, minecraft -> click(minecraft, "Exchange"));
+        sequence.thenWaitUntil(() -> {
+            if (wallet.count(ModItems.COPPER_COIN.get()) != 934 || wallet.count(ModItems.IRON_COIN.get()) != 7) throw failure("The reduction was not applied");
+        });
+        ClientSteps.onClient(sequence, minecraft -> ClientSteps.clickWidget(minecraft, WalletButton.class::isInstance));
+        waitForWallet(sequence);
+        ClientSteps.onClient(sequence, minecraft -> minecraft.player.closeContainer());
+        sequence.thenSucceed();
+    }
+
+    private static void scrollUp(Minecraft minecraft) {
+        double x = minecraft.getWindow().getGuiScaledWidth() / 2.0 - 100;
+        double y = minecraft.getWindow().getGuiScaledHeight() / 2.0;
+        //? if >=26.2 {
+        /*minecraft.gui.screen().mouseScrolled(x, y, 0, 1);
+        *///?} elif >=1.21 {
+        /*minecraft.screen.mouseScrolled(x, y, 0, 1);
+        *///?} else {
+        minecraft.screen.mouseScrolled(x, y, 1);
+        //?}
+    }
+
+    private static void typeCoin(Minecraft minecraft, String coin) {
+        ClientSteps.typeInto(minecraft, box -> box.getMessage().getString().equals("Coin") && box.getValue().isEmpty(), coin);
     }
 
     private static void setOpenToLan(boolean open) {

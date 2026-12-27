@@ -29,8 +29,10 @@ import dev.leialoha.mods.taverntokens.kiosk.KioskBlockEntity;
 import dev.leialoha.mods.taverntokens.kiosk.KioskMenu;
 import dev.leialoha.mods.taverntokens.press.CoinPressBlockEntity;
 import dev.leialoha.mods.taverntokens.screens.BagScreen;
+import dev.leialoha.mods.taverntokens.screens.ExchangeScreen;
 import dev.leialoha.mods.taverntokens.screens.KioskScreen;
 import dev.leialoha.mods.taverntokens.screens.WalletScreen;
+import dev.leialoha.mods.taverntokens.wallet.ExchangeMenu;
 import dev.leialoha.mods.taverntokens.wallet.WalletContainerMenu;
 import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
@@ -104,6 +106,8 @@ public class NeoForgeTavernTokens extends TavernTokens {
                 () -> (MenuScreens.ScreenConstructor<KioskMenu, KioskScreen>) KioskScreen::new));
             eventBus.addListener(RegisterEvent.class, event -> event.register(ClientRegistries.MENU_SCREEN, id("money_bag"),
                 () -> (MenuScreens.ScreenConstructor<BagMenu, BagScreen>) BagScreen::new));
+            eventBus.addListener(RegisterEvent.class, event -> event.register(ClientRegistries.MENU_SCREEN, id("coin_exchange"),
+                () -> (MenuScreens.ScreenConstructor<ExchangeMenu, ExchangeScreen>) ExchangeScreen::new));
             eventBus.addListener(RegisterEvent.class, event -> event.register(ClientRegistries.BLOCK_ENTITY_RENDERER, id("coin_press"),
                 () -> (BlockEntityRendererProvider<CoinPressBlockEntity, CoinPressRenderer.State>) CoinPressRenderer::new));
             eventBus.addListener(RegisterEvent.class, event -> event.register(ClientRegistries.BLOCK_ENTITY_RENDERER, id("wallet_kiosk"),

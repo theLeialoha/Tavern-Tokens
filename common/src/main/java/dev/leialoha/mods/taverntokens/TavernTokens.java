@@ -11,11 +11,13 @@ import dev.leialoha.mods.taverntokens.kiosk.KioskMenu;
 import dev.leialoha.mods.taverntokens.registry.ModMenus;
 import dev.leialoha.mods.taverntokens.registry.ModTags;
 import dev.leialoha.mods.taverntokens.screens.BagScreen;
+import dev.leialoha.mods.taverntokens.screens.ExchangeScreen;
 import dev.leialoha.mods.taverntokens.screens.KioskScreen;
 import dev.leialoha.mods.taverntokens.screens.WalletScreen;
 import dev.leialoha.mods.taverntokens.utils.ModLoader;
 import dev.leialoha.mods.taverntokens.utils.PlatformHook;
 import dev.leialoha.mods.taverntokens.utils.Version;
+import dev.leialoha.mods.taverntokens.wallet.ExchangeMenu;
 import dev.leialoha.mods.taverntokens.wallet.WalletContainerMenu;
 
 import de.maxhenkel.configbuilder.ConfigBuilder;
@@ -49,6 +51,7 @@ public abstract class TavernTokens {
         MenuScreens.<WalletContainerMenu, WalletScreen>register(ModMenus.WALLET_SCREEN_HANDLER.get(), (gui, inventory, title) -> new WalletScreen(gui, inventory, title));
         MenuScreens.<KioskMenu, KioskScreen>register(ModMenus.WALLET_KIOSK.get(), KioskScreen::new);
         MenuScreens.<BagMenu, BagScreen>register(ModMenus.MONEY_BAG.get(), BagScreen::new);
+        MenuScreens.<ExchangeMenu, ExchangeScreen>register(ModMenus.COIN_EXCHANGE.get(), ExchangeScreen::new);
         //?}
     }
 

@@ -3,20 +3,25 @@ package dev.leialoha.mods.taverntokens.wallet;
 import dev.leialoha.mods.taverntokens.interfaces.PlayerWithBagInventory;
 import dev.leialoha.mods.taverntokens.registry.ModMenus;
 
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.inventory.ClickType;
 
 public class WalletContainerMenu extends AbstractContainerMenu {
 
+    public static final int OPEN_EXCHANGE = 0;
+
     public WalletInventory walletInventory;
     public Inventory playerInventory;
 
     @SuppressWarnings("unused")
     private final Player player;
+    private final DataSlot exchangeable;
 
     public WalletContainerMenu(int windowId, Inventory inventory) {
         this(windowId, inventory, inventory.player);
@@ -54,6 +59,27 @@ public class WalletContainerMenu extends AbstractContainerMenu {
                 addSlot(new WalletSlot(walletInventory, slotOffset + col + row * 6, x, y));
             }
         }
+
+        this.exchangeable = addDataSlot(player instanceof ServerPlayer ? new DataSlot() {
+            @Override
+            public int get() {
+                return CoinConversion.exchanges().isEmpty() ? 0 : 1;
+            }
+
+            @Override
+            public void set(int value) {}
+        } : DataSlot.standalone());
+    }
+
+    public boolean canExchange() {
+        return exchangeable.get() != 0;
+    }
+
+    @Override
+    public boolean clickMenuButton(Player player, int button) {
+        if (button != OPEN_EXCHANGE || !canExchange() || !getCarried().isEmpty() || !(player instanceof ServerPlayer serverPlayer)) return false;
+        ExchangeMenu.open(serverPlayer);
+        return true;
     }
 
     @Override

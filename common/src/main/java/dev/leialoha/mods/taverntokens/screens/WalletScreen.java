@@ -6,6 +6,7 @@ import dev.leialoha.mods.taverntokens.wallet.WalletContainerMenu;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 //? if >=26.4
@@ -18,6 +19,8 @@ public class WalletScreen extends AbstractContainerScreen<WalletContainerMenu> {
 
     private static final ResourceLocation WALLET_GUI = TavernTokens.id("textures/gui/wallet_inventory.png");
 
+    private WalletButton exchange;
+
     public WalletScreen(WalletContainerMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
     }
@@ -25,7 +28,20 @@ public class WalletScreen extends AbstractContainerScreen<WalletContainerMenu> {
     @Override
     protected void init() {
         super.init();
-        this.addRenderableWidget(new WalletButton(this.leftPos + 10, this.height / 2 - 16, 20, WalletScreen::openInventory));
+        this.addRenderableWidget(new WalletButton(this.leftPos + 10, this.height / 2 - 16, WalletButton.BACK, WalletScreen::openInventory));
+        this.exchange = this.addRenderableWidget(new WalletButton(this.leftPos + 42, this.height / 2 - 16, WalletButton.EXCHANGE, this::openExchange));
+        this.exchange.setTooltip(Tooltip.create(Component.translatable("screen.taverntokens.exchange")));
+        CoinScreen.show(this.exchange, this.menu.canExchange());
+    }
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        CoinScreen.show(this.exchange, this.menu.canExchange());
+    }
+
+    private void openExchange() {
+        this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, WalletContainerMenu.OPEN_EXCHANGE);
     }
 
     private static void openInventory() {

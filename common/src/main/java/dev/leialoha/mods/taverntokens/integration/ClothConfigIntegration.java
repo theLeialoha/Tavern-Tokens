@@ -1,6 +1,9 @@
 package dev.leialoha.mods.taverntokens.integration;
 
+import java.util.Optional;
+
 import dev.leialoha.mods.taverntokens.TavernTokens;
+import dev.leialoha.mods.taverntokens.wallet.CoinConversion;
 
 import de.maxhenkel.configbuilder.entry.BooleanConfigEntry;
 import de.maxhenkel.configbuilder.entry.ConfigEntry;
@@ -45,6 +48,19 @@ public class ClothConfigIntegration {
                 translatable("allow_drops"),
                 translatable("allow_drops", "description"),
                 TavernTokens.CONFIG.allowDrops));
+
+        general.addEntry(entryBuilder
+                .startStrList(translatable("coin_conversions"), CoinConversion.split(TavernTokens.CONFIG.coinConversions.get()))
+                .setTooltip(translatable("coin_conversions", "description"))
+                .setDefaultValue(CoinConversion.split(TavernTokens.CONFIG.coinConversions.getDefault()))
+                .setCellErrorSupplier(entry -> CoinConversion.isValid(entry) ? Optional.empty() : Optional.of(translatable("coin_conversions", "invalid")))
+                .setSaveConsumer(entries -> TavernTokens.CONFIG.coinConversions.set(String.join(CoinConversion.SEPARATOR, entries)).save())
+                .build());
+
+        general.addEntry(fromConfigEntry(entryBuilder,
+                translatable("conversion_reduction"),
+                translatable("conversion_reduction", "description"),
+                TavernTokens.CONFIG.conversionReduction));
 
         ConfigCategory restrictions = builder.getOrCreateCategory(translatable("category", "restrictions"));
 

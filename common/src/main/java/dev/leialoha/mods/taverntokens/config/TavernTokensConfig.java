@@ -15,6 +15,8 @@ public class TavernTokensConfig {
     public final ConfigEntry<Boolean> allowStripItemsWithNBT;
     public final ConfigEntry<Boolean> allowBypassWithNBT;
     public final ConfigEntry<Boolean> coinPressAdminsOnly;
+    public final ConfigEntry<String> coinConversions;
+    public final ConfigEntry<Float> conversionReduction;
 
     public TavernTokensConfig(ConfigBuilder builder) {
 
@@ -59,5 +61,19 @@ public class TavernTokensConfig {
                 .comment("Enables/Disables the coin press for players who are not admins",
                         "When enabled, only admins (operators) can use the coin press",
                         "When disabled, every player can use the coin press");
+
+        coinConversions = builder.stringEntry("coin_conversions", "")
+                .comment("The coins that players can exchange in their wallet, separated by commas",
+                        "Only the config of the server counts, not the one of its players",
+                        "'->' only allows the exchange from left to right, '<->' allows the reverse too",
+                        "Coins without a namespace are from this mod",
+                        "Example: 9 copper_coin <-> 1 iron_coin, 9 iron_coin -> 1 gold_coin");
+
+        conversionReduction = builder.floatEntry("conversion_reduction", 0f, 0f, 100f)
+                .comment("Percentage of coins to lose when exchanging back to the smaller coins",
+                        "Only the config of the server counts, not the one of its players",
+                        "Only affects '<->' conversions, in the direction that gives more coins than it takes",
+                        "The coins that are left are rounded down, and 100 turns that direction off",
+                        "Example: with 10, '9 copper_coin <-> 1 iron_coin' gives 81 instead of 90 copper coins for 10 iron coins");
     }
 }

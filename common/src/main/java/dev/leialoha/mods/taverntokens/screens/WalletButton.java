@@ -21,6 +21,9 @@ public class WalletButton extends ImageButton {
 
     private static final ResourceLocation TEXTURE = TavernTokens.id("textures/gui/wallet.png");
 
+    public static final int BACK = 20;
+    public static final int EXCHANGE = 30;
+
     //? if >=1.21 {
     /*private final int textureX;
 
@@ -30,7 +33,7 @@ public class WalletButton extends ImageButton {
     }
 
     private void draw(GuiGraphics graphics) {
-        GuiTextures.draw(graphics, TEXTURE, getX(), getY(), textureX, isHoveredOrFocused() ? 10 : 0, 10, 10, 30, 20);
+        GuiTextures.draw(graphics, TEXTURE, getX(), getY(), textureX, isHoveredOrFocused() ? 10 : 0, 10, 10, 40, 20);
     }
 
     @Override
@@ -45,7 +48,7 @@ public class WalletButton extends ImageButton {
     }
     *///?} else {
     public WalletButton(int x, int y, int textureX, Runnable action) {
-        super(x, y, 10, 10, textureX, 0, 10, TEXTURE, 30, 20, button -> action.run());
+        super(x, y, 10, 10, textureX, 0, 10, TEXTURE, 40, 20, button -> action.run());
     }
     //?}
 }

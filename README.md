@@ -11,6 +11,19 @@ One of the best things about this mod is that it empowers modders and developers
 ### Quick note for our mod and modpack developers.
 If you wish to create your own currency, make sure to add the tag `taverntokens:valid_currency` to any items you like to be placed in the wallet. Also note that any currency that is placed in the wallet will be stripped of all other NBT tags. This means if you want to create an item with a custom lore or display **YOU MUST** mod that within your item.
 
+### Letting players exchange coins
+Players can turn coins into others from their wallet, once the server allows it. Set `coin_conversions` in `config/taverntokens/taverntokens.properties`, or use "Coin Conversions" in the config screen for a singleplayer or LAN world:
+
+```properties
+coin_conversions=9 copper_coin <-> 1 iron_coin, 9 iron_coin -> 1 gold_coin
+```
+
+Each conversion has a count and a coin on both sides. `->` only works from left to right, and `<->` allows the reverse too. Coins of other mods need their full ID, such as `othermod:silver_coin`, and the tag `taverntokens:valid_currency`. It's empty by default, so nothing can be exchanged. Dedicated servers read the file when they start, and what players set in their own config doesn't count there.
+
+Set `conversion_reduction` to a percentage to make players lose some coins when they go back to the smaller ones. With `conversion_reduction=10` and the example above, 10 iron coins give 81 copper coins instead of 90. It only affects `<->` conversions, in the direction that gives more coins than it takes. The result is rounded down, so a single iron coin gives 8. It's 0 by default, and 100 turns that direction off.
+
+In the wallet, players pick an exchange from the list, and the `<->` button between the coins turns it around.
+
 ### Using the wallet from your mod
 Mods can read, fill and charge a player's wallet with the `Wallet` class. Get the mod from Modrinth's Maven, with the version of the [release](https://modrinth.com/project/tavern-tokens) you want:
 

@@ -33,7 +33,11 @@ public abstract class CoinMenu extends AbstractContainerMenu {
     protected abstract boolean perform(Player player, int action);
 
     protected final void addDisplay(int index, int x, int y, BooleanSupplier visible) {
-        addSlot(new DisplaySlot(display, index, x, y, visible));
+        addSlot(new DisplaySlot(display, index, x, y, visible, true));
+    }
+
+    protected final void addButtonDisplay(int index, int x, int y) {
+        addSlot(new DisplaySlot(display, index, x, y, () -> !display.getItem(index).isEmpty(), false));
     }
 
     protected final void show(int index, ItemStack stack) {
@@ -98,14 +102,16 @@ public abstract class CoinMenu extends AbstractContainerMenu {
     private static final class DisplaySlot extends Slot {
 
         private final BooleanSupplier visible;
+        private final boolean highlightable;
 
-        private DisplaySlot(Container container, int index, int x, int y, BooleanSupplier visible) {
+        private DisplaySlot(Container container, int index, int x, int y, BooleanSupplier visible, boolean highlightable) {
             //? if >=26.4 {
             /*super(container, index, x, y, Section.CONTAINER);
             *///?} else {
             super(container, index, x, y);
             //?}
             this.visible = visible;
+            this.highlightable = highlightable;
         }
 
         @Override
@@ -121,6 +127,11 @@ public abstract class CoinMenu extends AbstractContainerMenu {
         @Override
         public boolean isActive() {
             return visible.getAsBoolean();
+        }
+
+        @Override
+        public boolean isHighlightable() {
+            return highlightable;
         }
     }
 }

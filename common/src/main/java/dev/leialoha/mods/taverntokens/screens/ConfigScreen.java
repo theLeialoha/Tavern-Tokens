@@ -5,11 +5,13 @@ import java.util.Map;
 
 import dev.leialoha.mods.taverntokens.TavernTokens;
 import dev.leialoha.mods.taverntokens.config.TavernTokensConfig;
+import dev.leialoha.mods.taverntokens.wallet.CoinConversion;
 
 import de.maxhenkel.configbuilder.entry.BooleanConfigEntry;
 import de.maxhenkel.configbuilder.entry.ConfigEntry;
 import de.maxhenkel.configbuilder.entry.FloatConfigEntry;
 import de.maxhenkel.configbuilder.entry.LongConfigEntry;
+import de.maxhenkel.configbuilder.entry.StringConfigEntry;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
@@ -22,7 +24,7 @@ import net.minecraft.network.chat.Component;
 public class ConfigScreen extends Screen {
 
     private static final int TOP = 22;
-    private static final int ROW = 21;
+    private static final int MAX_ROW = 21;
     private static final int CONTROL_WIDTH = 120;
     private static final int MAX_WIDTH = 360;
     private static final int WHITE = 0xFFFFFFFF;
@@ -47,6 +49,8 @@ public class ConfigScreen extends Screen {
         names.put(config.allowStripItemsWithNBT, "allow_strip_with_nbt");
         names.put(config.allowBypassWithNBT, "allow_bypass_with_nbt");
         names.put(config.coinPressAdminsOnly, "coin_press_admins_only");
+        names.put(config.coinConversions, "coin_conversions");
+        names.put(config.conversionReduction, "conversion_reduction");
         names.keySet().forEach(entry -> values.put(entry, String.valueOf(entry.get())));
     }
 
@@ -57,7 +61,7 @@ public class ConfigScreen extends Screen {
             AbstractWidget control = createControl(entry.getKey(), right() - CONTROL_WIDTH, y);
             control.setTooltip(Tooltip.create(Component.translatable("cloth_config.taverntokens." + entry.getValue() + ".description")));
             addRenderableWidget(control);
-            y += ROW;
+            y += row();
         }
 
         addRenderableWidget(Button.builder(Component.translatable("controls.reset"), button -> reset())
@@ -75,10 +79,16 @@ public class ConfigScreen extends Screen {
             return Button.builder(state(entry), button -> {
                 values.put(entry, String.valueOf(!Boolean.parseBoolean(values.get(entry))));
                 button.setMessage(state(entry));
-            }).bounds(x, y, CONTROL_WIDTH, 20).build();
+            }).bounds(x, y, CONTROL_WIDTH, row() - 1).build();
         }
 
-        EditBox box = new EditBox(font, x + 1, y + 1, CONTROL_WIDTH - 2, 18, name);
+        if (entry instanceof StringConfigEntry) {
+            Component label = Component.translatable("cloth_config.taverntokens.coin_conversions.edit", CoinConversion.split(values.get(entry)).size());
+            return Button.builder(label, button -> minecraft.setScreen(new ConversionsScreen(this, values.get(entry), value -> values.put(entry, value))))
+                .bounds(x, y, CONTROL_WIDTH, row() - 1).build();
+        }
+
+        EditBox box = new EditBox(font, x + 1, y + 1, CONTROL_WIDTH - 2, row() - 3, name);
         box.setMaxLength(24);
         box.setValue(values.get(entry));
         box.setTextColor(isValid(entry) ? WHITE : RED);
@@ -126,8 +136,13 @@ public class ConfigScreen extends Screen {
             if (entry instanceof BooleanConfigEntry toggle) toggle.set(Boolean.parseBoolean(value)).save();
             else if (entry instanceof LongConfigEntry number) number.set(Long.parseLong(value)).save();
             else if (entry instanceof FloatConfigEntry number) number.set(Float.parseFloat(value)).save();
+            else if (entry instanceof StringConfigEntry text) text.set(value).save();
         });
         onClose();
+    }
+
+    private int row() {
+        return Math.min(MAX_ROW, (height - 26 - TOP) / names.size());
     }
 
     private int left() {
@@ -154,10 +169,10 @@ public class ConfigScreen extends Screen {
         super.render(graphics, mouseX, mouseY, partialTick);
     //?}
         graphics.drawCenteredString(font, title, width / 2, 8, WHITE);
-        int y = TOP + 6;
+        int y = TOP + (row() - 9) / 2;
         for (String name : names.values()) {
             graphics.drawString(font, Component.translatable("cloth_config.taverntokens." + name), left(), y, WHITE);
-            y += ROW;
+            y += row();
         }
     }
 
