@@ -17,3 +17,5 @@ accessible    class    net/minecraft/client/gui/screens/MenuScreens$ScreenConstr
 accessible    method    net/minecraft/client/gui/screens/MenuScreens    register    (Lnet/minecraft/world/inventory/MenuType;Lnet/minecraft/client/gui/screens/MenuScreens$ScreenConstructor;)V
 
 accessible    field    net/minecraft/network/Connection    channel    Lio/netty/channel/Channel;
+
+accessible    class    net/minecraft/world/level/block/entity/BlockEntityType$BlockEntitySupplier
