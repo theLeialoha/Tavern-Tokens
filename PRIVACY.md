@@ -77,7 +77,7 @@ One-time codes work for 10 minutes at most. Expired codes and logins are removed
 
 As with any website, your IP address is visible when your game or browser connects. My servers use it to limit how many connections one address can open, and to notice the visitors described below. For that, they only keep it in memory for a while. I don't save it in the website's database, with one exception.
 
-**Blocked addresses:** anyone who looks for files that only attackers want, such as `/.env`, or for many pages that don't exist, is blocked on all my sites for 24 hours. For that I save the IP address (only the first half of an IPv6 address), what it asked for last, on which site, and when. It also shows up in the server's log and in a channel on my Discord server, where I can end the block or make it permanent. The website's database deletes this a week after the block ends, so a permanent block stays. Playing with my mods or visiting the website normally never leads to this.
+**Blocked addresses:** anyone who looks for files that only attackers want, such as `/.env`, or for many pages that don't exist, is blocked on all my sites for 24 hours. Whoever looks for such a file again within two days of being blocked is blocked permanently. For that I save the IP address (only the first half of an IPv6 address), what it asked for last, on which site, and when. It also shows up in the server's log and in a channel on my Discord server, where I can end the block or make it permanent. The website's database deletes this a week after the block ends, so a permanent block stays. Playing with my mods or visiting the website normally never leads to this.
 
 The services that carry the traffic may keep logs of their own:
 
