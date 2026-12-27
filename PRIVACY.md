@@ -1,6 +1,6 @@
 # Privacy Policy
 
-_Last updated: December 26, 2026_
+_Last updated: December 27, 2026_
 
 This policy covers Tavern Tokens, the LAPI mod that comes inside it, and the player page at [leialoha.dev/player](https://leialoha.dev/player). LAPI also comes with other mods by Leialoha and works the same way there. "I" and "me" mean Leialoha, who makes these mods and runs the website.
 
@@ -26,19 +26,27 @@ I use it to count how many people are playing and to tell you about updates and 
 
 You can't turn the ping off while LAPI is installed.
 
+If the website answers that one of these mods is out of date, LAPI asks my update server at `update.leialoha.dev` for the newest versions and changelogs of all of them, about once an hour. These requests contain the ids of the mods and your mod loader, such as Fabric. They contain no name, player id or login, and aren't stored. The changelogs are saved on your computer, so that you hear about each version only once.
+
 ### Cosmetics
 
-To show cosmetics, LAPI sends the Minecraft ids (UUIDs) of you and the players near you, and the website answers with what they wear. The ids are checked again while you play. They are used only for that answer and aren't stored. Players on offline-mode servers are left out.
+To show cosmetics, LAPI sends the Minecraft ids (UUIDs) of you and the players near you, and the website answers with what they wear. The ids are checked again while you play. LAPI also keeps a connection to the website open, so that you see right away when one of those players changes what they wear. The website uses the ids only for this, and forgets them when the connection ends. Players on offline-mode servers are left out.
 
-LAPI also sends your game's language, to get the names of the cosmetics in it.
+LAPI asks for the list of cosmetics when the game starts and every few minutes, to tell you about new ones. With that it sends your game's language, to get their names in it. It contains no name or player id. The pictures of the cosmetics come from my server at `assets.leialoha.dev`.
 
-To turn these lookups off, set `hide_cosmetics_of_all_players=true` in `config/leialoha-backend.properties` and restart the game. You then won't see any cosmetics.
+If you are logged in, LAPI also sends your Minecraft version, such as `26.4`. Some cosmetics are only for players of a new version. The version isn't stored, only which cosmetics you claimed.
+
+To stop LAPI from asking about the players near you, set `hide_cosmetics_of_all_players=true` in `config/leialoha-backend.properties` and restart the game. You then won't see any cosmetics on players. LAPI still gets the list of cosmetics and, if you are logged in, asks about your own.
 
 ### Logging in
 
 When you join a world, LAPI checks whether you have an account. For this it sends your Minecraft username and a one-time code to the website, which asks Mojang if the login is real. If you have no account, nothing about you is stored.
 
 Your Minecraft password and access token are never sent to me. Your game only uses the token with Mojang, as it does when you join a server.
+
+### What stays in your world
+
+Tavern Tokens saves what is in each player's wallet, and the Minecraft name and id of whoever owns a kiosk, in the world you play in. On a Minecraft server, that is with the people who run it. None of this is sent to me.
 
 ## What an account stores
 
@@ -47,7 +55,7 @@ You get an account only if you choose to log in. It stores:
 | What | How long |
 |---|---|
 | Your Minecraft id and username, and when you made the account | Until you delete your account |
-| The cosmetics you picked and claimed, and when you claimed them | Until you delete your account |
+| The cosmetics you picked and claimed, when you claimed them, and how high you moved them | Until you delete your account |
 | Your login on each device, as a hash that can't be turned back into the login | It stops working after 24 hours, or when you log out on the website |
 | Your Discord id and username, and whether you are in my Discord server, if you link Discord | Until you unlink it or delete your account |
 
@@ -61,17 +69,22 @@ One-time codes work for 10 minutes at most. Expired codes and logins are removed
 
 - **Cookies:** the player page uses one to keep you logged in for up to 24 hours, and one for up to 10 minutes while you log in with Discord. There are no tracking or advertising cookies.
 - **Browser storage:** the website remembers a few things about your visit in your browser, such as whether you have seen the intro. These aren't sent to me.
-- **Discord:** if you link Discord, the website reads your Discord id and username, and checks if you are in my server. It doesn't keep access to your Discord account.
+- **Discord:** if you link Discord, the website reads your Discord id and username, and checks if you are in my server. If you log in with Discord, it reads your id and username to find your account, and stores nothing but the new login. It doesn't keep access to your Discord account.
+- **Short links:** for links on `leia.best`, the website counts how often each one is opened, but not by whom.
 - **Pictures:** some project pictures on the main page come straight from Modrinth, CurseForge or GitHub, which can see your IP address when they load.
 
 ## Who else handles data
 
-As with any website, your IP address is visible when your game or browser connects. I don't save IP addresses in the website's database, but the services that carry the traffic may keep logs of their own:
+As with any website, your IP address is visible when your game or browser connects. My servers use it to limit how many connections one address can open, and to notice the visitors described below. For that, they only keep it in memory for a while. I don't save it in the website's database, with one exception.
+
+**Blocked addresses:** anyone who looks for files that only attackers want, such as `/.env`, or for many pages that don't exist, is blocked on all my sites for 24 hours. For that I save the IP address (only the first half of an IPv6 address), what it asked for last, on which site, and when. It also shows up in the server's log and in a channel on my Discord server, where I can end the block or make it permanent. The website's database deletes this a week after the block ends, so a permanent block stays. Playing with my mods or visiting the website normally never leads to this.
+
+The services that carry the traffic may keep logs of their own:
 
 - [Railway](https://railway.com/legal/privacy) hosts the website and its database.
 - [Cloudflare](https://www.cloudflare.com/privacypolicy/) passes on the traffic to it.
 - [Mojang and Microsoft](https://www.microsoft.com/privacy/privacystatement) confirm Minecraft logins and provide skins.
-- [Discord](https://discord.com/privacy) confirms Discord logins, if you use them.
+- [Discord](https://discord.com/privacy) confirms Discord logins, if you use them, and has the messages about blocked addresses.
 
 These companies may handle data in countries other than yours. I don't share your data with anyone else, unless the law requires it.
 
