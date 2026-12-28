@@ -16,6 +16,13 @@
 - Wallet kiosks can now only be priced in items with the tag `taverntokens:coins`, so Numismatics cards are no longer offered. Other mods and datapacks should add their coins to that tag
 - The money bag's screen now lists the coins you put in the bag
 - While you pull the coin press's arm, a spark shows where its end has to be to press the coins
+- Updated LAPI to 1.3:
+  - The options screen now has a button that opens the wardrobe
+  - Click a cosmetic that can move, such as glasses, on the player in the wardrobe and drag it up or down. The dial on its tile does the same
+  - Cosmetics you don't have yet show a lock. Hover over them to see how to get them
+  - Cosmetics can now have particles, follow the time of the world and change the player's body
+  - You now see right away when players near you change what they wear
+  - LAPI tells you once about each new version of a mod. `/lapi changelog` shows what changed
 
 ---
 
