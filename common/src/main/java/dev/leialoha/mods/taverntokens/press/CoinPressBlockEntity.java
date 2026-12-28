@@ -18,6 +18,7 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -29,6 +30,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 //? if >=26.1 {
 /*import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -84,7 +86,22 @@ public class CoinPressBlockEntity extends BlockEntity {
             raised = false;
             press(level);
         }
+        if (holder instanceof ServerPlayer player && player.connection != null && canPress()) showTarget(level, player, CoinPressBlock.handle(worldPosition, facing, CoinPressBlock.ARM_DOWN));
         if (holder != null || next > 0) scheduleTick();
+    }
+
+    public boolean canPress() {
+        if (!raised) return false;
+        ItemStack pressed = findCoins(ingots);
+        return !pressed.isEmpty() && fits(pressed);
+    }
+
+    private static void showTarget(ServerLevel level, ServerPlayer player, Vec3 target) {
+        //? if >=26.1 {
+        /*level.sendParticles(player, ParticleTypes.ELECTRIC_SPARK, true, true, target.x, target.y, target.z, 1, 0, 0, 0, 0);
+        *///?} else {
+        level.sendParticles(player, ParticleTypes.ELECTRIC_SPARK, true, target.x, target.y, target.z, 1, 0, 0, 0, 0);
+        //?}
     }
 
     private boolean isHeld() {

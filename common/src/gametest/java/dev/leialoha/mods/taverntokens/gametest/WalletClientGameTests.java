@@ -143,11 +143,13 @@ public final class WalletClientGameTests {
         ClientSteps.onClient(sequence, minecraft -> lookAtArm(minecraft, helper, press, 2));
         sequence.thenIdle(15);
         sequence.thenExecute(() -> assertArm(helper, press, 2));
+        sequence.thenExecute(() -> helper.assertTrue(entity.canPress(), "The particle should show where to pull the arm"));
         ClientSteps.screenshot(sequence, "coin-press-half", false);
         ClientSteps.onClient(sequence, minecraft -> lookAtArm(minecraft, helper, press, CoinPressBlock.ARM_DOWN));
         waitForPlate(sequence, entity, 19, 4);
         sequence.thenIdle(15);
         sequence.thenExecute(() -> assertArm(helper, press, CoinPressBlock.ARM_DOWN));
+        sequence.thenExecute(() -> helper.assertFalse(entity.canPress(), "The particle should be gone once the coins are pressed"));
         ClientSteps.screenshot(sequence, "coin-press-down", false);
         ClientSteps.onClient(sequence, minecraft -> minecraft.options.keyUse.setDown(false));
         sequence.thenIdle(CoinPressBlockEntity.HOLD_TICKS + 15);
