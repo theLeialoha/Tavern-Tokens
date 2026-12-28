@@ -10,6 +10,12 @@
     "block.taverntokens.coin_press": "Coin Press",
     "block.taverntokens.coin_press.admins_only": "Only admins can use the coin press",
     "block.taverntokens.coin_press.hint": "Put ingots on the plate, then hold Right Click on the arm and look down",
+    "block.taverntokens.piggy_bank": "Piggy Bank",
+    "block.taverntokens.piggy_bank.hint": "Right-click with coins to save them. Break it to move them to your wallet",
+    "block.taverntokens.coin_jar.full": "It's full, only %s coins fit in",
+    "block.taverntokens.coin_jar.collected": "Moved %s coins to your wallet",
+    "block.taverntokens.tip_jar": "Tip Jar",
+    "block.taverntokens.tip_jar.hint": "Right-click with coins to put them in, or with an empty hand to take them",
     "block.taverntokens.wallet_kiosk": "Wallet Kiosk",
     "block.taverntokens.wallet_kiosk.closed": "This kiosk is closed",
     "block.taverntokens.wallet_kiosk.locked": "This is locked by the kiosk above it",
@@ -90,5 +96,9 @@
     "cloth_config.taverntokens.allow_bypass_with_nbt": "Allow NBT Bypass",
     "cloth_config.taverntokens.allow_bypass_with_nbt.description": "When enabled, Items in the '#bypass_checks' tag will bypass NBT checks.",
     "cloth_config.taverntokens.coin_press_admins_only": "Admins Only Coin Press",
-    "cloth_config.taverntokens.coin_press_admins_only.description": "When enabled, only admins (operators) can use the coin press."
+    "cloth_config.taverntokens.coin_press_admins_only.description": "When enabled, only admins (operators) can use the coin press.",
+    "cloth_config.taverntokens.tip_jar_limit": "Tip Jar Limit",
+    "cloth_config.taverntokens.tip_jar_limit.description": "The amount of coins that fit into a tip jar. On a server, only the server's own setting counts.",
+    "cloth_config.taverntokens.piggy_bank_limit": "Piggy Bank Limit",
+    "cloth_config.taverntokens.piggy_bank_limit.description": "The amount of coins that fit into a piggy bank. On a server, only the server's own setting counts."
 }

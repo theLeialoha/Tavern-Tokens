@@ -1,5 +1,12 @@
 ## Changelog
 
+### Additions
+
+- Added the tip jar. Anyone can right-click it with coins to put them in, one at a time, or with an empty hand to take a stack out. It shows the coins inside and holds up to 256
+- Added the piggy bank. Anyone can put coins in, but the only way to get them out is to break it, and you don't get the piggy bank back. It holds up to 1024 coins
+- Breaking a tip jar or piggy bank moves its coins to your wallet. Coins that don't fit are dropped, and so are all of them when something other than a player breaks it
+- Added the settings `tip_jar_limit` and `piggy_bank_limit` to change how many coins fit in
+
 ### Changes
 
 - The wallet kiosk now takes coins from your inventory first, then from money bags in your inventory, and then from your wallet

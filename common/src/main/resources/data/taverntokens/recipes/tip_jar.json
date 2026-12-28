@@ -1,0 +1,14 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "category": "misc",
+    "pattern": [
+        "G G",
+        "GPG",
+        "GGG"
+    ],
+    "key": {
+        "G": { "item": "minecraft:glass_pane" },
+        "P": { "item": "minecraft:paper" }
+    },
+    "result": { "item": "taverntokens:tip_jar" }
+}

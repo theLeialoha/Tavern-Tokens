@@ -27,9 +27,13 @@ public final class ModItems {
     //? if >=26.1 {
     /*public static final ModRegistryObject<Item> COIN_PRESS = ITEMS.register("coin_press", new BlockItem(ModBlocks.COIN_PRESS.get(), properties("coin_press").useBlockDescriptionPrefix()));
     public static final ModRegistryObject<Item> WALLET_KIOSK = ITEMS.register("wallet_kiosk", new BlockItem(ModBlocks.WALLET_KIOSK.get(), properties("wallet_kiosk").useBlockDescriptionPrefix()));
+    public static final ModRegistryObject<Item> TIP_JAR = ITEMS.register("tip_jar", new BlockItem(ModBlocks.TIP_JAR.get(), properties("tip_jar").useBlockDescriptionPrefix()));
+    public static final ModRegistryObject<Item> PIGGY_BANK = ITEMS.register("piggy_bank", new BlockItem(ModBlocks.PIGGY_BANK.get(), properties("piggy_bank").useBlockDescriptionPrefix()));
     *///?} else {
     public static final ModRegistryObject<Item> COIN_PRESS = ITEMS.register("coin_press", new BlockItem(ModBlocks.COIN_PRESS.get(), properties("coin_press")));
     public static final ModRegistryObject<Item> WALLET_KIOSK = ITEMS.register("wallet_kiosk", new BlockItem(ModBlocks.WALLET_KIOSK.get(), properties("wallet_kiosk")));
+    public static final ModRegistryObject<Item> TIP_JAR = ITEMS.register("tip_jar", new BlockItem(ModBlocks.TIP_JAR.get(), properties("tip_jar")));
+    public static final ModRegistryObject<Item> PIGGY_BANK = ITEMS.register("piggy_bank", new BlockItem(ModBlocks.PIGGY_BANK.get(), properties("piggy_bank")));
     //?}
 
     private static Item.Properties properties(String name) {

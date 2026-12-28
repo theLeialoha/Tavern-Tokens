@@ -1,0 +1,19 @@
+{
+    "variants": {
+        "facing=north": {
+            "model": "taverntokens:block/tip_jar"
+        },
+        "facing=east": {
+            "model": "taverntokens:block/tip_jar",
+            "y": 90
+        },
+        "facing=south": {
+            "model": "taverntokens:block/tip_jar",
+            "y": 180
+        },
+        "facing=west": {
+            "model": "taverntokens:block/tip_jar",
+            "y": 270
+        }
+    }
+}

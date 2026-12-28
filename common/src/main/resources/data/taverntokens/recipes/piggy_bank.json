@@ -1,0 +1,14 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "category": "misc",
+    "pattern": [
+        " D ",
+        "B B",
+        "BBB"
+    ],
+    "key": {
+        "D": { "item": "minecraft:pink_dye" },
+        "B": { "item": "minecraft:brick" }
+    },
+    "result": { "item": "taverntokens:piggy_bank" }
+}

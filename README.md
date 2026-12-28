@@ -11,6 +11,11 @@ One of the best things about this mod is that it empowers modders and developers
 ### Quick note for our mod and modpack developers.
 If you wish to create your own currency, make sure to add the tag `taverntokens:valid_currency` to any items you like to be placed in the wallet. Wallet kiosks only list items with the tag `taverntokens:coins`, which are also allowed in the wallet. Also note that any currency that is placed in the wallet will be stripped of all other NBT tags. This means if you want to create an item with a custom lore or display **YOU MUST** mod that within your item.
 
+### Tip jars and piggy banks
+Anyone can right-click a tip jar with coins to put them in, or with an empty hand to take them out. A piggy bank only takes coins in, and has to be broken to get them back. Breaking either one moves its coins to the wallet of the player who broke it.
+
+A tip jar holds 256 coins and a piggy bank 1024. Change that with `tip_jar_limit` and `piggy_bank_limit` in `config/taverntokens/taverntokens.properties` or in the config screen. On a server, only the server's own config counts.
+
 ### Letting players exchange coins
 Players can turn coins into others from their wallet, once the server allows it. Set `coin_conversions` in `config/taverntokens/taverntokens.properties`, or use "Coin Conversions" in the config screen for a singleplayer or LAN world:
 

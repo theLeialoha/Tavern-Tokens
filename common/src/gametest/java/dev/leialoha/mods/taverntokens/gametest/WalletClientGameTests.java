@@ -1,6 +1,8 @@
 package dev.leialoha.mods.taverntokens.gametest;
 
 import java.lang.reflect.Field;
+import java.util.List;
+import java.util.Map;
 
 import dev.leialoha.mods.taverntokens.TavernTokens;
 import dev.leialoha.mods.taverntokens.api.Wallet;
@@ -8,6 +10,7 @@ import dev.leialoha.mods.taverntokens.config.TavernTokensConfig;
 import dev.leialoha.mods.taverntokens.interfaces.PlayerWithBagInventory;
 import dev.leialoha.mods.taverntokens.item.BagItem;
 import dev.leialoha.mods.taverntokens.item.BagMenu;
+import dev.leialoha.mods.taverntokens.jar.CoinJarBlockEntity;
 import dev.leialoha.mods.taverntokens.kiosk.KioskBlockEntity;
 import dev.leialoha.mods.taverntokens.kiosk.KioskMenu;
 import dev.leialoha.mods.taverntokens.networking.PacketHandler;
@@ -18,6 +21,7 @@ import dev.leialoha.mods.taverntokens.registry.ModItems;
 import dev.leialoha.mods.taverntokens.screens.ConfigScreen;
 import dev.leialoha.mods.taverntokens.screens.SignalSlider;
 import dev.leialoha.mods.taverntokens.screens.WalletButton;
+import dev.leialoha.mods.taverntokens.wallet.Currencies;
 import dev.leialoha.mods.taverntokens.wallet.ExchangeMenu;
 import dev.leialoha.mods.taverntokens.wallet.WalletContainerMenu;
 import dev.leialoha.mods.taverntokens.wallet.WalletItemStack;
@@ -48,10 +52,17 @@ import net.minecraft.network.chat.CommonComponents;
 //import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.CraftingMenu;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 @ClientGameTests(TavernTokens.MOD_ID)
@@ -124,6 +135,136 @@ public final class WalletClientGameTests {
             minecraft.player.closeContainer();
         });
         sequence.thenSucceed();
+    }
+
+    @GameTestCase(template = "testkit/floor_9x6x9", batch = "taverntokens.client.coin_jars", timeoutTicks = 1200)
+    public static void jarsTakeCoinsFromTheHand(GameTestHelper helper) {
+        ServerPlayer player = helper.getLevel().getServer().getPlayerList().getPlayers().get(0);
+        TestCleanup.after(helper, () -> player.getInventory().clearContent());
+        BlockPos pos = new BlockPos(4, 2, 4);
+        helper.setBlock(pos, ModBlocks.TIP_JAR.get());
+        helper.setBlock(pos.west(), ModBlocks.PIGGY_BANK.get());
+        helper.setBlock(pos.east(), ModBlocks.TIP_JAR.get());
+        CoinJarBlockEntity jar = (CoinJarBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(pos));
+
+        var sequence = helper.startSequence();
+        sequence.thenExecute(() -> player.getInventory().clearContent());
+        sequence.thenExecute(() -> ClientSteps.lookAt(helper, pos, Direction.NORTH, 1.5));
+        for (Item coin : List.of(ModItems.COPPER_COIN.get(), ModItems.IRON_COIN.get(), ModItems.GOLD_COIN.get())) {
+            ClientSteps.holdItem(sequence, helper, 0, new ItemStack(coin, 8));
+            sequence.thenWaitUntil(ClientSteps.waitForCrosshair(helper, pos));
+            for (int click = 0; click < 8; click++) {
+                int left = 7 - click;
+                ClientSteps.onClient(sequence, ClientSteps::useCrosshair);
+                sequence.thenWaitUntil(() -> {
+                    if (player.getMainHandItem().getCount() != left) throw failure("The coin was not put in");
+                });
+            }
+            sequence.thenIdle(CoinJarBlockEntity.CLICK_TICKS + 1);
+        }
+        sequence.thenExecute(() -> helper.assertTrue(jar.coins().size() == 3, "Expected three kinds of coins but found " + jar.coins()));
+        sequence.thenIdle(20);
+        ClientSteps.screenshot(sequence, "coin-jars", false);
+        sequence.thenExecute(() -> ClientSteps.lookAt(helper, pos, Direction.SOUTH, 1));
+        sequence.thenIdle(20);
+        ClientSteps.screenshot(sequence, "coin-pile", false);
+        sequence.thenExecute(() -> ClientSteps.lookAt(helper, pos, Direction.NORTH, 1.5));
+        sequence.thenWaitUntil(ClientSteps.waitForCrosshair(helper, pos));
+        sequence.thenIdle(5);
+        ClientSteps.onClient(sequence, ClientSteps::useCrosshair);
+        sequence.thenWaitUntil(() -> {
+            if (player.getInventory().countItem(ModItems.GOLD_COIN.get()) != 8) throw failure("The coins were not taken");
+        });
+        sequence.thenExecute(() -> {
+            player.getInventory().setItem(0, new ItemStack(ModItems.TIP_JAR.get()));
+            player.getInventory().setItem(1, new ItemStack(ModItems.PIGGY_BANK.get()));
+        });
+        sequence.thenExecute(() -> ClientSteps.lookAt(helper, pos.west(), Direction.NORTH, 1));
+        sequence.thenIdle(20);
+        ClientSteps.screenshot(sequence, "piggy-bank", true);
+        sequence.thenExecute(() -> helper.setBlock(pos.west(), ModBlocks.PIGGY_BANK.get().defaultBlockState().setValue(HorizontalDirectionalBlock.FACING, Direction.EAST)));
+        sequence.thenIdle(10);
+        ClientSteps.screenshot(sequence, "piggy-bank-side", false);
+        sequence.thenExecute(() -> {
+            helper.setBlock(pos, Blocks.GRASS_BLOCK);
+            helper.setBlock(pos.west(), ModBlocks.PIGGY_BANK.get());
+            ClientSteps.lookAt(helper, pos, Direction.NORTH, 1.5);
+        });
+        sequence.thenIdle(20);
+        ClientSteps.screenshot(sequence, "piggy-bank-size", false);
+        sequence.thenSucceed();
+    }
+
+    @GameTestCase(template = "testkit/floor_9x6x9", batch = "taverntokens.client.coin_jar_breaking", timeoutTicks = 400)
+    public static void breakingJarsFillsTheWallet(GameTestHelper helper) {
+        ServerPlayer player = helper.getLevel().getServer().getPlayerList().getPlayers().get(0);
+        long maxHeldAmount = TavernTokens.CONFIG.maxHeldAmount.get();
+        GameType mode = player.gameMode.getGameModeForPlayer();
+        boolean flying = player.getAbilities().flying;
+        Runnable emptyWallet = () -> ((PlayerWithBagInventory) player).getWalletInventory().clearContent();
+        TestCleanup.after(helper, () -> {
+            TavernTokens.CONFIG.maxHeldAmount.set(maxHeldAmount);
+            player.getInventory().clearContent();
+            emptyWallet.run();
+            player.setGameMode(mode);
+            player.getAbilities().flying = flying;
+            player.onUpdateAbilities();
+        });
+        BlockPos pos = new BlockPos(4, 2, 4);
+        BlockPos target = helper.absolutePos(pos);
+        Item gold = ModItems.GOLD_COIN.get();
+        player.getInventory().clearContent();
+        ClientSteps.lookAt(helper, pos, Direction.NORTH, 1.5);
+
+        for (GameType used : List.of(GameType.SURVIVAL, GameType.CREATIVE)) {
+            player.setGameMode(used);
+            for (Block block : List.of(ModBlocks.TIP_JAR.get(), ModBlocks.PIGGY_BANK.get())) {
+                emptyWallet.run();
+                fillJar(helper, player, pos, block);
+                helper.assertTrue(player.gameMode.destroyBlock(target), "The block should break");
+                helper.assertTrue(Wallet.of(player).count(gold) == 30, "Expected 30 coins but found " + Wallet.of(player).contents());
+                helper.assertTrue(droppedCoins(helper, target, gold) == 0, "No coins should be dropped");
+            }
+        }
+
+        emptyWallet.run();
+        TavernTokens.CONFIG.maxHeldAmount.set(1L);
+        fillJar(helper, player, pos, ModBlocks.PIGGY_BANK.get());
+        player.gameMode.destroyBlock(target);
+        helper.assertTrue(Wallet.of(player).count(gold) == 24, "Expected a full wallet but found " + Wallet.of(player).contents());
+        helper.assertTrue(droppedCoins(helper, target, gold) == 6, "The coins that don't fit should be dropped");
+        helper.succeed();
+    }
+
+    @GameTestCase(template = "testkit/floor_9x6x9", batch = "taverntokens.client.coin_jar_recipes", timeoutTicks = 200)
+    public static void jarsCanBeCrafted(GameTestHelper helper) {
+        assertCrafts(helper, ModItems.TIP_JAR.get(), "G GGPGGGG", Map.of('G', Items.GLASS_PANE, 'P', Items.PAPER));
+        assertCrafts(helper, ModItems.PIGGY_BANK.get(), " D B BBBB", Map.of('D', Currencies.find("minecraft:pink_dye"), 'B', Items.BRICK));
+        helper.succeed();
+    }
+
+    private static void assertCrafts(GameTestHelper helper, Item expected, String grid, Map<Character, Item> key) {
+        ServerPlayer player = helper.getLevel().getServer().getPlayerList().getPlayers().get(0);
+        CraftingMenu menu = new CraftingMenu(0, player.getInventory(), ContainerLevelAccess.create(helper.getLevel(), player.blockPosition()));
+        for (int slot = 0; slot < grid.length(); slot++) {
+            Item ingredient = key.get(grid.charAt(slot));
+            if (ingredient != null) menu.getSlot(slot + 1).set(new ItemStack(ingredient));
+        }
+        ItemStack result = menu.getSlot(0).getItem();
+        helper.assertTrue(result.is(expected) && result.getCount() == 1, "Expected " + expected + " but crafted " + result);
+    }
+
+    private static void fillJar(GameTestHelper helper, ServerPlayer player, BlockPos pos, Block block) {
+        helper.setBlock(pos, block);
+        CoinJarBlockEntity jar = (CoinJarBlockEntity) helper.getLevel().getBlockEntity(helper.absolutePos(pos));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.GOLD_COIN.get(), 30));
+        for (int coin = 0; coin < 30; coin++) jar.use(player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+    }
+
+    private static int droppedCoins(GameTestHelper helper, BlockPos pos, Item coin) {
+        return helper.getLevel().getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(2)).stream()
+            .map(ItemEntity::getItem).filter(stack -> stack.is(coin)).mapToInt(ItemStack::getCount).sum();
     }
 
     @GameTestCase(template = "testkit/floor_9x6x9", batch = "taverntokens.client.coin_press", timeoutTicks = 1200)
