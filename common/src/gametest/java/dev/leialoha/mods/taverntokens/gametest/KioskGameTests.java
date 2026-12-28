@@ -1,6 +1,7 @@
 package dev.leialoha.mods.taverntokens.gametest;
 
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -9,11 +10,14 @@ import java.util.concurrent.locks.LockSupport;
 
 import dev.leialoha.mods.taverntokens.TavernTokens;
 import dev.leialoha.mods.taverntokens.api.Wallet;
+import dev.leialoha.mods.taverntokens.item.BagItem;
 import dev.leialoha.mods.taverntokens.kiosk.KioskBlock;
 import dev.leialoha.mods.taverntokens.kiosk.KioskBlockEntity;
 import dev.leialoha.mods.taverntokens.kiosk.KioskMenu;
+import dev.leialoha.mods.taverntokens.kiosk.SignalLength;
 import dev.leialoha.mods.taverntokens.registry.ModBlocks;
 import dev.leialoha.mods.taverntokens.registry.ModItems;
+import dev.leialoha.mods.taverntokens.registry.ModTags;
 import dev.leialoha.mods.taverntokens.utils.PlatformHook;
 import dev.leialoha.mods.taverntokens.wallet.CoinMenu;
 
@@ -22,15 +26,23 @@ import dev.silentsean.mod.testkit.GameTests;
 import dev.silentsean.mod.testkit.TestPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.DispenserMenu;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RedstoneLampBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -90,6 +102,171 @@ public final class KioskGameTests {
             .thenSucceed();
     }
 
+    @GameTestCase(template = TEMPLATE, timeoutTicks = 200)
+    public static void paymentsUseTheInventoryThenBagsThenTheWallet(GameTestHelper helper) {
+        TestPlayer owner = new TestPlayer(helper);
+        TestPlayer buyer = new TestPlayer(helper);
+        KioskBlockEntity kiosk = place(helper, owner);
+        Item coin = ModItems.GOLD_COIN.get();
+        kiosk.setPrice(coin, 100);
+        ItemStack bag = bag(helper, coin, 30);
+        ItemStack deathBag = bag(helper, coin, 20);
+        BagItem.fill(deathBag, ModItems.IRON_COIN.get(), 7, helper.getLevel().registryAccess());
+        BagItem.makeShadowed(deathBag, true);
+        buyer.getInventory().setItem(3, bag);
+        buyer.getInventory().setItem(4, deathBag);
+        buyer.getInventory().setItem(20, new ItemStack(coin, 64));
+        Wallet wallet = Wallet.of(buyer);
+        wallet.deposit(coin, 50);
+
+        helper.startSequence()
+            .thenIdle(KioskBlockEntity.PRICE_CHANGE_TICKS + 1)
+            .thenExecute(() -> {
+                helper.assertTrue(kiosk.sell(buyer), "The coins of all three places should be enough");
+                assertAmount(helper, buyer.getInventory().countItem(coin), 0);
+                helper.assertFalse(BagItem.hasContents(buyer.getInventory().getItem(3)), "The first bag should be empty");
+                assertBag(helper, buyer.getInventory().getItem(4), coin, 14);
+                assertAmount(helper, wallet.count(coin), 50);
+                helper.assertFalse(kiosk.sell(buyer), "64 coins are not enough");
+                assertBag(helper, buyer.getInventory().getItem(4), coin, 14);
+                assertAmount(helper, wallet.count(coin), 50);
+                kiosk.setPrice(coin, 40);
+            })
+            .thenIdle(KioskBlockEntity.PRICE_CHANGE_TICKS + 1)
+            .thenExecute(() -> {
+                helper.assertTrue(kiosk.sell(buyer), "The second purchase failed");
+                assertBag(helper, buyer.getInventory().getItem(4), coin, 0);
+                assertBag(helper, buyer.getInventory().getItem(4), ModItems.IRON_COIN.get(), 7);
+                assertAmount(helper, wallet.count(coin), 24);
+                assertAmount(helper, kiosk.coins().get(coin), 140);
+                helper.assertTrue(buyer.getInventory().getItem(3).is(ModItems.MONEY_BAG.get()), "The crafted bag should stay");
+                kiosk.setPrice(ModItems.IRON_COIN.get(), 7);
+            })
+            .thenIdle(KioskBlockEntity.PRICE_CHANGE_TICKS + 1)
+            .thenExecute(() -> {
+                helper.assertTrue(kiosk.sell(buyer), "The third purchase failed");
+                helper.assertTrue(buyer.getInventory().getItem(4).isEmpty(), "The empty bag from a death should disappear");
+            })
+            .thenSucceed();
+    }
+
+    @GameTestCase(template = TEMPLATE, timeoutTicks = 200)
+    public static void dispensersBelowAreLocked(GameTestHelper helper) {
+        TestPlayer owner = new TestPlayer(helper);
+        TestPlayer buyer = new TestPlayer(helper);
+        BlockPos below = KIOSK.below();
+        helper.setBlock(below.below(), Blocks.HOPPER);
+        KioskBlockEntity kiosk = place(helper, owner);
+        helper.setBlock(below, Blocks.DISPENSER);
+        BlockPos pos = helper.absolutePos(below);
+        DispenserBlockEntity dispenser = (DispenserBlockEntity) helper.getLevel().getBlockEntity(pos);
+        dispenser.setItem(0, new ItemStack(Items.STICK, 10));
+        helper.setBlock(below.east(), Blocks.REDSTONE_BLOCK);
+        helper.setBlock(KIOSK.west(), Blocks.REDSTONE_BLOCK);
+        kiosk.setPrice(ModItems.GOLD_COIN.get(), 1);
+        Wallet.of(buyer).deposit(ModItems.GOLD_COIN.get(), 1);
+
+        click(helper, buyer, below);
+        helper.assertTrue(buyer.containerMenu == buyer.inventoryMenu, "A buyer opened the dispenser");
+        click(helper, owner, below);
+        helper.assertTrue(owner.containerMenu instanceof DispenserMenu, "The owner cannot open the dispenser");
+        helper.assertTrue(helper.getBlockState(below).getDestroyProgress(buyer, helper.getLevel(), pos) == 0, "A buyer can break the dispenser");
+        helper.assertTrue(helper.getBlockState(below).getDestroyProgress(owner, helper.getLevel(), pos) > 0, "The owner cannot break the dispenser");
+        float resistance = new ExplosionDamageCalculator().getBlockExplosionResistance(null, helper.getLevel(), pos, helper.getBlockState(below),
+            Fluids.EMPTY.defaultFluidState()).orElse(0F);
+        helper.assertTrue(resistance >= 1200, "Explosions break the dispenser");
+
+        helper.startSequence()
+            .thenIdle(KioskBlockEntity.PRICE_CHANGE_TICKS + 10)
+            .thenExecute(() -> {
+                assertAmount(helper, dispenser.getItem(0).getCount(), 10);
+                helper.assertTrue(kiosk.sell(buyer), "The purchase failed");
+            })
+            .thenIdle(30)
+            .thenExecute(() -> {
+                assertAmount(helper, dispenser.getItem(0).getCount(), 9);
+                helper.setBlock(KIOSK, Blocks.AIR);
+                helper.assertTrue(helper.getBlockState(below).getDestroyProgress(buyer, helper.getLevel(), pos) > 0, "The lock should end with the kiosk");
+            })
+            .thenWaitUntil(() -> helper.assertTrue(dispenser.getItem(0).getCount() < 8, "Without a kiosk, redstone and hoppers should work again"))
+            .thenSucceed();
+    }
+
+    @GameTestCase(template = TEMPLATE)
+    public static void onlyItemsInTheCoinTagAreListed(GameTestHelper helper) {
+        TestPlayer owner = new TestPlayer(helper);
+        KioskMenu menu = new KioskMenu(1, owner.getInventory(), place(helper, owner));
+        menu.clickMenuButton(owner, KioskMenu.CHOOSE);
+        menu.broadcastChanges();
+        List<Item> listed = menu.slots.stream().skip(KioskMenu.CHOICE_SLOT).filter(Slot::hasItem).map(slot -> slot.getItem().getItem()).toList();
+        List<Item> tagged = BuiltInRegistries.ITEM.stream().filter(item -> new ItemStack(item).is(ModTags.COINS)).toList();
+        helper.assertTrue(listed.contains(ModItems.COPPER_COIN.get()) && listed.contains(ModItems.NETHERITE_COIN.get()), "Expected the mod's coins but got " + listed);
+        helper.assertTrue(listed.size() == tagged.size() && tagged.containsAll(listed), "Expected " + tagged + " but got " + listed);
+        helper.succeed();
+    }
+
+    @GameTestCase(template = TEMPLATE)
+    public static void manyCoinsAreSplitIntoPages(GameTestHelper helper) throws ReflectiveOperationException {
+        TestPlayer owner = new TestPlayer(helper);
+        KioskMenu menu = new KioskMenu(1, owner.getInventory(), place(helper, owner));
+        List<Item> coins = BuiltInRegistries.ITEM.stream().filter(item -> item != Items.AIR).limit(2 * CoinMenu.CHOICES + 1).toList();
+        Field listed = KioskMenu.class.getDeclaredField("coins");
+        listed.setAccessible(true);
+        listed.set(menu, coins);
+        menu.clickMenuButton(owner, KioskMenu.CHOOSE);
+        helper.assertTrue(menu.hasPages() && !menu.canPageBack() && menu.canPageForward(), "The first page should only go forward");
+        for (int press = 0; press < 5; press++) menu.clickMenuButton(owner, KioskMenu.NEXT_PAGE);
+        menu.broadcastChanges();
+        helper.assertTrue(menu.canPageBack() && !menu.canPageForward(), "The last page should only go back");
+        helper.assertTrue(menu.getSlot(KioskMenu.CHOICE_SLOT).getItem().is(coins.get(48)) && !menu.getSlot(KioskMenu.CHOICE_SLOT + 1).hasItem(), "The last page should have one coin");
+        helper.assertFalse(menu.clickMenuButton(owner, KioskMenu.SELECT + 1), "An empty place cannot be chosen");
+        menu.clickMenuButton(owner, KioskMenu.PREVIOUS_PAGE);
+        menu.clickMenuButton(owner, KioskMenu.SELECT + 3);
+        menu.clickMenuButton(owner, KioskMenu.CHOOSE);
+        menu.broadcastChanges();
+        helper.assertTrue(menu.getSlot(KioskMenu.COIN_SLOT).getItem().is(coins.get(27)), "The wrong coin was chosen");
+        helper.assertTrue(menu.getSlot(KioskMenu.CHOICE_SLOT + 3).getItem().is(coins.get(27)), "The list should open at the chosen coin");
+        helper.succeed();
+    }
+
+    @GameTestCase(template = TEMPLATE, timeoutTicks = 200)
+    public static void theSignalStaysOnAsLongAsSet(GameTestHelper helper) {
+        TestPlayer owner = new TestPlayer(helper);
+        KioskBlockEntity kiosk = place(helper, owner);
+        KioskMenu menu = new KioskMenu(1, owner.getInventory(), kiosk);
+        assertAmount(helper, kiosk.signalTicks(), KioskBlock.PULSE_TICKS);
+        for (int step = 0; step < SignalLength.STEPS; step++) {
+            helper.assertTrue(menu.clickMenuButton(owner, KioskMenu.SET_SIGNAL + step), "The signal cannot be set to step " + step);
+            assertAmount(helper, kiosk.signalTicks(), step < 20 ? step + 1 : (step - 18) * 20);
+            assertAmount(helper, SignalLength.step(kiosk.signalTicks()), step);
+        }
+        assertAmount(helper, kiosk.signalTicks(), 200);
+        helper.assertFalse(menu.clickMenuButton(owner, KioskMenu.SET_SIGNAL + SignalLength.STEPS), "The signal cannot be longer than 10 seconds");
+        menu.clickMenuButton(new TestPlayer(helper), KioskMenu.SET_SIGNAL);
+        assertAmount(helper, kiosk.signalTicks(), 200);
+        menu.clickMenuButton(owner, KioskMenu.SET_SIGNAL + SignalLength.step(60));
+        assertAmount(helper, kiosk.signalTicks(), 60);
+        helper.setBlock(KIOSK.below(), Blocks.IRON_TRAPDOOR);
+
+        long[] start = new long[1];
+        kiosk.pulse();
+        helper.startSequence()
+            .thenWaitUntil(() -> assertPowered(helper, true))
+            .thenExecute(() -> {
+                start[0] = helper.getTick();
+                helper.assertTrue(helper.getBlockState(KIOSK.below()).getValue(TrapDoorBlock.OPEN), "The trapdoor should open");
+            })
+            .thenIdle(50)
+            .thenExecute(() -> assertPowered(helper, true))
+            .thenWaitUntil(() -> assertPowered(helper, false))
+            .thenExecute(() -> {
+                long ticks = helper.getTick() - start[0];
+                helper.assertTrue(ticks >= 58 && ticks <= 62, "The signal was on for " + ticks + " ticks");
+                helper.assertFalse(helper.getBlockState(KIOSK.below()).getValue(TrapDoorBlock.OPEN), "The trapdoor should close");
+            })
+            .thenSucceed();
+    }
+
     @GameTestCase(template = TEMPLATE)
     public static void newPricesCannotSurpriseBuyers(GameTestHelper helper) {
         TestPlayer owner = new TestPlayer(helper);
@@ -124,9 +301,18 @@ public final class KioskGameTests {
         helper.assertTrue(buyer.containerMenu == buyer.inventoryMenu, "Only the owner should open the settings");
 
         Item first = ownerMenu.getSlot(KioskMenu.COIN_SLOT).getItem().getItem();
-        type(ownerMenu, owner, "1250", CoinMenu.NEXT_COIN);
+        helper.assertFalse(ownerMenu.clickMenuButton(owner, KioskMenu.SELECT + 1), "The list of coins is not open yet");
+        buyerMenu.clickMenuButton(buyer, KioskMenu.CHOOSE);
+        helper.assertFalse(buyerMenu.isChoosing(), "A buyer can choose the coin");
+        ownerMenu.clickMenuButton(owner, KioskMenu.CHOOSE);
+        ownerMenu.broadcastChanges();
+        Item second = ownerMenu.getSlot(KioskMenu.CHOICE_SLOT + 1).getItem().getItem();
+        ownerMenu.clickMenuButton(owner, KioskMenu.SELECT + 1);
+        ownerMenu.broadcastChanges();
+        helper.assertTrue(ownerMenu.getSlot(KioskMenu.COIN_SLOT).getItem().is(second), "The coin was not chosen");
+        helper.assertTrue(!ownerMenu.isChoosing() && !ownerMenu.getSlot(KioskMenu.CHOICE_SLOT).hasItem(), "The list should close after choosing");
         type(ownerMenu, owner, "1250", KioskMenu.SET_PRICE);
-        helper.assertTrue(kiosk.price() == 1250 && kiosk.priceCoin() != first, "The price was not set: " + kiosk.price() + " of " + kiosk.priceCoin());
+        helper.assertTrue(kiosk.price() == 1250 && kiosk.priceCoin() == second && second != first, "The price was not set: " + kiosk.price() + " of " + kiosk.priceCoin());
         type(buyerMenu, buyer, "1", KioskMenu.SET_PRICE);
         buyerMenu.clickMenuButton(buyer, KioskMenu.TOGGLE_COMPUTERS);
         helper.assertTrue(kiosk.price() == 1250 && !kiosk.areComputersAllowed(), "A buyer changed the kiosk");
@@ -188,6 +374,7 @@ public final class KioskGameTests {
         KioskBlockEntity kiosk = place(helper, owner);
         kiosk.setPrice(ModItems.NETHERITE_COIN.get(), 7_000_000_000L);
         kiosk.setComputersAllowed(true);
+        kiosk.setSignalTicks(160);
         BlockPos pos = helper.absolutePos(KIOSK);
         var registries = helper.getLevel().registryAccess();
         //? if >=1.21 {
@@ -196,6 +383,7 @@ public final class KioskGameTests {
         KioskBlockEntity loaded = (KioskBlockEntity) KioskBlockEntity.loadStatic(pos, kiosk.getBlockState(), kiosk.saveWithFullMetadata());
         //?}
         helper.assertTrue(loaded.price() == 7_000_000_000L && loaded.priceCoin() == ModItems.NETHERITE_COIN.get(), "The price was lost");
+        assertAmount(helper, loaded.signalTicks(), 160);
         helper.assertTrue(loaded.isOwner(owner) && loaded.areComputersAllowed(), "The owner or the setting was lost");
         helper.succeed();
     }
@@ -274,8 +462,22 @@ public final class KioskGameTests {
         menu.clickMenuButton(player, action);
     }
 
+    private static ItemStack bag(GameTestHelper helper, Item coin, long amount) {
+        ItemStack bag = new ItemStack(ModItems.MONEY_BAG.get());
+        BagItem.fill(bag, coin, amount, helper.getLevel().registryAccess());
+        return bag;
+    }
+
+    private static void assertBag(GameTestHelper helper, ItemStack bag, Item coin, long expected) {
+        assertAmount(helper, BagItem.count(bag, coin, helper.getLevel().registryAccess()), expected);
+    }
+
     private static void click(GameTestHelper helper, TestPlayer player) {
-        BlockPos pos = helper.absolutePos(KIOSK);
+        click(helper, player, KIOSK);
+    }
+
+    private static void click(GameTestHelper helper, TestPlayer player, BlockPos block) {
+        BlockPos pos = helper.absolutePos(block);
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.NORTH, pos, false);
         //? if >=1.21 {
         /*helper.getLevel().getBlockState(pos).useWithoutItem(helper.getLevel(), player, hit);

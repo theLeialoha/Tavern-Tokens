@@ -5,6 +5,10 @@
     "compatibilityLevel": "JAVA_${java}",
     "refmap": "taverntokens.refmap.json",
     "mixins": [
+        "common.BlockStateBaseMixin",
+        "common.DispenserBlockMixin",
+        "common.ExplosionDamageCalculatorMixin",
+        "common.HopperBlockEntityMixin",
         "common.PlayerMixin",
         "common.ServerGamePacketMixin",
         "common.ServerLoginPacketMixin",

@@ -9,7 +9,7 @@ Tavern Tokens is a mod that adds a unique currency system to the game based on t
 One of the best things about this mod is that it empowers modders and developers to create their own custom currency that can be stored in the wallet. This mod includes a custom item tag to simplify adding new currencies to the wallet.
 
 ### Quick note for our mod and modpack developers.
-If you wish to create your own currency, make sure to add the tag `taverntokens:valid_currency` to any items you like to be placed in the wallet. Also note that any currency that is placed in the wallet will be stripped of all other NBT tags. This means if you want to create an item with a custom lore or display **YOU MUST** mod that within your item.
+If you wish to create your own currency, make sure to add the tag `taverntokens:valid_currency` to any items you like to be placed in the wallet. Wallet kiosks only list items with the tag `taverntokens:coins`, which are also allowed in the wallet. Also note that any currency that is placed in the wallet will be stripped of all other NBT tags. This means if you want to create an item with a custom lore or display **YOU MUST** mod that within your item.
 
 ### Letting players exchange coins
 Players can turn coins into others from their wallet, once the server allows it. Set `coin_conversions` in `config/taverntokens/taverntokens.properties`, or use "Coin Conversions" in the config screen for a singleplayer or LAN world:

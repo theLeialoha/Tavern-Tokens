@@ -16,6 +16,7 @@ import dev.leialoha.mods.taverntokens.press.CoinPressBlockEntity;
 import dev.leialoha.mods.taverntokens.registry.ModBlocks;
 import dev.leialoha.mods.taverntokens.registry.ModItems;
 import dev.leialoha.mods.taverntokens.screens.ConfigScreen;
+import dev.leialoha.mods.taverntokens.screens.SignalSlider;
 import dev.leialoha.mods.taverntokens.screens.WalletButton;
 import dev.leialoha.mods.taverntokens.wallet.ExchangeMenu;
 import dev.leialoha.mods.taverntokens.wallet.WalletContainerMenu;
@@ -30,6 +31,10 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+//? if >=26.1 {
+/*import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
+*///?}
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -51,6 +56,12 @@ import net.minecraft.world.phys.Vec3;
 
 @ClientGameTests(TavernTokens.MOD_ID)
 public final class WalletClientGameTests {
+
+    //? if >=26.3 {
+    /*private static final int LEFT_BUTTON = 1;
+    *///?} elif >=26.1 {
+    /*private static final int LEFT_BUTTON = 0;
+    *///?}
 
     private WalletClientGameTests() {}
 
@@ -206,7 +217,26 @@ public final class WalletClientGameTests {
         });
         ClientSteps.screenshot(sequence, "kiosk-paid", true);
         openKiosk(sequence, player);
+        ClientSteps.screenshot(sequence, "kiosk-signal-default", true);
+        dragSignal(sequence, kiosk, 0.5, 15);
+        ClientSteps.screenshot(sequence, "kiosk-signal-ticks", true);
+        dragSignal(sequence, kiosk, 1, 200);
+        dragSignal(sequence, kiosk, 0, 1);
+        dragSignal(sequence, kiosk, 22 / 28.0, 80);
         ClientSteps.screenshot(sequence, "kiosk-manage", true);
+        ClientSteps.onClient(sequence, minecraft -> ClientSteps.clickWidget(minecraft, widget -> widget.getWidth() == 22));
+        sequence.thenWaitUntil(() -> ClientSteps.checkOnClient(minecraft -> {
+            if (!minecraft.player.containerMenu.getSlot(KioskMenu.CHOICE_SLOT + 1).hasItem()) throw failure("Still waiting for the list of coins");
+        }));
+        sequence.thenIdle(5);
+        ClientSteps.screenshot(sequence, "kiosk-choose", true);
+        ClientSteps.onClient(sequence, minecraft -> ClientSteps.clickWidget(minecraft,
+            widget -> widget.getWidth() == KioskMenu.SLOT_SIZE && widget.getX() > minecraft.getWindow().getGuiScaledWidth() / 2 - 60));
+        sequence.thenWaitUntil(() -> ClientSteps.checkOnClient(minecraft -> {
+            if (!minecraft.player.containerMenu.getSlot(KioskMenu.COIN_SLOT).getItem().is(ModItems.GOLD_COIN.get())) throw failure("Still waiting for the gold coin");
+        }));
+        sequence.thenIdle(5);
+        ClientSteps.screenshot(sequence, "kiosk-chosen", true);
         ClientSteps.onClient(sequence, minecraft -> click(minecraft, "Collect"));
         sequence.thenWaitUntil(() -> {
             if (wallet.count(ModItems.COPPER_COIN.get()) != 5000) throw failure("The coins were not collected");
@@ -223,6 +253,37 @@ public final class WalletClientGameTests {
         sequence.thenIdle(20);
         ClientSteps.screenshot(sequence, "kiosk-expensive", false);
         sequence.thenSucceed();
+    }
+
+    private static void dragSignal(GameTestSequence sequence, KioskBlockEntity kiosk, double position, int ticks) {
+        ClientSteps.onClient(sequence, minecraft -> {
+            //? if >=26.2 {
+            /*Screen screen = minecraft.gui.screen();
+            *///?} else {
+            Screen screen = minecraft.screen;
+            //?}
+            AbstractWidget slider = screen.children().stream().filter(SignalSlider.class::isInstance).map(AbstractWidget.class::cast).findFirst().orElseThrow();
+            double start = slider.getX() + slider.getWidth() / 3.0;
+            double end = slider.getX() + 4 + position * (slider.getWidth() - 8);
+            double y = slider.getY() + 5;
+            //? if >=26.1 {
+            /*int button = LEFT_BUTTON;
+            screen.mouseClicked(new MouseButtonEvent(start, y, new MouseButtonInfo(button, 0)), false);
+            MouseButtonEvent event = new MouseButtonEvent(end, y, new MouseButtonInfo(button, 0));
+            screen.mouseDragged(event, end - start, 0);
+            screen.mouseReleased(event);
+            screen.mouseDragged(new MouseButtonEvent(start, y, new MouseButtonInfo(button, 0)), start - end, 0);
+            *///?} else {
+            screen.mouseClicked(start, y, 0);
+            screen.mouseDragged(end, y, 0, end - start, 0);
+            screen.mouseReleased(end, y, 0);
+            screen.mouseDragged(start, y, 0, start - end, 0);
+            //?}
+        });
+        sequence.thenIdle(5);
+        sequence.thenExecute(() -> {
+            if (kiosk.signalTicks() != ticks) throw failure("Expected a signal of " + ticks + " ticks but found " + kiosk.signalTicks());
+        });
     }
 
     private static void openKiosk(GameTestSequence sequence, ServerPlayer player) {
@@ -248,6 +309,7 @@ public final class WalletClientGameTests {
         });
         Wallet wallet = Wallet.of(player);
         wallet.deposit(ModItems.GOLD_COIN.get(), 640);
+        wallet.deposit(ModItems.IRON_COIN.get(), 90_000);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.MONEY_BAG.get()));
 
         var sequence = helper.startSequence();
@@ -264,6 +326,25 @@ public final class WalletClientGameTests {
         sequence.thenWaitUntil(() -> {
             if (wallet.count(ModItems.GOLD_COIN.get()) != 440) throw failure("The bag was not filled");
         });
+        ClientSteps.onClient(sequence, minecraft -> ClientSteps.clickWidget(minecraft, widget -> widget.isActive() && widget.getWidth() == 22));
+        sequence.thenWaitUntil(() -> ClientSteps.checkOnClient(minecraft -> {
+            if (!((BagMenu) minecraft.player.containerMenu).isChoosing()) throw failure("Still waiting for the list of coins");
+        }));
+        sequence.thenIdle(5);
+        ClientSteps.screenshot(sequence, "money-bag-choose", true);
+        ClientSteps.onClient(sequence, minecraft -> ClientSteps.clickWidget(minecraft,
+            widget -> widget.isActive() && widget.getWidth() == BagMenu.SLOT_SIZE && widget.getX() > minecraft.getWindow().getGuiScaledWidth() / 2 - 60));
+        sequence.thenWaitUntil(() -> ClientSteps.checkOnClient(minecraft -> {
+            if (((BagMenu) minecraft.player.containerMenu).available() != 90_000) throw failure("Still waiting for the iron coins");
+        }));
+        ClientSteps.onClient(sequence, minecraft -> ClientSteps.typeInto(minecraft, box -> true, "80000"));
+        sequence.thenIdle(5);
+        ClientSteps.onClient(sequence, minecraft -> click(minecraft, "Put in Bag"));
+        sequence.thenWaitUntil(() -> ClientSteps.checkOnClient(minecraft -> {
+            if (((BagMenu) minecraft.player.containerMenu).amount(1) != 80_000) throw failure("The bag does not list the iron coins");
+        }));
+        sequence.thenIdle(5);
+        ClientSteps.screenshot(sequence, "money-bag-contents", true);
         ClientSteps.onClient(sequence, minecraft -> minecraft.player.closeContainer());
         sequence.thenIdle(5);
         ClientSteps.onClient(sequence, minecraft -> minecraft.gameMode.useItem(minecraft.player, InteractionHand.MAIN_HAND));

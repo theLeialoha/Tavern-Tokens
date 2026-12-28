@@ -16,9 +16,12 @@ import net.minecraft.world.item.ItemStack;
 public abstract class CoinMenu extends AbstractContainerMenu {
 
     public static final int CLEAR_AMOUNT = 10;
-    public static final int PREVIOUS_COIN = 11;
-    public static final int NEXT_COIN = 12;
-    protected static final int FIRST_ACTION = 13;
+    protected static final int FIRST_ACTION = 11;
+
+    public static final int SLOT_SIZE = 18;
+    public static final int COLUMNS = 8;
+    public static final int CHOICES = 3 * COLUMNS;
+    private static final int GRID_X = 17;
 
     private final Container display;
     private long typedAmount;
@@ -28,16 +31,28 @@ public abstract class CoinMenu extends AbstractContainerMenu {
         this.display = new SimpleContainer(displays);
     }
 
+    public static int gridX(int index) {
+        return GRID_X + index % COLUMNS * SLOT_SIZE;
+    }
+
+    public static int gridY(int top, int index) {
+        return top + index / COLUMNS * SLOT_SIZE;
+    }
+
     protected abstract void refresh();
 
     protected abstract boolean perform(Player player, int action);
 
     protected final void addDisplay(int index, int x, int y, BooleanSupplier visible) {
-        addSlot(new DisplaySlot(display, index, x, y, visible, true));
+        addSlot(new DisplaySlot(display, index, x, y, visible, () -> true, null));
     }
 
     protected final void addButtonDisplay(int index, int x, int y) {
-        addSlot(new DisplaySlot(display, index, x, y, () -> !display.getItem(index).isEmpty(), false));
+        addSlot(new DisplaySlot(display, index, x, y, () -> !display.getItem(index).isEmpty(), () -> false, null));
+    }
+
+    protected final void addAmountDisplay(int index, int x, int y, LongSupplier amount, BooleanSupplier highlightable) {
+        addSlot(new DisplaySlot(display, index, x, y, () -> !display.getItem(index).isEmpty(), highlightable, amount));
     }
 
     protected final void show(int index, ItemStack stack) {
@@ -102,9 +117,10 @@ public abstract class CoinMenu extends AbstractContainerMenu {
     private static final class DisplaySlot extends Slot {
 
         private final BooleanSupplier visible;
-        private final boolean highlightable;
+        private final BooleanSupplier highlightable;
+        private final LongSupplier amount;
 
-        private DisplaySlot(Container container, int index, int x, int y, BooleanSupplier visible, boolean highlightable) {
+        private DisplaySlot(Container container, int index, int x, int y, BooleanSupplier visible, BooleanSupplier highlightable, LongSupplier amount) {
             //? if >=26.4 {
             /*super(container, index, x, y, Section.CONTAINER);
             *///?} else {
@@ -112,6 +128,13 @@ public abstract class CoinMenu extends AbstractContainerMenu {
             //?}
             this.visible = visible;
             this.highlightable = highlightable;
+            this.amount = amount;
+        }
+
+        @Override
+        public ItemStack getItem() {
+            ItemStack stack = super.getItem();
+            return amount == null || stack.isEmpty() || amount.getAsLong() <= 0 ? stack : new WalletItemStack(stack.getItem(), amount.getAsLong());
         }
 
         @Override
@@ -131,7 +154,7 @@ public abstract class CoinMenu extends AbstractContainerMenu {
 
         @Override
         public boolean isHighlightable() {
-            return highlightable;
+            return highlightable.getAsBoolean();
         }
     }
 }

@@ -16,8 +16,12 @@ public final class Currencies {
 
     private Currencies() {}
 
-    public static List<Item> all() {
-        return BuiltInRegistries.ITEM.stream().filter(Currencies::isCurrency).sorted(Comparator.comparing(Currencies::id)).toList();
+    public static List<Item> coins() {
+        return BuiltInRegistries.ITEM.stream().filter(Currencies::isCoin).sorted(Comparator.comparing(Currencies::id)).toList();
+    }
+
+    public static boolean isCoin(Item item) {
+        return new ItemStack(item).is(ModTags.COINS);
     }
 
     public static boolean isCurrency(Item item) {

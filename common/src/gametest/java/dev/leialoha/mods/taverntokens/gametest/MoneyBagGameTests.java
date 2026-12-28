@@ -51,6 +51,44 @@ public final class MoneyBagGameTests {
         assertAmount(helper, wallet.count(coin), 1000);
         helper.succeed();
     }
+
+    @GameTestCase(template = TEMPLATE)
+    public static void clickingTheCoinChoosesAnother(GameTestHelper helper) {
+        TestPlayer player = new TestPlayer(helper);
+        Wallet wallet = Wallet.of(player);
+        wallet.deposit(ModItems.GOLD_COIN.get(), 1000);
+        wallet.deposit(ModItems.IRON_COIN.get(), 90_000);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.MONEY_BAG.get()));
+
+        BagMenu menu = new BagMenu(1, player, InteractionHand.MAIN_HAND);
+        assertAmount(helper, menu.amount(0), 0);
+        helper.assertFalse(menu.clickMenuButton(player, BagMenu.SELECT + 1), "Coins cannot be chosen from the bag's own list");
+        menu.clickMenuButton(player, BagMenu.CHOOSE);
+        helper.assertTrue(menu.isChoosing(), "Clicking the coin should list the wallet");
+        assertEntry(helper, menu, 0, ModItems.GOLD_COIN.get(), 1000);
+        assertEntry(helper, menu, 1, ModItems.IRON_COIN.get(), 90_000);
+        helper.assertFalse(menu.clickMenuButton(player, BagMenu.SELECT + 2), "There is no third coin");
+        menu.clickMenuButton(player, BagMenu.SELECT + 1);
+        helper.assertFalse(menu.isChoosing(), "The list should close after choosing");
+        assertAmount(helper, menu.available(), 90_000);
+
+        type(menu, player, "80000", BagMenu.FILL);
+        assertEntry(helper, menu, 0, ModItems.IRON_COIN.get(), 80_000);
+        menu.clickMenuButton(player, BagMenu.CHOOSE);
+        menu.clickMenuButton(player, BagMenu.SELECT);
+        type(menu, player, "5", BagMenu.FILL);
+        assertEntry(helper, menu, 0, ModItems.IRON_COIN.get(), 80_000);
+        assertEntry(helper, menu, 1, ModItems.GOLD_COIN.get(), 5);
+        assertAmount(helper, wallet.count(ModItems.IRON_COIN.get()), 10_000);
+        assertAmount(helper, wallet.count(ModItems.GOLD_COIN.get()), 995);
+        helper.succeed();
+    }
+
+    private static void assertEntry(GameTestHelper helper, BagMenu menu, int index, Item coin, long amount) {
+        helper.assertTrue(menu.getSlot(BagMenu.LIST_SLOT + index).getItem().is(coin), "Expected " + coin + " at " + index);
+        assertAmount(helper, menu.amount(index), amount);
+    }
+
     private static void type(CoinMenu menu, TestPlayer player, String amount, int action) {
         menu.clickMenuButton(player, CoinMenu.CLEAR_AMOUNT);
         amount.chars().forEach(digit -> menu.clickMenuButton(player, digit - '0'));

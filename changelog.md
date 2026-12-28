@@ -1,21 +1,14 @@
 ## Changelog
 
-### Fixes
-
-- The config button now works on every version, even without Cloth Config
-
 ### Changes
 
-- Added the coin press. Put an ingot on its plate, hold Right Click on the arm and look down to press 4 coins
-- Added pressing recipes for copper, iron, gold and netherite coins, which data packs can change
-- Added a config option that limits the coin press to admins
-- Added the wallet kiosk. It shows its price, and players click it to pay from their wallet. Its owner sneaks and clicks to set the price and collect the coins. Every purchase sends a redstone pulse out of the bottom
-- Computers from CC: Tweaked can read the kiosk and see every sale. They can also change the price and pulse it, if its owner allows that
-- Players can now exchange coins in their wallet. The new `coin_conversions` config option of the server sets which coins, at what ratio, and if it works in both directions
-- Added the `conversion_reduction` config option, a percentage of coins that players lose when they exchange back to smaller coins
-- The money bag can now be crafted. Use an empty one to fill it with coins from your wallet. Bags dropped on death still disappear after use
-- The money bag on every player's belt is now a free cosmetic of LAPI. Pick it in the LAPI settings or on the website
-- Removed the `/tavern cosmetics` command, which never did anything
+- The wallet kiosk now takes coins from your inventory first, then from money bags in your inventory, and then from your wallet
+- A dispenser or dropper right below a wallet kiosk is now locked. Only the kiosk's owner and admins can open or break it, explosions don't break it, hoppers can't empty it, and only the kiosk can set it off
+- The owner of a kiosk can now set how long its redstone signal stays on after a purchase, from 1 tick to 10 seconds. Use a longer one for doors
+- Click the coin in the money bag's screen to choose from the coins in your wallet. The wallet kiosk's settings have the same button, with every coin
+- Wallet kiosks can now only be priced in items with the tag `taverntokens:coins`, so Numismatics cards are no longer offered. Other mods and datapacks should add their coins to that tag
+- The money bag's screen now lists the coins you put in the bag
+- While you pull the coin press's arm, a spark shows where its end has to be to press the coins
 
 ---
 

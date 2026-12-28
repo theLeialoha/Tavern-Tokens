@@ -8,12 +8,12 @@ import java.util.WeakHashMap;
 import java.util.concurrent.CopyOnWriteArraySet;
 
 import dev.leialoha.mods.taverntokens.api.Wallet;
-import dev.leialoha.mods.taverntokens.item.BagItem;
 import dev.leialoha.mods.taverntokens.registry.ModBlockEntities;
-import dev.leialoha.mods.taverntokens.registry.ModItems;
 import dev.leialoha.mods.taverntokens.utils.Nbt;
 import dev.leialoha.mods.taverntokens.utils.Players;
 import dev.leialoha.mods.taverntokens.wallet.Currencies;
+import dev.leialoha.mods.taverntokens.wallet.PlayerCoins;
+import dev.leialoha.mods.taverntokens.wallet.StoredCoins;
 
 import net.minecraft.core.BlockPos;
 //? if >=26.4 {
@@ -22,7 +22,6 @@ import net.minecraft.core.BlockPos;
 /*import net.minecraft.core.HolderLookup;
 *///?}
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -57,6 +56,7 @@ public class KioskBlockEntity extends BlockEntity {
     private long price;
     private boolean computersAllowed;
     private int pulses;
+    private int signalTicks = KioskBlock.PULSE_TICKS;
     private long lockedUntil;
 
     public KioskBlockEntity(BlockPos pos, BlockState state) {
@@ -115,6 +115,15 @@ public class KioskBlockEntity extends BlockEntity {
         setChanged();
     }
 
+    public int signalTicks() {
+        return signalTicks;
+    }
+
+    public void setSignalTicks(int ticks) {
+        signalTicks = SignalLength.clamp(ticks);
+        setChanged();
+    }
+
     public Map<Item, Long> coins() {
         return Collections.unmodifiableMap(coins);
     }
@@ -145,7 +154,7 @@ public class KioskBlockEntity extends BlockEntity {
         if (isPriceNew()) return message("price_changed");
         Component coin = new ItemStack(priceCoin).getHoverName();
         if (sell(buyer)) return message("paid", Currencies.exact(price), coin);
-        return message("too_expensive", Currencies.exact(price), coin, Currencies.exact(Wallet.of(buyer).count(priceCoin)));
+        return message("too_expensive", Currencies.exact(price), coin, Currencies.exact(new PlayerCoins(buyer, priceCoin).count()));
     }
 
     private static Component message(String name, Object... values) {
@@ -155,7 +164,7 @@ public class KioskBlockEntity extends BlockEntity {
     public boolean sell(ServerPlayer buyer) {
         if (price <= 0 || isPriceNew()) return false;
         long stored = coins.getOrDefault(priceCoin, 0L);
-        if (stored > Long.MAX_VALUE - price || !Wallet.of(buyer).withdraw(priceCoin, price)) return false;
+        if (stored > Long.MAX_VALUE - price || !new PlayerCoins(buyer, priceCoin).withdraw(price)) return false;
         coins.put(priceCoin, stored + price);
         pulse();
         level.playSound(null, worldPosition, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.5F, 1.2F);
@@ -189,23 +198,7 @@ public class KioskBlockEntity extends BlockEntity {
     }
 
     public void dropCoins() {
-        if (level == null || level.isClientSide() || coins.isEmpty()) return;
-        ItemStack bag = newBag();
-        for (Map.Entry<Item, Long> entry : coins.entrySet()) {
-            if (!BagItem.fits(bag, entry.getKey(), entry.getValue(), level.registryAccess())) {
-                Block.popResource(level, worldPosition, bag);
-                bag = newBag();
-            }
-            BagItem.fill(bag, entry.getKey(), entry.getValue(), level.registryAccess());
-        }
-        Block.popResource(level, worldPosition, bag);
-        coins.clear();
-    }
-
-    private static ItemStack newBag() {
-        ItemStack bag = new ItemStack(ModItems.MONEY_BAG.get());
-        BagItem.makeShadowed(bag, true);
-        return bag;
+        if (level != null && !level.isClientSide()) StoredCoins.dropBags(level, worldPosition, coins);
     }
 
     private CompoundTag writeShown() {
@@ -221,14 +214,8 @@ public class KioskBlockEntity extends BlockEntity {
         CompoundTag tag = writeShown();
         tag.putInt("ComputersAllowed", computersAllowed ? 1 : 0);
         tag.putInt("Pulses", pulses);
-        ListTag stored = new ListTag();
-        coins.forEach((coin, amount) -> {
-            CompoundTag entry = new CompoundTag();
-            entry.putString("id", Currencies.id(coin));
-            entry.putLong("Count", amount);
-            stored.add(entry);
-        });
-        tag.put("Coins", stored);
+        tag.putInt("SignalTicks", signalTicks);
+        tag.put("Coins", StoredCoins.write(coins));
         return tag;
     }
 
@@ -239,14 +226,8 @@ public class KioskBlockEntity extends BlockEntity {
         price = priceCoin == null ? 0 : Math.max(0, Nbt.getLong(tag, "Price"));
         computersAllowed = Nbt.getInt(tag, "ComputersAllowed", 0) != 0;
         pulses = Nbt.getInt(tag, "Pulses", 0);
-        coins.clear();
-        ListTag stored = Nbt.getList(tag, "Coins");
-        for (int index = 0; index < stored.size(); index++) {
-            CompoundTag entry = Nbt.getCompound(stored, index);
-            Item coin = Currencies.find(Nbt.getString(entry, "id"));
-            long amount = Nbt.getLong(entry, "Count");
-            if (coin != null && amount > 0) coins.put(coin, amount);
-        }
+        signalTicks = SignalLength.clamp(Nbt.getInt(tag, "SignalTicks", KioskBlock.PULSE_TICKS));
+        StoredCoins.read(coins, Nbt.getList(tag, "Coins"));
     }
 
     //? if >=26.1 {

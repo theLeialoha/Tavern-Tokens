@@ -72,7 +72,7 @@ public class KioskBlock extends FacingBlock implements EntityBlock {
             if (kiosk.hasPulses()) level.scheduleTick(pos, this, PAUSE_TICKS);
         } else if (kiosk.takePulse()) {
             setPowered(state, level, pos, true);
-            level.scheduleTick(pos, this, PULSE_TICKS);
+            level.scheduleTick(pos, this, kiosk.signalTicks());
         }
     }
 
