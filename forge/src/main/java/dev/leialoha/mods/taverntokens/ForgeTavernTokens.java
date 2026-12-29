@@ -12,6 +12,7 @@ import dev.leialoha.mods.taverntokens.registry.ModCreativeTabs;
 import dev.leialoha.mods.taverntokens.registry.ModItems;
 import dev.leialoha.mods.taverntokens.registry.ModMenus;
 import dev.leialoha.mods.taverntokens.registry.ModRecipes;
+import dev.leialoha.mods.taverntokens.renderer.CoinJarRenderer;
 import dev.leialoha.mods.taverntokens.renderer.CoinPressRenderer;
 import dev.leialoha.mods.taverntokens.renderer.KioskRenderer;
 import dev.leialoha.mods.taverntokens.integration.ClothConfigIntegration;
@@ -119,6 +120,7 @@ public class ForgeTavernTokens extends TavernTokens {
         private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
             event.registerBlockEntityRenderer(ModBlockEntities.COIN_PRESS.get(), CoinPressRenderer::new);
             event.registerBlockEntityRenderer(ModBlockEntities.WALLET_KIOSK.get(), KioskRenderer::new);
+            event.registerBlockEntityRenderer(ModBlockEntities.COIN_JAR.get(), CoinJarRenderer::new);
         }
 
         private static void registerConfigScreen() {

@@ -9,7 +9,6 @@ import dev.leialoha.mods.taverntokens.wallet.ExchangeMenu;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
@@ -19,12 +18,15 @@ public class ExchangeScreen extends CoinScreen<ExchangeMenu> {
     private static final int SCROLL_X = ExchangeMenu.ROW_X + ExchangeMenu.ROW_WIDTH + 1;
     private static final int LIST_BOTTOM = ExchangeMenu.ROW_Y + ExchangeMenu.ROWS * ExchangeMenu.ROW_HEIGHT;
 
+    private static final int TAB_HEIGHT = 20;
+
     private static final DecimalFormat PERCENT = new DecimalFormat("0.##");
 
     private final Button[] rows = new Button[ExchangeMenu.ROWS];
     private Button up;
     private Button down;
-    private Button reverse;
+    private Button exchangesTab;
+    private Button backTab;
     private Button all;
     private Button exchange;
 
@@ -46,11 +48,8 @@ public class ExchangeScreen extends CoinScreen<ExchangeMenu> {
         }
         up = addButton(Component.literal("^"), SCROLL_X, ExchangeMenu.ROW_Y, 12, 20, () -> press(ExchangeMenu.SCROLL_UP));
         down = addButton(Component.literal("v"), SCROLL_X, LIST_BOTTOM - 20, 12, 20, () -> press(ExchangeMenu.SCROLL_DOWN));
-        reverse = addButton(Component.literal("<->"), PANEL_X + 73, ExchangeMenu.COIN_Y - 1, 30, 18, () -> {
-            press(ExchangeMenu.REVERSE);
-            amount.setValue("");
-        });
-        reverse.setTooltip(Tooltip.create(Component.translatable("screen.taverntokens.exchange.reverse")));
+        exchangesTab = addTab("screen.taverntokens.exchange.tab", 0, 58, ExchangeMenu.SHOW_EXCHANGES);
+        backTab = addTab("screen.taverntokens.exchange.tab_back", 59, 86, ExchangeMenu.SHOW_BACK);
         amount = addAmountBox(PANEL_X + 10, 74, 118);
         all = addButton(Component.translatable("screen.taverntokens.money_bag.all"), PANEL_X + 134, 73, 34, 20,
             () -> amount.setValue(String.valueOf(times(menu.available()) * menu.price())));
@@ -59,6 +58,13 @@ public class ExchangeScreen extends CoinScreen<ExchangeMenu> {
             amount.setValue("");
         });
         updateWidgets();
+    }
+
+    private Button addTab(String label, int x, int width, int button) {
+        return addButton(Component.translatable(label), x, -TAB_HEIGHT, width, TAB_HEIGHT, () -> {
+            press(button);
+            amount.setValue("");
+        });
     }
 
     private long times(long amount) {
@@ -102,7 +108,9 @@ public class ExchangeScreen extends CoinScreen<ExchangeMenu> {
         show(down, menu.canScrollUp() || menu.canScrollDown());
         up.active = menu.canScrollUp();
         down.active = menu.canScrollDown();
-        show(reverse, menu.canReverse());
+        show(backTab, menu.canShowBack());
+        exchangesTab.active = menu.isShowingBack();
+        backTab.active = !menu.isShowingBack();
         all.active = received(menu.available()) > 0;
         exchange.active = received(typedAmount()) > 0 && typedAmount() <= menu.available();
     }
@@ -112,7 +120,7 @@ public class ExchangeScreen extends CoinScreen<ExchangeMenu> {
         drawCentered(graphics, Component.translatable("screen.taverntokens.exchange.list"), PANEL_X / 2, 8, WHITE);
         drawSlot(graphics, ExchangeMenu.FROM_X, ExchangeMenu.COIN_Y);
         drawSlot(graphics, ExchangeMenu.TO_X, ExchangeMenu.COIN_Y);
-        if (!menu.canReverse()) drawCentered(graphics, Component.literal("->"), PANEL_X + 88, ExchangeMenu.COIN_Y + 4, WHITE);
+        drawCentered(graphics, Component.literal("->"), PANEL_X + 88, ExchangeMenu.COIN_Y + 4, WHITE);
         if (menu.price() <= 0) {
             drawCentered(graphics, Component.translatable("screen.taverntokens.exchange.none"), PANEL_X + 88, 60, GOLD);
             return;

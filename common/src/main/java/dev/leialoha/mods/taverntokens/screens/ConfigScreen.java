@@ -49,8 +49,11 @@ public class ConfigScreen extends Screen {
         names.put(config.allowStripItemsWithNBT, "allow_strip_with_nbt");
         names.put(config.allowBypassWithNBT, "allow_bypass_with_nbt");
         names.put(config.coinPressAdminsOnly, "coin_press_admins_only");
+        names.put(config.tipJarLimit, "tip_jar_limit");
+        names.put(config.piggyBankLimit, "piggy_bank_limit");
         names.put(config.coinConversions, "coin_conversions");
         names.put(config.conversionReduction, "conversion_reduction");
+        names.put(config.allowModExchanges, "allow_mod_exchanges");
         names.keySet().forEach(entry -> values.put(entry, String.valueOf(entry.get())));
     }
 

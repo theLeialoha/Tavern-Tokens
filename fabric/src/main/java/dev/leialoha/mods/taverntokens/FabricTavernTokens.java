@@ -18,6 +18,7 @@ import dev.leialoha.mods.taverntokens.registry.ModCreativeTabs;
 import dev.leialoha.mods.taverntokens.registry.ModItems;
 import dev.leialoha.mods.taverntokens.registry.ModMenus;
 import dev.leialoha.mods.taverntokens.registry.ModRecipes;
+import dev.leialoha.mods.taverntokens.renderer.CoinJarRenderer;
 import dev.leialoha.mods.taverntokens.renderer.CoinPressRenderer;
 import dev.leialoha.mods.taverntokens.renderer.KioskRenderer;
 import dev.leialoha.mods.taverntokens.utils.PlatformHook;
@@ -27,6 +28,8 @@ import dev.leialoha.mods.taverntokens.utils.registry.ModRegistryEntry;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+//? if <26.1
+import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 //? if >=1.21 {
 /*import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -40,6 +43,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
 //? if >=26.4 {
 /*import dev.leialoha.mods.taverntokens.item.BagMenu;
+import dev.leialoha.mods.taverntokens.jar.CoinJarBlockEntity;
 import dev.leialoha.mods.taverntokens.kiosk.KioskBlockEntity;
 import dev.leialoha.mods.taverntokens.kiosk.KioskMenu;
 import dev.leialoha.mods.taverntokens.press.CoinPressBlockEntity;
@@ -55,6 +59,8 @@ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 *///?} else {
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 //?}
+//? if <26.1
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.Registry;
 
 public class FabricTavernTokens extends TavernTokens implements ModInitializer, ClientModInitializer {
@@ -121,10 +127,14 @@ public class FabricTavernTokens extends TavernTokens implements ModInitializer, 
             Registry.register(BuiltInClientRegistries.MENU_SCREEN, id("coin_exchange"), (MenuScreens.ScreenConstructor<ExchangeMenu, ExchangeScreen>) ExchangeScreen::new);
             Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, id("coin_press"), (BlockEntityRendererProvider<CoinPressBlockEntity, CoinPressRenderer.State>) CoinPressRenderer::new);
             Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, id("wallet_kiosk"), (BlockEntityRendererProvider<KioskBlockEntity, KioskRenderer.State>) KioskRenderer::new);
+            Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, id("coin_jar"), (BlockEntityRendererProvider<CoinJarBlockEntity, CoinJarRenderer.State>) CoinJarRenderer::new);
             *///?} else {
             BlockEntityRenderers.register(ModBlockEntities.COIN_PRESS.get(), CoinPressRenderer::new);
             BlockEntityRenderers.register(ModBlockEntities.WALLET_KIOSK.get(), KioskRenderer::new);
+            BlockEntityRenderers.register(ModBlockEntities.COIN_JAR.get(), CoinJarRenderer::new);
             //?}
+            //? if <26.1
+            BlockRenderLayerMap.INSTANCE.putBlock(ModBlocks.TIP_JAR.get(), RenderType.cutout());
 
             //? if >=26.1 {
             /*ClientTooltipComponentCallback.EVENT.register(data -> data instanceof BagItemTooltip tooltip ? new ClientBagItemTooltip(tooltip) : null);

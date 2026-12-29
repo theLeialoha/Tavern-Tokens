@@ -1,0 +1,19 @@
+{
+    "variants": {
+        "facing=north": {
+            "model": "taverntokens:block/piggy_bank"
+        },
+        "facing=east": {
+            "model": "taverntokens:block/piggy_bank",
+            "y": 90
+        },
+        "facing=south": {
+            "model": "taverntokens:block/piggy_bank",
+            "y": 180
+        },
+        "facing=west": {
+            "model": "taverntokens:block/piggy_bank",
+            "y": 270
+        }
+    }
+}

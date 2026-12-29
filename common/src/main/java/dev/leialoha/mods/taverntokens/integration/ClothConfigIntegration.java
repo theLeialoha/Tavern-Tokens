@@ -62,6 +62,11 @@ public class ClothConfigIntegration {
                 translatable("conversion_reduction", "description"),
                 TavernTokens.CONFIG.conversionReduction));
 
+        general.addEntry(fromConfigEntry(entryBuilder,
+                translatable("allow_mod_exchanges"),
+                translatable("allow_mod_exchanges", "description"),
+                TavernTokens.CONFIG.allowModExchanges));
+
         ConfigCategory restrictions = builder.getOrCreateCategory(translatable("category", "restrictions"));
 
         restrictions.addEntry(fromConfigEntry(entryBuilder,
@@ -93,6 +98,16 @@ public class ClothConfigIntegration {
                 translatable("coin_press_admins_only"),
                 translatable("coin_press_admins_only", "description"),
                 TavernTokens.CONFIG.coinPressAdminsOnly));
+
+        restrictions.addEntry(fromConfigEntry(entryBuilder,
+                translatable("tip_jar_limit"),
+                translatable("tip_jar_limit", "description"),
+                TavernTokens.CONFIG.tipJarLimit));
+
+        restrictions.addEntry(fromConfigEntry(entryBuilder,
+                translatable("piggy_bank_limit"),
+                translatable("piggy_bank_limit", "description"),
+                TavernTokens.CONFIG.piggyBankLimit));
 
         return builder.build();
     }

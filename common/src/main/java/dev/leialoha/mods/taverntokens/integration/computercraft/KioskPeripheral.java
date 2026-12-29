@@ -83,7 +83,7 @@ public final class KioskPeripheral implements IPeripheral, SaleListener {
     public final void setPrice(String name, long amount) throws LuaException {
         requireControl();
         Item coin = Currencies.find(name);
-        if (coin == null || !Currencies.isCurrency(coin)) throw new LuaException("Unknown currency " + name);
+        if (coin == null || !Currencies.isCoin(coin)) throw new LuaException("Unknown coin " + name);
         if (amount < 0) throw new LuaException("The price cannot be below 0");
         kiosk.setPrice(coin, amount);
     }

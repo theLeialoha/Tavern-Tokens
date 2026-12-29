@@ -15,8 +15,11 @@ public class TavernTokensConfig {
     public final ConfigEntry<Boolean> allowStripItemsWithNBT;
     public final ConfigEntry<Boolean> allowBypassWithNBT;
     public final ConfigEntry<Boolean> coinPressAdminsOnly;
+    public final ConfigEntry<Long> tipJarLimit;
+    public final ConfigEntry<Long> piggyBankLimit;
     public final ConfigEntry<String> coinConversions;
     public final ConfigEntry<Float> conversionReduction;
+    public final ConfigEntry<Boolean> allowModExchanges;
 
     public TavernTokensConfig(ConfigBuilder builder) {
 
@@ -49,7 +52,8 @@ public class TavernTokensConfig {
         allowStripItemsWithNBT = builder.booleanEntry("allow_strip_with_nbt", true)
                 .comment("Enables/Disables weather items with NBT will be stripped",
                         "When enabled, items with NBT will have their NBT stripped before storing",
-                        "When disabled, items stored with NBT will keep their NBT");
+                        "When disabled, items stored with NBT will keep their NBT",
+                        "Mods can choose this for the items they register");
 
         allowBypassWithNBT = builder.booleanEntry("allow_bypass_with_nbt", true)
                 .comment("Enables/Disables weather items can bypass NBT checks",
@@ -61,6 +65,16 @@ public class TavernTokensConfig {
                 .comment("Enables/Disables the coin press for players who are not admins",
                         "When enabled, only admins (operators) can use the coin press",
                         "When disabled, every player can use the coin press");
+
+        tipJarLimit = builder.longEntry("tip_jar_limit", 256L, 1L, Long.MAX_VALUE)
+                .comment("The amount of coins that fit into a tip jar",
+                        "Only the config of the server counts, not the one of its players",
+                        "Default: 256 (4 stacks)");
+
+        piggyBankLimit = builder.longEntry("piggy_bank_limit", 1024L, 1L, Long.MAX_VALUE)
+                .comment("The amount of coins that fit into a piggy bank",
+                        "Only the config of the server counts, not the one of its players",
+                        "Default: 1024 (16 stacks)");
 
         coinConversions = builder.stringEntry("coin_conversions", "")
                 .comment("The coins that players can exchange in their wallet, separated by commas",
@@ -75,5 +89,11 @@ public class TavernTokensConfig {
                         "Only affects '<->' conversions, in the direction that gives more coins than it takes",
                         "The coins that are left are rounded down, and 100 turns that direction off",
                         "Example: with 10, '9 copper_coin <-> 1 iron_coin' gives 81 instead of 90 copper coins for 10 iron coins");
+
+        allowModExchanges = builder.booleanEntry("allow_mod_exchanges", true)
+                .comment("Enables/Disables the exchanges that other mods add",
+                        "Only the config of the server counts, not the one of its players",
+                        "When enabled, 'coin_conversions' still replaces the exchanges of mods between the same two coins",
+                        "When disabled, players can only use the exchanges in 'coin_conversions'");
     }
 }

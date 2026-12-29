@@ -6,8 +6,8 @@ import java.util.function.Consumer;
 
 import dev.leialoha.mods.taverntokens.TavernTokens;
 import dev.leialoha.mods.taverntokens.interfaces.PlayerWithBagInventory;
-import dev.leialoha.mods.taverntokens.registry.ModTags;
 import dev.leialoha.mods.taverntokens.utils.Nbt;
+import dev.leialoha.mods.taverntokens.wallet.Currencies;
 import dev.leialoha.mods.taverntokens.wallet.WalletInventory;
 import dev.leialoha.mods.taverntokens.wallet.WalletItemStack;
 
@@ -108,19 +108,51 @@ public class BagItem extends Item {
         if (!(player instanceof ServerPlayer)) return true;
 
         HolderLookup.Provider registries = player.level().registryAccess();
-        ListTag remaining = new ListTag();
-        for (WalletItemStack walletStack : getContents(itemStack, registries)) {
-            inv.addWalletStack(walletStack);
-            if (!walletStack.isEmpty()) remaining.add(walletStack.write(registries));
-        }
+        List<WalletItemStack> contents = getContents(itemStack, registries);
+        contents.forEach(inv::addWalletStack);
         inv.setChanged();
+        writeContents(itemStack, contents, registries);
+        return true;
+    }
 
-        if (remaining.isEmpty()) compoundTag.remove("Items");
-        else compoundTag.put("Items", remaining);
+    private static void writeContents(ItemStack itemStack, List<WalletItemStack> contents, HolderLookup.Provider registries) {
+        ListTag items = new ListTag();
+        for (WalletItemStack stack : contents) {
+            if (!stack.isEmpty()) items.add(stack.write(registries));
+        }
+        CompoundTag compoundTag = readData(itemStack);
+        if (items.isEmpty()) compoundTag.remove("Items");
+        else compoundTag.put("Items", items);
         writeData(itemStack, compoundTag);
 
-        if (compoundTag.contains("shadowed") && !compoundTag.contains("Items")) itemStack.setCount(0);
-        return true;
+        if (compoundTag.contains("shadowed") && items.isEmpty()) itemStack.setCount(0);
+    }
+
+    public static long count(ItemStack itemStack, Item coin, HolderLookup.Provider registries) {
+        if (!(itemStack.getItem() instanceof BagItem)) return 0;
+        long total = 0;
+        for (WalletItemStack stack : getContents(itemStack, registries)) {
+            if (isPlain(stack, coin)) total += Math.min(Long.MAX_VALUE - total, stack.getLongCount());
+        }
+        return total;
+    }
+
+    public static long take(ItemStack itemStack, Item coin, long amount, HolderLookup.Provider registries) {
+        if (amount <= 0 || count(itemStack, coin, registries) == 0) return 0;
+        List<WalletItemStack> contents = getContents(itemStack, registries);
+        long remaining = amount;
+        for (WalletItemStack stack : contents) {
+            if (!isPlain(stack, coin)) continue;
+            long moved = Math.min(remaining, stack.getLongCount());
+            stack.shrink(moved);
+            remaining -= moved;
+        }
+        writeContents(itemStack, contents, registries);
+        return amount - remaining;
+    }
+
+    private static boolean isPlain(WalletItemStack stack, Item coin) {
+        return !stack.isEmpty() && stack.is(coin) && !stack.hasData();
     }
 
     public static void makeShadowed(ItemStack itemStack, boolean shadow) {
@@ -166,7 +198,7 @@ public class BagItem extends Item {
             return false;
         if (itemToInsert.isEmpty())
             return false;
-        if (!itemToInsert.is(ModTags.VALID_CURRENCY))
+        if (!Currencies.isCurrency(itemToInsert.getItem()))
             return false;
 
         long prevStackSize = itemToInsert.getLongCount();

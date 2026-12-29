@@ -1,5 +1,7 @@
 package dev.leialoha.mods.taverntokens.gametest;
 
+import java.util.List;
+
 import dev.leialoha.mods.taverntokens.TavernTokens;
 import dev.leialoha.mods.taverntokens.interfaces.PlayerWithBagInventory;
 import dev.leialoha.mods.taverntokens.item.BagItem;
@@ -10,6 +12,10 @@ import dev.leialoha.mods.taverntokens.wallet.WalletItemStack;
 import dev.silentsean.mod.testkit.GameTestCase;
 import dev.silentsean.mod.testkit.GameTests;
 import dev.silentsean.mod.testkit.TestPlayer;
+//? if >=1.21 {
+/*import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.CustomData;
+*///?}
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
@@ -115,6 +121,47 @@ public final class WalletGameTests {
         assertEquals(helper, "gold coins in the bag", 5300, contents.get(0).getLongCount());
         assertEquals(helper, "iron coins in the bag", 7, contents.get(1).getLongCount());
         helper.succeed();
+    }
+
+    @GameTestCase(template = TEMPLATE)
+    public static void moneyBagKeepsCustomItemsApart(GameTestHelper helper) {
+        ItemStack bag = new ItemStack(ModItems.MONEY_BAG.get());
+        for (WalletItemStack stack : List.of(custom("alex", 1), custom("steve", 2), new WalletItemStack(ModItems.GOLD_COIN.get(), 10), custom("alex", 3)))
+            BagItem.addWalletItemStack(bag, stack, helper.getLevel().registryAccess());
+
+        var contents = BagItem.getContents(bag.copy(), helper.getLevel().registryAccess());
+        assertEquals(helper, "kinds of coins", 3, contents.size());
+        assertEquals(helper, "coins of alex", 4, contents.get(0).getLongCount());
+        assertEquals(helper, "coins of steve", 2, contents.get(1).getLongCount());
+        assertEquals(helper, "plain coins", 10, contents.get(2).getLongCount());
+        helper.assertTrue(contents.get(0).hasSameData(custom("alex", 1)) && contents.get(1).hasSameData(custom("steve", 1)) && !contents.get(2).hasData(),
+            "The items did not keep their own data");
+        helper.succeed();
+    }
+
+    @GameTestCase(template = TEMPLATE)
+    public static void fullWalletKeepsItsLastItem(GameTestHelper helper) {
+        WalletInventory wallet = new WalletInventory();
+        for (int slot = 0; slot < wallet.stacks.size(); slot++) wallet.stacks.set(slot, custom("owner " + slot, 1));
+        ItemStack held = new ItemStack(ModItems.GOLD_COIN.get(), 5);
+        wallet.addItemStack(held);
+
+        WalletItemStack last = wallet.stacks.get(wallet.stacks.size() - 1);
+        helper.assertTrue(last.hasSameData(custom("owner " + (wallet.stacks.size() - 1), 1)) && last.getLongCount() == 1, "The last item was replaced");
+        assertEquals(helper, "coins that did not fit", 5, held.getCount());
+        helper.succeed();
+    }
+
+    private static WalletItemStack custom(String owner, long count) {
+        WalletItemStack stack = new WalletItemStack(ModItems.GOLD_COIN.get(), count);
+        CompoundTag tag = new CompoundTag();
+        tag.putString("owner", owner);
+        //? if >=1.21 {
+        /*CustomData.set(DataComponents.CUSTOM_DATA, stack, tag);
+        *///?} else {
+        stack.setTag(tag);
+        //?}
+        return stack;
     }
 
     private static CompoundTag save(TestPlayer player) {

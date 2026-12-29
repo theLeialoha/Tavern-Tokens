@@ -300,16 +300,7 @@ public class WalletItemStack extends ItemStack implements WalletItemStackInterfa
         if (amountToMax <= 0)
             return false;
 
-        if (!TavernTokens.CONFIG.allowStripItemsWithNBT.get())
-            if (stack.hasData() && otherStack.hasData())
-                if (!stack.hasSameData(otherStack))
-                    return false;
-            else if (stack.hasData() || otherStack.hasData())
-                return false;
-
-        if (!stack.is(otherStack.getItem()))
-            return false;
-        return true;
+        return stack.is(otherStack.getItem()) && stack.hasSameData(otherStack);
     }
 
     public boolean canCombine(ItemStack stack) {

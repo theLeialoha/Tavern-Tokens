@@ -34,8 +34,6 @@ public abstract class CoinScreen<T extends CoinMenu> extends AbstractContainerSc
 
     private final int sideWidth;
     protected EditBox amount;
-    protected Button previous;
-    protected Button next;
 
     protected CoinScreen(T menu, Inventory inventory, Component title, int height) {
         this(menu, inventory, title, height, 0);
@@ -76,9 +74,20 @@ public abstract class CoinScreen<T extends CoinMenu> extends AbstractContainerSc
         }).bounds(leftPos + x, topPos + y, width, height).build());
     }
 
-    protected final void addCoinButtons(int x, int y) {
-        previous = addButton(Component.literal("<"), x, y, 14, 18, () -> press(CoinMenu.PREVIOUS_COIN));
-        next = addButton(Component.literal(">"), x + 35, y, 14, 18, () -> press(CoinMenu.NEXT_COIN));
+    protected final Button addCoinButton(int x, int y, int button) {
+        return addButton(Component.empty(), x - 3, y - 3, 22, 22, () -> press(button));
+    }
+
+    protected final Button[] addChoices(int top, int firstButton, Runnable afterChoosing) {
+        Button[] choices = new Button[CoinMenu.CHOICES];
+        for (int index = 0; index < choices.length; index++) {
+            int button = firstButton + index;
+            choices[index] = addButton(Component.empty(), CoinMenu.gridX(index) - 1, CoinMenu.gridY(top, index) - 1, CoinMenu.SLOT_SIZE, CoinMenu.SLOT_SIZE, () -> {
+                press(button);
+                afterChoosing.run();
+            });
+        }
+        return choices;
     }
 
     protected static void show(AbstractWidget widget, boolean visible) {
