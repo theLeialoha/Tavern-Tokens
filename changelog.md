@@ -25,6 +25,11 @@
   - You now see right away when players near you change what they wear
   - LAPI tells you once about each new version of a mod. `/lapi changelog` shows what changed
 
+### Fixes
+
+- Coins and cards with different NBT are no longer merged in a money bag, such as the one dropped when you die, so they keep their NBT
+- Putting an item into a full wallet no longer replaces the last item when the wallet holds the same item with other NBT
+
 ---
 
 _and thank you for using our mod!_
