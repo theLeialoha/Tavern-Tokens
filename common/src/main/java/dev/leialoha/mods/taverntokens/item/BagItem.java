@@ -6,8 +6,8 @@ import java.util.function.Consumer;
 
 import dev.leialoha.mods.taverntokens.TavernTokens;
 import dev.leialoha.mods.taverntokens.interfaces.PlayerWithBagInventory;
-import dev.leialoha.mods.taverntokens.registry.ModTags;
 import dev.leialoha.mods.taverntokens.utils.Nbt;
+import dev.leialoha.mods.taverntokens.wallet.Currencies;
 import dev.leialoha.mods.taverntokens.wallet.WalletInventory;
 import dev.leialoha.mods.taverntokens.wallet.WalletItemStack;
 
@@ -198,7 +198,7 @@ public class BagItem extends Item {
             return false;
         if (itemToInsert.isEmpty())
             return false;
-        if (!itemToInsert.is(ModTags.VALID_CURRENCY))
+        if (!Currencies.isCurrency(itemToInsert.getItem()))
             return false;
 
         long prevStackSize = itemToInsert.getLongCount();

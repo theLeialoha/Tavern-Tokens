@@ -93,7 +93,7 @@
     "cloth_config.taverntokens.allow_items_with_nbt": "Allow Items with NBT",
     "cloth_config.taverntokens.allow_items_with_nbt.description": "When enabled, Items with NBT can be inserted into the wallet.",
     "cloth_config.taverntokens.allow_strip_with_nbt": "Strip NBT from Items",
-    "cloth_config.taverntokens.allow_strip_with_nbt.description": "When enabled, Items with NBT will have their NBT stripped before placed into the wallet.",
+    "cloth_config.taverntokens.allow_strip_with_nbt.description": "When enabled, Items with NBT will have their NBT stripped before placed into the wallet. Mods can choose this for the items they register.",
     "cloth_config.taverntokens.allow_bypass_with_nbt": "Allow NBT Bypass",
     "cloth_config.taverntokens.allow_bypass_with_nbt.description": "When enabled, Items in the '#bypass_checks' tag will bypass NBT checks.",
     "cloth_config.taverntokens.coin_press_admins_only": "Admins Only Coin Press",

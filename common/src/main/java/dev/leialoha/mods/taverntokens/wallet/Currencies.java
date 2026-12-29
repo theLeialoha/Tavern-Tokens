@@ -21,11 +21,11 @@ public final class Currencies {
     }
 
     public static boolean isCoin(Item item) {
-        return new ItemStack(item).is(ModTags.COINS);
+        return new ItemStack(item).is(ModTags.COINS) || RegisteredItems.isCoin(item);
     }
 
     public static boolean isCurrency(Item item) {
-        return new ItemStack(item).is(ModTags.VALID_CURRENCY);
+        return new ItemStack(item).is(ModTags.VALID_CURRENCY) || RegisteredItems.contains(item);
     }
 
     public static String id(Item item) {

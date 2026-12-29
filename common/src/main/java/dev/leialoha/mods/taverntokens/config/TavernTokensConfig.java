@@ -51,7 +51,8 @@ public class TavernTokensConfig {
         allowStripItemsWithNBT = builder.booleanEntry("allow_strip_with_nbt", true)
                 .comment("Enables/Disables weather items with NBT will be stripped",
                         "When enabled, items with NBT will have their NBT stripped before storing",
-                        "When disabled, items stored with NBT will keep their NBT");
+                        "When disabled, items stored with NBT will keep their NBT",
+                        "Mods can choose this for the items they register");
 
         allowBypassWithNBT = builder.booleanEntry("allow_bypass_with_nbt", true)
                 .comment("Enables/Disables weather items can bypass NBT checks",

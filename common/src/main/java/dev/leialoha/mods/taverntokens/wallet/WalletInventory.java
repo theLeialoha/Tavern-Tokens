@@ -151,7 +151,7 @@ public class WalletInventory implements Container {
 
     public boolean isValidItem(ItemStack stack) {
         boolean bypassChecks = stack.is(ModTags.BYPASS_CHECKS);
-        boolean validCurrency = stack.is(ModTags.VALID_CURRENCY);
+        boolean validCurrency = Currencies.isCurrency(stack.getItem());
 
         if (validCurrency) {
             if (!TavernTokens.CONFIG.allowItemsWithNBT.get()) {
@@ -234,10 +234,15 @@ public class WalletInventory implements Container {
         boolean canBypass = TavernTokens.CONFIG.allowBypassWithNBT.get()
                 && stack.is(ModTags.BYPASS_CHECKS);
 
-        if (newStack.hasData() && !canBypass) {
-            if (TavernTokens.CONFIG.allowStripItemsWithNBT.get())
+        if (newStack.hasData()) {
+            boolean strips = switch (RegisteredItems.data(newStack.getItem())) {
+                case STORE -> false;
+                case STRIP -> true;
+                case SERVER_CONFIG -> !canBypass && TavernTokens.CONFIG.allowStripItemsWithNBT.get();
+            };
+            if (strips)
                 newStack = newStack.withoutData();
-            else if (!TavernTokens.CONFIG.allowItemsWithNBT.get())
+            else if (!canBypass && !TavernTokens.CONFIG.allowItemsWithNBT.get())
                 return;
         }
 
