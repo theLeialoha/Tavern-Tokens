@@ -15,6 +15,7 @@
 - Click the coin in the money bag's screen to choose from the coins in your wallet. The wallet kiosk's settings have the same button, with every coin
 - Wallet kiosks can now only be priced in items with the tag `taverntokens:coins`, so Numismatics cards are no longer offered. Other mods and datapacks should add their coins to that tag
 - The money bag's screen now lists the coins you put in the bag
+- Exchanging coins back now has its own "Exchange Back" tab in the exchange screen, instead of being mixed into the list. It replaces the `<->` button between the coins
 - While you pull the coin press's arm, a spark shows where its end has to be to press the coins
 - Updated LAPI to 1.3:
   - The options screen now has a button that opens the wardrobe

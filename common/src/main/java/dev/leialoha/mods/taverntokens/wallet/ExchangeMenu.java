@@ -2,6 +2,7 @@ package dev.leialoha.mods.taverntokens.wallet;
 
 import java.util.List;
 import java.util.function.LongSupplier;
+import java.util.function.Supplier;
 
 import dev.leialoha.mods.taverntokens.TavernTokens;
 import dev.leialoha.mods.taverntokens.api.Wallet;
@@ -19,8 +20,9 @@ public class ExchangeMenu extends CoinMenu {
     public static final int EXCHANGE = FIRST_ACTION;
     public static final int SCROLL_UP = FIRST_ACTION + 1;
     public static final int SCROLL_DOWN = FIRST_ACTION + 2;
-    public static final int REVERSE = FIRST_ACTION + 3;
-    public static final int SELECT = FIRST_ACTION + 4;
+    public static final int SHOW_EXCHANGES = FIRST_ACTION + 3;
+    public static final int SHOW_BACK = FIRST_ACTION + 4;
+    public static final int SELECT = FIRST_ACTION + 5;
     public static final int ROWS = 6;
     public static final int LIST_WIDTH = 130;
     public static final int ROW_X = 8;
@@ -38,16 +40,17 @@ public class ExchangeMenu extends CoinMenu {
     private final LongSupplier price;
     private final LongSupplier reward;
     private final LongSupplier reduction;
-    private final LongSupplier reversible;
+    private final LongSupplier backOffered;
+    private final LongSupplier backShown;
     private final LongSupplier available;
     private final LongSupplier count;
     private final LongSupplier scrolled;
     private final LongSupplier selectedIndex;
     private final LongSupplier[] prices = new LongSupplier[ROWS];
     private final LongSupplier[] rewards = new LongSupplier[ROWS];
-    private List<CoinExchange> exchanges = List.of();
-    private int offset;
-    private CoinExchange selected;
+    private final Tab forward = new Tab(CoinConversion::exchanges);
+    private final Tab back = new Tab(CoinConversion::exchangesBack);
+    private Tab tab = forward;
     private int changeTicks;
 
     public ExchangeMenu(int windowId, Inventory inventory) {
@@ -59,14 +62,15 @@ public class ExchangeMenu extends CoinMenu {
         this.owner = owner;
         addDisplay(FROM_SLOT, FROM_X, COIN_Y, () -> true);
         addDisplay(TO_SLOT, TO_X, COIN_Y, () -> true);
-        price = sync(owner == null ? null : () -> selected == null ? 0 : selected.price());
-        reward = sync(owner == null ? null : () -> selected == null ? 0 : selected.reward());
-        reduction = sync(owner == null ? null : () -> selected == null ? 0 : selected.reduction());
-        reversible = sync(owner == null ? null : () -> reverse() == null ? 0 : 1);
-        available = sync(owner == null ? null : () -> selected == null ? 0 : Wallet.of(owner).count(selected.from()));
-        count = sync(owner == null ? null : () -> exchanges.size());
-        scrolled = sync(owner == null ? null : () -> offset);
-        selectedIndex = sync(owner == null ? null : () -> exchanges.indexOf(selected));
+        price = sync(owner == null ? null : () -> tab.selected == null ? 0 : tab.selected.price());
+        reward = sync(owner == null ? null : () -> tab.selected == null ? 0 : tab.selected.reward());
+        reduction = sync(owner == null ? null : () -> tab.selected == null ? 0 : tab.selected.reduction());
+        backOffered = sync(owner == null ? null : () -> back.exchanges.isEmpty() ? 0 : 1);
+        backShown = sync(owner == null ? null : () -> tab == back ? 1 : 0);
+        available = sync(owner == null ? null : () -> tab.selected == null ? 0 : Wallet.of(owner).count(tab.selected.from()));
+        count = sync(owner == null ? null : () -> tab.exchanges.size());
+        scrolled = sync(owner == null ? null : () -> tab.offset);
+        selectedIndex = sync(owner == null ? null : () -> tab.exchanges.indexOf(tab.selected));
         for (int row = 0; row < ROWS; row++) {
             int shown = row;
             int y = ROW_Y + row * ROW_HEIGHT + 2;
@@ -77,9 +81,9 @@ public class ExchangeMenu extends CoinMenu {
         }
         if (owner == null) return;
         Wallet wallet = Wallet.of(owner);
-        exchanges = CoinConversion.exchanges();
-        selected = exchanges.stream().filter(exchange -> wallet.count(exchange.from()) >= exchange.price()).findFirst().orElse(null);
-        offset = exchanges.indexOf(selected) - ROWS + 1;
+        forward.selectAffordable(wallet);
+        back.selectAffordable(wallet);
+        if (forward.exchanges.isEmpty() && !back.exchanges.isEmpty()) tab = back;
         refresh();
         changeTicks = 0;
     }
@@ -101,8 +105,12 @@ public class ExchangeMenu extends CoinMenu {
         return (int) reduction.getAsLong();
     }
 
-    public boolean canReverse() {
-        return reversible.getAsLong() > 0;
+    public boolean canShowBack() {
+        return backOffered.getAsLong() > 0;
+    }
+
+    public boolean isShowingBack() {
+        return backShown.getAsLong() > 0;
     }
 
     public long available() {
@@ -129,27 +137,22 @@ public class ExchangeMenu extends CoinMenu {
         return scrolled.getAsLong() + ROWS < count.getAsLong();
     }
 
-    private CoinExchange reverse() {
-        if (selected == null) return null;
-        return exchanges.stream().filter(selected::isReverseOf).findFirst().orElse(null);
-    }
-
     private CoinExchange inRow(int row) {
-        return offset + row < exchanges.size() ? exchanges.get(offset + row) : null;
+        return tab.offset + row < tab.exchanges.size() ? tab.exchanges.get(tab.offset + row) : null;
     }
 
     @Override
     protected void refresh() {
         if (owner == null) return;
         if (changeTicks > 0) changeTicks--;
-        exchanges = CoinConversion.exchanges();
-        if (!exchanges.contains(selected)) {
-            selected = exchanges.isEmpty() ? null : exchanges.get(0);
-            changeTicks = CHANGE_TICKS;
-        }
+        CoinExchange shownBefore = tab.selected;
+        forward.update();
+        back.update();
+        if (tab == back && back.exchanges.isEmpty()) tab = forward;
+        CoinExchange selected = tab.selected;
+        if (selected == null || !selected.equals(shownBefore)) changeTicks = CHANGE_TICKS;
         show(FROM_SLOT, selected == null ? (Item) null : selected.from());
         show(TO_SLOT, selected == null ? (Item) null : selected.to());
-        offset = Math.max(0, Math.min(offset, exchanges.size() - ROWS));
         for (int row = 0; row < ROWS; row++) {
             CoinExchange shown = inRow(row);
             show(2 + 2 * row, shown == null ? (Item) null : shown.from());
@@ -161,20 +164,18 @@ public class ExchangeMenu extends CoinMenu {
     protected boolean perform(Player player, int action) {
         if (owner == null) return false;
         switch (action) {
-            case SCROLL_UP -> offset--;
-            case SCROLL_DOWN -> offset++;
+            case SCROLL_UP -> tab.offset--;
+            case SCROLL_DOWN -> tab.offset++;
             case EXCHANGE -> exchange(takeTypedAmount());
-            case REVERSE -> {
-                CoinExchange reverse = reverse();
-                if (reverse == null) return false;
-                selected = reverse;
-                int index = exchanges.indexOf(selected);
-                offset = Math.max(index - ROWS + 1, Math.min(offset, index));
+            case SHOW_EXCHANGES -> tab = forward;
+            case SHOW_BACK -> {
+                if (back.exchanges.isEmpty()) return false;
+                tab = back;
             }
             default -> {
                 int row = action - SELECT;
                 if (row < 0 || row >= ROWS || inRow(row) == null) return false;
-                selected = inRow(row);
+                tab.selected = inRow(row);
             }
         }
         refresh();
@@ -182,7 +183,8 @@ public class ExchangeMenu extends CoinMenu {
     }
 
     private void exchange(long amount) {
-        if (selected == null || changeTicks > 0 || !CoinConversion.exchanges().contains(selected)) return;
+        CoinExchange selected = tab.selected;
+        if (selected == null || changeTicks > 0 || !tab.offered.get().contains(selected)) return;
         Wallet wallet = Wallet.of(owner);
         long times = CoinExchange.times(amount, selected.price(), selected.reward());
         if (CoinExchange.received(times, selected.reward(), selected.reduction()) == 0 || wallet.count(selected.from()) < amount) return;
@@ -193,5 +195,30 @@ public class ExchangeMenu extends CoinMenu {
     @Override
     public boolean stillValid(Player player) {
         return true;
+    }
+
+    private static final class Tab {
+
+        private final Supplier<List<CoinExchange>> offered;
+        private List<CoinExchange> exchanges = List.of();
+        private CoinExchange selected;
+        private int offset;
+
+        private Tab(Supplier<List<CoinExchange>> offered) {
+            this.offered = offered;
+        }
+
+        private void selectAffordable(Wallet wallet) {
+            exchanges = offered.get();
+            selected = exchanges.stream().filter(exchange -> wallet.count(exchange.from()) >= exchange.price()).findFirst().orElse(null);
+            offset = exchanges.indexOf(selected) - ROWS + 1;
+            update();
+        }
+
+        private void update() {
+            exchanges = offered.get();
+            if (!exchanges.contains(selected)) selected = exchanges.isEmpty() ? null : exchanges.get(0);
+            offset = Math.max(0, Math.min(offset, exchanges.size() - ROWS));
+        }
     }
 }

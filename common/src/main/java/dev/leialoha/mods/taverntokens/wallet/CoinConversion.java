@@ -2,6 +2,7 @@ package dev.leialoha.mods.taverntokens.wallet;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -66,17 +67,17 @@ public record CoinConversion(long fromCount, Item from, long toCount, Item to, b
     }
 
     public static List<CoinExchange> exchanges() {
-        List<CoinExchange> exchanges = new ArrayList<>();
-        for (CoinConversion conversion : configured()) {
-            if (!Currencies.isCurrency(conversion.from) || !Currencies.isCurrency(conversion.to)) continue;
-            if (!conversion.reversible) {
-                exchanges.add(new CoinExchange(conversion.from, conversion.fromCount, conversion.to, conversion.toCount));
-                continue;
-            }
-            exchanges.add(reversible(conversion.from, conversion.fromCount, conversion.to, conversion.toCount));
-            exchanges.add(reversible(conversion.to, conversion.toCount, conversion.from, conversion.fromCount));
-        }
-        return exchanges.stream().filter(exchange -> exchange.reduction() < CoinExchange.FULL_REDUCTION).distinct().toList();
+        return offered(conversion -> conversion.reversible ? reversible(conversion.from, conversion.fromCount, conversion.to, conversion.toCount)
+            : new CoinExchange(conversion.from, conversion.fromCount, conversion.to, conversion.toCount));
+    }
+
+    public static List<CoinExchange> exchangesBack() {
+        return offered(conversion -> conversion.reversible ? reversible(conversion.to, conversion.toCount, conversion.from, conversion.fromCount) : null);
+    }
+
+    private static List<CoinExchange> offered(Function<CoinConversion, CoinExchange> direction) {
+        return configured().stream().filter(conversion -> Currencies.isCurrency(conversion.from) && Currencies.isCurrency(conversion.to)).map(direction)
+            .filter(exchange -> exchange != null && exchange.reduction() < CoinExchange.FULL_REDUCTION).distinct().toList();
     }
 
     private static CoinExchange reversible(Item from, long price, Item to, long reward) {

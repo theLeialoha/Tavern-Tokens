@@ -43,8 +43,8 @@ public final class ExchangeGameTests {
         Item copper = ModItems.COPPER_COIN.get();
         Item iron = ModItems.IRON_COIN.get();
         Item gold = ModItems.GOLD_COIN.get();
-        check(helper, CoinConversion.exchanges().equals(List.of(new CoinExchange(copper, 9, iron, 1), new CoinExchange(iron, 1, copper, 9),
-            new CoinExchange(iron, 5, gold, 2))), "only offering coins, and only the allowed directions");
+        check(helper, CoinConversion.exchanges().equals(List.of(new CoinExchange(copper, 9, iron, 1), new CoinExchange(iron, 5, gold, 2))), "only offering coins");
+        check(helper, CoinConversion.exchangesBack().equals(List.of(new CoinExchange(iron, 1, copper, 9))), "only going back where it is allowed");
 
         TestPlayer player = new TestPlayer(helper);
         Wallet wallet = Wallet.of(player);
@@ -56,10 +56,11 @@ public final class ExchangeGameTests {
         checkWallet(helper, wallet, 100, 0, 0);
         type(menu, player, "100");
         checkWallet(helper, wallet, 1, 11, 0);
-        menu.clickMenuButton(player, ExchangeMenu.SELECT + 1);
+        menu.clickMenuButton(player, ExchangeMenu.SHOW_BACK);
         type(menu, player, "1");
         checkWallet(helper, wallet, 10, 10, 0);
-        menu.clickMenuButton(player, ExchangeMenu.SELECT + 2);
+        menu.clickMenuButton(player, ExchangeMenu.SHOW_EXCHANGES);
+        menu.clickMenuButton(player, ExchangeMenu.SELECT + 1);
         type(menu, player, "9");
         checkWallet(helper, wallet, 10, 5, 2);
 
@@ -91,14 +92,16 @@ public final class ExchangeGameTests {
         Item copper = ModItems.COPPER_COIN.get();
         Item iron = ModItems.IRON_COIN.get();
         Item gold = ModItems.GOLD_COIN.get();
-        check(helper, CoinConversion.exchanges().equals(List.of(new CoinExchange(copper, 9, iron, 1), new CoinExchange(iron, 1, copper, 9, 1250),
-            new CoinExchange(gold, 1, iron, 2, 1250), new CoinExchange(iron, 2, gold, 1), new CoinExchange(gold, 1, copper, 20))),
+        check(helper, CoinConversion.exchanges().equals(List.of(new CoinExchange(copper, 9, iron, 1), new CoinExchange(gold, 1, iron, 2, 1250),
+            new CoinExchange(gold, 1, copper, 20))), "only reducing the way to smaller coins");
+        check(helper, CoinConversion.exchangesBack().equals(List.of(new CoinExchange(iron, 1, copper, 9, 1250), new CoinExchange(iron, 2, gold, 1))),
             "only reducing the way back to smaller coins");
 
         TestPlayer player = new TestPlayer(helper);
         Wallet wallet = Wallet.of(player);
         wallet.deposit(iron, 11);
         ExchangeMenu menu = new ExchangeMenu(1, player);
+        menu.clickMenuButton(player, ExchangeMenu.SHOW_BACK);
         check(helper, menu.reduction() == 1250, "telling the player about the reduction");
         type(menu, player, "1");
         checkWallet(helper, wallet, 7, 10, 0);
@@ -109,7 +112,8 @@ public final class ExchangeGameTests {
         wallet.deposit(gold, 2);
         menu.broadcastChanges();
         for (int tick = 0; tick < ExchangeMenu.CHANGE_TICKS; tick++) menu.broadcastChanges();
-        menu.clickMenuButton(player, ExchangeMenu.SELECT + 2);
+        menu.clickMenuButton(player, ExchangeMenu.SHOW_EXCHANGES);
+        menu.clickMenuButton(player, ExchangeMenu.SELECT + 1);
         check(helper, CoinExchange.minimum(menu.price(), menu.reward(), menu.reduction()) == 2, "asking for enough coins");
         type(menu, player, "1");
         checkWallet(helper, wallet, 85, 0, 2);
@@ -117,7 +121,7 @@ public final class ExchangeGameTests {
         checkWallet(helper, wallet, 85, 1, 0);
 
         TavernTokens.CONFIG.conversionReduction.set(100f);
-        check(helper, CoinConversion.exchanges().size() == 3, "turning the way back off");
+        check(helper, CoinConversion.exchanges().size() == 2 && CoinConversion.exchangesBack().size() == 1, "turning the way back off");
         check(helper, CoinExchange.received(1, Long.MAX_VALUE, 5000) == Long.MAX_VALUE / 2, "reducing the largest number");
         helper.succeed();
     }
@@ -125,43 +129,52 @@ public final class ExchangeGameTests {
     @GameTestCase(template = TEMPLATE, batch = "taverntokens.exchange.list")
     public static void theListScrollsAndKeepsTheSelection(GameTestHelper helper) {
         TestCleanup.after(helper, () -> TavernTokens.CONFIG.coinConversions.set(""));
-        TavernTokens.CONFIG.coinConversions.set("1 copper_coin <-> 1 iron_coin, 2 copper_coin <-> 1 iron_coin, 3 copper_coin <-> 1 iron_coin, 4 copper_coin <-> 1 iron_coin");
+        TavernTokens.CONFIG.coinConversions.set("1 copper_coin -> 1 iron_coin, 2 copper_coin -> 1 iron_coin, 3 copper_coin -> 1 iron_coin, "
+            + "4 copper_coin -> 1 iron_coin, 5 copper_coin -> 1 iron_coin, 6 copper_coin -> 1 iron_coin, 7 copper_coin -> 1 iron_coin, 8 copper_coin -> 1 iron_coin");
         TestPlayer player = new TestPlayer(helper);
         ExchangeMenu menu = new ExchangeMenu(1, player);
         check(helper, menu.isSelected(0) && !menu.canScrollUp() && menu.canScrollDown(), "starting at the top");
         menu.clickMenuButton(player, ExchangeMenu.SCROLL_UP);
         check(helper, menu.price(0) == 1 && !menu.canScrollUp(), "staying at the top");
         for (int step = 0; step < 5; step++) menu.clickMenuButton(player, ExchangeMenu.SCROLL_DOWN);
-        check(helper, menu.price(0) == 2 && menu.reward(ExchangeMenu.ROWS - 1) == 4 && !menu.canScrollDown(), "stopping at the bottom");
+        check(helper, menu.price(0) == 3 && menu.price(ExchangeMenu.ROWS - 1) == 8 && !menu.canScrollDown(), "stopping at the bottom");
         check(helper, menu.price() == 1 && !menu.isSelected(0), "keeping the selection while scrolling");
         menu.clickMenuButton(player, ExchangeMenu.SELECT + ExchangeMenu.ROWS - 2);
-        check(helper, menu.price() == 4 && menu.reward() == 1 && menu.isSelected(ExchangeMenu.ROWS - 2), "selecting a scrolled row");
+        check(helper, menu.price() == 7 && menu.reward() == 1 && menu.isSelected(ExchangeMenu.ROWS - 2), "selecting a scrolled row");
         check(helper, !menu.clickMenuButton(player, ExchangeMenu.SELECT + ExchangeMenu.ROWS), "refusing rows that don't exist");
         helper.succeed();
     }
 
-    @GameTestCase(template = TEMPLATE, batch = "taverntokens.exchange.reverse")
-    public static void exchangesCanBeTurnedAround(GameTestHelper helper) {
+    @GameTestCase(template = TEMPLATE, batch = "taverntokens.exchange.tabs")
+    public static void goingBackHasItsOwnTab(GameTestHelper helper) {
         TestCleanup.after(helper, () -> {
             TavernTokens.CONFIG.coinConversions.set("");
             TavernTokens.CONFIG.conversionReduction.set(0f);
         });
-        TavernTokens.CONFIG.coinConversions.set("9 copper_coin <-> 1 iron_coin, 9 iron_coin -> 1 gold_coin, 2 copper_coin <-> 1 gold_coin, 3 copper_coin <-> 1 gold_coin");
+        TavernTokens.CONFIG.coinConversions.set("9 copper_coin <-> 1 iron_coin, 9 iron_coin -> 1 gold_coin, 2 copper_coin <-> 1 gold_coin, "
+            + "3 copper_coin -> 1 gold_coin, 4 copper_coin -> 1 gold_coin, 5 copper_coin -> 1 gold_coin, 6 copper_coin -> 1 gold_coin");
         TavernTokens.CONFIG.conversionReduction.set(10f);
         TestPlayer player = new TestPlayer(helper);
         ExchangeMenu menu = new ExchangeMenu(1, player);
-        check(helper, menu.canReverse() && menu.clickMenuButton(player, ExchangeMenu.REVERSE), "turning around");
-        check(helper, menu.price() == 1 && menu.reward() == 9 && menu.reduction() == 1000 && menu.isSelected(1), "showing the way back");
-        menu.clickMenuButton(player, ExchangeMenu.REVERSE);
-        check(helper, menu.price() == 9 && menu.reward() == 1 && menu.reduction() == 0 && menu.isSelected(0), "turning around again");
-        menu.clickMenuButton(player, ExchangeMenu.SELECT + 2);
-        check(helper, !menu.canReverse() && !menu.clickMenuButton(player, ExchangeMenu.REVERSE) && menu.price() == 9, "keeping one way exchanges");
-        menu.clickMenuButton(player, ExchangeMenu.SELECT + 5);
-        menu.clickMenuButton(player, ExchangeMenu.REVERSE);
-        check(helper, menu.reward() == 3 && menu.isSelected(ExchangeMenu.ROWS - 1), "scrolling to the way back");
+        check(helper, menu.canShowBack() && !menu.isShowingBack() && menu.price() == 9, "starting on the first tab");
+        menu.clickMenuButton(player, ExchangeMenu.SCROLL_DOWN);
+        menu.clickMenuButton(player, ExchangeMenu.SELECT + 1);
+        check(helper, menu.clickMenuButton(player, ExchangeMenu.SHOW_BACK) && menu.isShowingBack(), "showing the other tab");
+        check(helper, menu.price() == 1 && menu.reward() == 9 && menu.reduction() == 1000 && menu.isSelected(0), "showing the way back");
+        check(helper, menu.reward(1) == 2 && menu.price(2) == 0 && !menu.canScrollUp() && !menu.canScrollDown(), "only listing ways back");
+        menu.clickMenuButton(player, ExchangeMenu.SELECT + 1);
+        menu.clickMenuButton(player, ExchangeMenu.SHOW_EXCHANGES);
+        check(helper, !menu.isShowingBack() && menu.price() == 2 && menu.isSelected(1) && menu.canScrollUp(), "keeping the first tab as it was");
+        menu.clickMenuButton(player, ExchangeMenu.SHOW_BACK);
+        check(helper, menu.reward() == 2 && menu.isSelected(1), "keeping the other tab as it was");
+
         TavernTokens.CONFIG.conversionReduction.set(100f);
         menu.broadcastChanges();
-        check(helper, !menu.canReverse(), "not turning around when the way back is off");
+        check(helper, !menu.canShowBack() && !menu.isShowingBack() && menu.price() == 2, "leaving the tab when there is no way back");
+        check(helper, !menu.clickMenuButton(player, ExchangeMenu.SHOW_BACK) && !menu.isShowingBack(), "refusing an empty tab");
+
+        TavernTokens.CONFIG.coinConversions.set("1 gold_coin <-> 2 iron_coin");
+        check(helper, new ExchangeMenu(2, player).isShowingBack(), "starting on the only tab with exchanges");
         helper.succeed();
     }
 

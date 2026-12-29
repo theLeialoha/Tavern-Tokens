@@ -63,7 +63,7 @@ public class WalletContainerMenu extends AbstractContainerMenu {
         this.exchangeable = addDataSlot(player instanceof ServerPlayer ? new DataSlot() {
             @Override
             public int get() {
-                return CoinConversion.exchanges().isEmpty() ? 0 : 1;
+                return CoinConversion.exchanges().isEmpty() && CoinConversion.exchangesBack().isEmpty() ? 0 : 1;
             }
 
             @Override

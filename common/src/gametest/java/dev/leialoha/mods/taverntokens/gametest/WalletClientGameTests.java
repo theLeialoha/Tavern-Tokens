@@ -592,23 +592,25 @@ public final class WalletClientGameTests {
         ClientSteps.onClient(sequence, minecraft -> ClientSteps.typeInto(minecraft, box -> true, "100"));
         sequence.thenIdle(5);
         ClientSteps.screenshot(sequence, "exchange", true);
-        ClientSteps.onClient(sequence, minecraft -> click(minecraft, "Exchange"));
+        ClientSteps.onClient(sequence, minecraft -> clickConfirm(minecraft));
         sequence.thenWaitUntil(() -> {
             if (wallet.count(ModItems.COPPER_COIN.get()) != 901 || wallet.count(ModItems.IRON_COIN.get()) != 11) throw failure("The coins were not exchanged");
         });
-        ClientSteps.onClient(sequence, minecraft -> click(minecraft, "<->"));
+        ClientSteps.onClient(sequence, minecraft -> click(minecraft, "Exchange Back"));
         sequence.thenWaitUntil(() -> ClientSteps.checkOnClient(minecraft -> {
             if (((ExchangeMenu) minecraft.player.containerMenu).available() != 11) throw failure("Still waiting for the other exchange");
         }));
         ClientSteps.onClient(sequence, minecraft -> ClientSteps.typeInto(minecraft, box -> true, "2"));
         sequence.thenIdle(5);
-        ClientSteps.screenshot(sequence, "exchange-reverse", true);
-        ClientSteps.onClient(sequence, minecraft -> click(minecraft, "Exchange"));
+        ClientSteps.screenshot(sequence, "exchange-back", true);
+        ClientSteps.onClient(sequence, minecraft -> clickConfirm(minecraft));
         sequence.thenWaitUntil(() -> {
             if (wallet.count(ModItems.COPPER_COIN.get()) != 919 || wallet.count(ModItems.IRON_COIN.get()) != 9) throw failure("The coins were not exchanged back");
         });
         sequence.thenExecute(() -> config.coinConversions.set(
-            "9 copper_coin <-> 1 iron_coin, 9 iron_coin -> 1 gold_coin, 2500 copper_coin <-> 640 gold_coin, 9 gold_coin -> 1 netherite_coin, 64 copper_coin <-> 7 iron_coin"));
+            "9 copper_coin <-> 1 iron_coin, 9 iron_coin -> 1 gold_coin, 2500 copper_coin <-> 640 gold_coin, 9 gold_coin -> 1 netherite_coin, 64 copper_coin <-> 7 iron_coin, "
+                + "5 copper_coin -> 1 iron_coin, 6 copper_coin -> 1 iron_coin, 7 copper_coin -> 1 iron_coin"));
+        ClientSteps.onClient(sequence, minecraft -> click(minecraft, "Exchange"));
         sequence.thenIdle(10);
         ClientSteps.onClient(sequence, minecraft -> click(minecraft, "v"));
         sequence.thenIdle(5);
@@ -621,21 +623,21 @@ public final class WalletClientGameTests {
             if (((ExchangeMenu) minecraft.player.containerMenu).canScrollUp()) throw failure("The mouse wheel did not scroll the list");
         }));
         sequence.thenExecute(() -> config.conversionReduction.set(12.5f));
+        ClientSteps.onClient(sequence, minecraft -> click(minecraft, "Exchange Back"));
         sequence.thenIdle(30);
-        ClientSteps.onClient(sequence, minecraft -> click(minecraft, "1 -> 9"));
         sequence.thenWaitUntil(() -> ClientSteps.checkOnClient(minecraft -> {
             if (((ExchangeMenu) minecraft.player.containerMenu).reduction() != 1250) throw failure("Still waiting for the reduction");
         }));
         ClientSteps.onClient(sequence, minecraft -> ClientSteps.typeInto(minecraft, box -> true, "2"));
         sequence.thenIdle(5);
         ClientSteps.screenshot(sequence, "exchange-reduced", true);
-        ClientSteps.onClient(sequence, minecraft -> click(minecraft, "9 -> 1"));
+        ClientSteps.onClient(sequence, minecraft -> click(minecraft, "7 -> 64"));
         sequence.thenIdle(10);
         ClientSteps.onClient(sequence, minecraft -> click(minecraft, "1 -> 9"));
         sequence.thenIdle(10);
         ClientSteps.onClient(sequence, minecraft -> ClientSteps.typeInto(minecraft, box -> true, "2"));
         sequence.thenIdle(5);
-        ClientSteps.onClient(sequence, minecraft -> click(minecraft, "Exchange"));
+        ClientSteps.onClient(sequence, minecraft -> clickConfirm(minecraft));
         sequence.thenWaitUntil(() -> {
             if (wallet.count(ModItems.COPPER_COIN.get()) != 934 || wallet.count(ModItems.IRON_COIN.get()) != 7) throw failure("The reduction was not applied");
         });
@@ -643,6 +645,10 @@ public final class WalletClientGameTests {
         waitForWallet(sequence);
         ClientSteps.onClient(sequence, minecraft -> minecraft.player.closeContainer());
         sequence.thenSucceed();
+    }
+
+    private static void clickConfirm(Minecraft minecraft) {
+        ClientSteps.clickWidget(minecraft, widget -> widget.isActive() && widget.getWidth() == 160 && widget.getMessage().getString().equals("Exchange"));
     }
 
     private static void scrollUp(Minecraft minecraft) {

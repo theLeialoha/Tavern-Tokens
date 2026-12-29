@@ -27,7 +27,7 @@ Each conversion has a count and a coin on both sides. `->` only works from left 
 
 Set `conversion_reduction` to a percentage to make players lose some coins when they go back to the smaller ones. With `conversion_reduction=10` and the example above, 10 iron coins give 81 copper coins instead of 90. It only affects `<->` conversions, in the direction that gives more coins than it takes. The result is rounded down, so a single iron coin gives 8. It's 0 by default, and 100 turns that direction off.
 
-In the wallet, players pick an exchange from the list, and the `<->` button between the coins turns it around.
+In the wallet, players pick an exchange from the list. The way back of `<->` conversions is on the "Exchange Back" tab.
 
 ### Using the wallet from your mod
 Mods can read, fill and charge a player's wallet with the `Wallet` class. Get the mod from Modrinth's Maven, with the version of the [release](https://modrinth.com/project/tavern-tokens) you want:

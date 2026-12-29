@@ -12,10 +12,6 @@ public record CoinExchange(Item from, long price, Item to, long reward, int redu
         this(from, price, to, reward, 0);
     }
 
-    public boolean isReverseOf(CoinExchange other) {
-        return from == other.to && price == other.reward && to == other.from && reward == other.price;
-    }
-
     public static long times(long amount, long price, long reward) {
         if (amount <= 0 || price <= 0 || reward <= 0) return 0;
         return Math.min(amount / price, Long.MAX_VALUE / reward);
