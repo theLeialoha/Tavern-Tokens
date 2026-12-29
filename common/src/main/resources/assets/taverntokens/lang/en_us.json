@@ -76,6 +76,8 @@
     "cloth_config.taverntokens.coin_conversions.description": "The coins that players can exchange in their wallet, like '9 copper_coin <-> 1 iron_coin'. With '->', it only works from left to right. On a server, only the server's own setting counts.",
     "cloth_config.taverntokens.conversion_reduction": "Conversion Reduction (%%)",
     "cloth_config.taverntokens.conversion_reduction.description": "The percentage of coins to lose when exchanging back to the smaller coins. Only affects '<->' conversions. On a server, only the server's own setting counts.",
+    "cloth_config.taverntokens.allow_mod_exchanges": "Exchanges From Mods",
+    "cloth_config.taverntokens.allow_mod_exchanges.description": "When enabled, players can also use the exchanges that other mods add. Coin Conversions between the same two coins replace them. On a server, only the server's own setting counts.",
     "cloth_config.taverntokens.coin_conversions.invalid": "It must look like '9 copper_coin <-> 1 iron_coin'",
     "cloth_config.taverntokens.coin_conversions.edit": "Edit (%s)",
     "cloth_config.taverntokens.coin_conversions.add": "Add",
@@ -83,7 +85,7 @@
     "cloth_config.taverntokens.coin_conversions.count": "Count",
     "cloth_config.taverntokens.coin_conversions.coin": "Coin",
     "cloth_config.taverntokens.coin_conversions.direction": "-> only left to right, <-> both ways",
-    "cloth_config.taverntokens.coin_conversions.empty": "Players can't exchange any coins yet",
+    "cloth_config.taverntokens.coin_conversions.empty": "You haven't added any conversions yet",
 
     "cloth_config.taverntokens.category.restrictions": "Restrictions",
     "cloth_config.taverntokens.max_held_amount": "Max Amount",

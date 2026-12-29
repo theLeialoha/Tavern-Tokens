@@ -19,6 +19,7 @@ public class TavernTokensConfig {
     public final ConfigEntry<Long> piggyBankLimit;
     public final ConfigEntry<String> coinConversions;
     public final ConfigEntry<Float> conversionReduction;
+    public final ConfigEntry<Boolean> allowModExchanges;
 
     public TavernTokensConfig(ConfigBuilder builder) {
 
@@ -88,5 +89,11 @@ public class TavernTokensConfig {
                         "Only affects '<->' conversions, in the direction that gives more coins than it takes",
                         "The coins that are left are rounded down, and 100 turns that direction off",
                         "Example: with 10, '9 copper_coin <-> 1 iron_coin' gives 81 instead of 90 copper coins for 10 iron coins");
+
+        allowModExchanges = builder.booleanEntry("allow_mod_exchanges", true)
+                .comment("Enables/Disables the exchanges that other mods add",
+                        "Only the config of the server counts, not the one of its players",
+                        "When enabled, 'coin_conversions' still replaces the exchanges of mods between the same two coins",
+                        "When disabled, players can only use the exchanges in 'coin_conversions'");
     }
 }

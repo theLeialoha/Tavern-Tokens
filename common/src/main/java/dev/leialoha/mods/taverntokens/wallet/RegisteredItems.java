@@ -48,17 +48,18 @@ public final class RegisteredItems {
         if (resolved != null) return resolved;
         Map<Item, Entry> items = new HashMap<>();
         for (Entry entry : ENTRIES) {
-            Item item = find(entry);
-            if (item != null && item != Items.AIR) items.put(item, entry);
+            Item item = find(entry.item);
+            if (item != null) items.put(item, entry);
             else TavernTokens.LOGGER.error("Skipping a registered coin or item that does not exist");
         }
         resolved = Map.copyOf(items);
         return resolved;
     }
 
-    private static Item find(Entry entry) {
+    static Item find(Supplier<? extends Item> supplier) {
         try {
-            return entry.item.get();
+            Item item = supplier.get();
+            return item == Items.AIR ? null : item;
         } catch (RuntimeException e) {
             TavernTokens.LOGGER.error("Cannot get a registered coin or item", e);
             return null;

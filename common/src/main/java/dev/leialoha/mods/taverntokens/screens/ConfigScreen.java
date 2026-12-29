@@ -53,6 +53,7 @@ public class ConfigScreen extends Screen {
         names.put(config.piggyBankLimit, "piggy_bank_limit");
         names.put(config.coinConversions, "coin_conversions");
         names.put(config.conversionReduction, "conversion_reduction");
+        names.put(config.allowModExchanges, "allow_mod_exchanges");
         names.keySet().forEach(entry -> values.put(entry, String.valueOf(entry.get())));
     }
 

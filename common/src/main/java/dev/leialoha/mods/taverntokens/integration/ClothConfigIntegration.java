@@ -62,6 +62,11 @@ public class ClothConfigIntegration {
                 translatable("conversion_reduction", "description"),
                 TavernTokens.CONFIG.conversionReduction));
 
+        general.addEntry(fromConfigEntry(entryBuilder,
+                translatable("allow_mod_exchanges"),
+                translatable("allow_mod_exchanges", "description"),
+                TavernTokens.CONFIG.allowModExchanges));
+
         ConfigCategory restrictions = builder.getOrCreateCategory(translatable("category", "restrictions"));
 
         restrictions.addEntry(fromConfigEntry(entryBuilder,

@@ -17,15 +17,17 @@ Anyone can right-click a tip jar with coins to put them in, or with an empty han
 A tip jar holds 256 coins and a piggy bank 1024. Change that with `tip_jar_limit` and `piggy_bank_limit` in `config/taverntokens/taverntokens.properties` or in the config screen. On a server, only the server's own config counts.
 
 ### Letting players exchange coins
-Players can turn coins into others from their wallet, once the server allows it. Set `coin_conversions` in `config/taverntokens/taverntokens.properties`, or use "Coin Conversions" in the config screen for a singleplayer or LAN world:
+Players can turn coins into others from their wallet, once there is something to exchange. Set `coin_conversions` in `config/taverntokens/taverntokens.properties`, or use "Coin Conversions" in the config screen for a singleplayer or LAN world:
 
 ```properties
 coin_conversions=9 copper_coin <-> 1 iron_coin, 9 iron_coin -> 1 gold_coin
 ```
 
-Each conversion has a count and a coin on both sides. `->` only works from left to right, and `<->` allows the reverse too. Coins of other mods need their full ID, such as `othermod:silver_coin`, and have to be allowed in the wallet, by the tag `taverntokens:valid_currency` or by their mod. It's empty by default, so nothing can be exchanged. Dedicated servers read the file when they start, and what players set in their own config doesn't count there.
+Each conversion has a count and a coin on both sides. `->` only works from left to right, and `<->` allows the reverse too. Coins of other mods need their full ID, such as `othermod:silver_coin`, and have to be allowed in the wallet, by the tag `taverntokens:valid_currency` or by their mod. It's empty by default, so players can only use the exchanges that other mods add. Dedicated servers read the file when they start, and what players set in their own config doesn't count there.
 
 Set `conversion_reduction` to a percentage to make players lose some coins when they go back to the smaller ones. With `conversion_reduction=10` and the example above, 10 iron coins give 81 copper coins instead of 90. It only affects `<->` conversions, in the direction that gives more coins than it takes. The result is rounded down, so a single iron coin gives 8. It's 0 by default, and 100 turns that direction off.
+
+Other mods can add exchanges too. A conversion in `coin_conversions` replaces all of theirs between the same two coins, and `allow_mod_exchanges=false` turns them all off.
 
 In the wallet, players pick an exchange from the list. The way back of `<->` conversions is on the "Exchange Back" tab.
 
@@ -88,6 +90,29 @@ Both calls take an `ItemData` that decides what happens to the NBT of an item wh
 | `STRIP` | Always removes the NBT. |
 
 A server that sets `allow_items_with_nbt` to `false` still refuses to put items with NBT in the wallet, unless they have the tag `taverntokens:bypass_checks`. Kiosks, jars, exchanges and the money bag's screen only use items without NBT.
+
+### Adding exchanges from your mod
+Exchanges have an ID, so other mods can change or remove them. `ResourceLocation` is called `Identifier` in Minecraft 26.1 and later:
+
+```java
+import dev.leialoha.mods.taverntokens.api.Exchange;
+import dev.leialoha.mods.taverntokens.api.TavernTokensApi;
+
+ResourceLocation id = ResourceLocation.tryParse("mymod:ruby");
+TavernTokensApi.registerExchange(id, Exchange.bothWays(10, MyItems.RUBY_COIN, 1, MyItems.DIAMOND_COIN));
+```
+
+| Call | What it does |
+|---|---|
+| `registerExchange(id, exchange)` | Adds an exchange. An ID can only be registered once. |
+| `replaceExchange(id, exchange)` | Changes an exchange of any mod. |
+| `removeExchange(id)` | Removes an exchange of any mod. `replaceExchange` brings it back. |
+
+`Exchange.oneWay` only works from left to right, and `Exchange.bothWays` allows the reverse too. Both take a count and an item supplier for each side. Only items that are allowed in the wallet can be exchanged.
+
+It doesn't matter which mod loads first: changes and removals also count for exchanges that are registered later, and the last change wins. Changing an ID that nobody registers does nothing. Only the server's exchanges count, and you can change them while it runs.
+
+The server has the last word. Its `coin_conversions`, `conversion_reduction` and `allow_mod_exchanges` settings also apply to your exchanges.
 
 ### Using the wallet kiosk with ComputerCraft
 With [CC: Tweaked](https://modrinth.com/mod/cc-tweaked) installed, a computer next to a wallet kiosk (or connected to it with wired modems) can use it as a `wallet_kiosk` peripheral:

@@ -75,8 +75,22 @@ public record CoinConversion(long fromCount, Item from, long toCount, Item to, b
         return offered(conversion -> conversion.reversible ? reversible(conversion.to, conversion.toCount, conversion.from, conversion.fromCount) : null);
     }
 
+    private static List<CoinConversion> allowed() {
+        List<CoinConversion> configured = configured();
+        if (!TavernTokens.CONFIG.allowModExchanges.get()) return configured;
+        List<CoinConversion> allowed = new ArrayList<>(configured);
+        for (CoinConversion conversion : RegisteredExchanges.conversions()) {
+            if (configured.stream().noneMatch(conversion::hasSameCoins)) allowed.add(conversion);
+        }
+        return allowed;
+    }
+
+    private boolean hasSameCoins(CoinConversion other) {
+        return from == other.from && to == other.to || from == other.to && to == other.from;
+    }
+
     private static List<CoinExchange> offered(Function<CoinConversion, CoinExchange> direction) {
-        return configured().stream().filter(conversion -> Currencies.isCurrency(conversion.from) && Currencies.isCurrency(conversion.to)).map(direction)
+        return allowed().stream().filter(conversion -> Currencies.isCurrency(conversion.from) && Currencies.isCurrency(conversion.to)).map(direction)
             .filter(exchange -> exchange != null && exchange.reduction() < CoinExchange.FULL_REDUCTION).distinct().toList();
     }
 

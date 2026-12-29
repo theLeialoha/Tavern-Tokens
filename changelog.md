@@ -7,6 +7,7 @@
 - Breaking a tip jar or piggy bank moves its coins to your wallet. Coins that don't fit are dropped, and so are all of them when something other than a player breaks it
 - Added the settings `tip_jar_limit` and `piggy_bank_limit` to change how many coins fit in
 - Other mods can now register their own coins and items with `TavernTokensApi`, and choose whether the wallet keeps or removes the NBT of each one. The README explains how
+- Other mods can now add exchanges to the exchange screen, and change or remove the ones of each other. Your own `coin_conversions` replace them for the same two coins, and the new setting `allow_mod_exchanges` turns them off
 
 ### Changes
 
