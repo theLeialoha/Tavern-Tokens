@@ -26,6 +26,12 @@ versionRange = "${minecraft_dependency}"
 ordering = "NONE"
 side = "BOTH"
 [[dependencies.${mod_id}]]
+modId = "lapi"
+type = "required"
+versionRange = "[${lapi_dependency},)"
+ordering = "AFTER"
+side = "CLIENT"
+[[dependencies.${mod_id}]]
 modId = "cloth_config"
 type = "optional"
 versionRange = "[${cloth_config_version},)"

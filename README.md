@@ -140,6 +140,11 @@ end
 
 Tavern Tokens requires the **Fabric API** to work. As for right now, this mod is only made for fabric. This means that **Forge** will _not_ work. -->
 
+## Requirements
+Players need [LAPI](https://modrinth.com/mod/lapi), which adds cosmetics and update messages. Most launchers install it together with Tavern Tokens. Forge and NeoForge servers don't need it. The [privacy policy](https://leialoha.dev/privacy) says what LAPI sends.
+
+On Fabric, both players and servers need LAPI and the [Fabric API](https://modrinth.com/mod/fabric-api).
+
 ## Download
 You can find the downloads for each version with their release notes in the [releases page](https://github.com/theLeialoha/Tavern-Tokens/releases). Or alternatively, you can also download it from [Modrinth](https://modrinth.com/project/tavern-tokens) or [CurseForge](https://curseforge.com/minecraft/mc-mods/tavern-tokens).
 

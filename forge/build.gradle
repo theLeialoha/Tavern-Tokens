@@ -10,6 +10,7 @@ apply from: rootProject.file('gradle/mod.gradle')
 
 leialohaBackend {
     minecraft = minecraft_version
+    bundle = false
 }
 
 legacyForge {
@@ -49,6 +50,7 @@ processResources {
             mod_display_name    : mod_display_name,
             forge_dependency    : forge_dependency,
             minecraft_version   : minecraft_version,
+            lapi_dependency     : lapi_dependency,
             cloth_config_version: cloth_config_version
     ]
     inputs.properties properties
