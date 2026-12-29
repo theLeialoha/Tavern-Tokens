@@ -26,6 +26,8 @@
   - Cosmetics can now have particles, follow the time of the world and change the player's body
   - You now see right away when players near you change what they wear
   - LAPI tells you once about each new version of a mod. `/lapi changelog` shows what changed
+  - `/lapi account login` now makes an account if you don't have one, so `/lapi account register` is gone
+  - `/lapi account browser` now logs you in first, and asks if you want an account when you don't have one
 
 ### Fixes
 
